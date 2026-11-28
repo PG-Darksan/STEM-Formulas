@@ -154,13 +154,47 @@
     ctx.restore();
   }
 
+  let lazyObserver = null;
+  const pendingDraws = new WeakMap();
+
+  function getLazyObserver() {
+    if (lazyObserver || typeof IntersectionObserver === "undefined") return lazyObserver;
+    lazyObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const canvas = entry.target;
+          const diag = pendingDraws.get(canvas);
+          if (diag) {
+            pendingDraws.delete(canvas);
+            renderDiagram(canvas, diag);
+          }
+          lazyObserver.unobserve(canvas);
+        }
+      },
+      { rootMargin: "320px 0px" }
+    );
+    return lazyObserver;
+  }
+
   function createDiagramFigure(diagram, className) {
     const figure = document.createElement("figure");
     figure.className = className || "detail-figure";
     const canvas = document.createElement("canvas");
+    canvas.width = LOGICAL_WIDTH;
+    canvas.height = LOGICAL_HEIGHT;
     canvas.setAttribute("role", "img");
     canvas.setAttribute("aria-label", diagram.caption || "模式図");
-    renderDiagram(canvas, diagram);
+
+    const isCardPreview = className === "card-preview-figure";
+    const obs = isCardPreview ? getLazyObserver() : null;
+    if (obs) {
+      pendingDraws.set(canvas, diagram);
+      obs.observe(canvas);
+    } else {
+      renderDiagram(canvas, diagram);
+    }
+
     figure.appendChild(canvas);
     if (diagram.caption) {
       const cap = document.createElement("figcaption");

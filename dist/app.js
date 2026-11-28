@@ -12,7 +12,62 @@
   }
 
   // ==================== KaTeX 描画 ====================
-  function renderMath(tex, displayMode) {
+  function splitTopLevelEquations(tex) {
+    const src = String(tex || "").trim();
+    if (!src || src.indexOf("\\qquad") === -1) return [src];
+    const parts = [];
+    let start = 0;
+    let braceDepth = 0;
+    let envDepth = 0;
+    let lrDepth = 0;
+    let i = 0;
+
+    while (i < src.length) {
+      const ch = src[i];
+      if (ch === "\\") {
+        if (src.startsWith("\\begin{", i)) {
+          envDepth++;
+          i += 7;
+          continue;
+        }
+        if (src.startsWith("\\end{", i)) {
+          envDepth = Math.max(0, envDepth - 1);
+          i += 5;
+          continue;
+        }
+        if (/^\\left(?![A-Za-z])/.test(src.slice(i))) {
+          lrDepth++;
+          i += 5;
+          continue;
+        }
+        if (/^\\right(?![A-Za-z])/.test(src.slice(i))) {
+          lrDepth = Math.max(0, lrDepth - 1);
+          i += 6;
+          continue;
+        }
+        if (braceDepth === 0 && envDepth === 0 && lrDepth === 0) {
+          const m = src.slice(i).match(/^\\qquad(?![A-Za-z])\s*/);
+          if (m) {
+            const seg = src.slice(start, i).replace(/[,、;；\s]+$/, "").trim();
+            if (seg) parts.push(seg);
+            i += m[0].length;
+            start = i;
+            continue;
+          }
+        }
+        i += 2; // skip escaped char
+        continue;
+      }
+      if (ch === "{") braceDepth++;
+      else if (ch === "}") braceDepth = Math.max(0, braceDepth - 1);
+      i++;
+    }
+    const tail = src.slice(start).replace(/[,、;；\s]+$/, "").trim();
+    if (tail) parts.push(tail);
+    return parts.length > 1 ? parts : [src];
+  }
+
+  function renderMathRaw(tex, displayMode) {
     if (!tex) return "";
     if (globalThis.katex && typeof globalThis.katex.renderToString === "function") {
       try {
@@ -22,11 +77,48 @@
           strict: "ignore"
         });
       } catch {
-        // Fallback safely without throwing
         return `<code>${escapeHtml(tex)}</code>`;
       }
     }
     return `<code>${escapeHtml(tex)}</code>`;
+  }
+
+  // 公式枠向け：複数式(\qquad区切り)はきれいな複数行に分け、1つの式は途中で変な改行をしない
+  function renderFormulaBlock(tex) {
+    if (!tex) return "";
+    if (!(globalThis.katex && typeof globalThis.katex.renderToString === "function")) {
+      return `<code>${escapeHtml(tex)}</code>`;
+    }
+    const parts = splitTopLevelEquations(tex);
+    if (parts.length > 1) {
+      try {
+        const rendered = parts.map((p) =>
+          `<div class="formula-line">${globalThis.katex.renderToString(p, {
+            displayMode: true,
+            throwOnError: true,
+            strict: "ignore"
+          })}</div>`
+        );
+        return rendered.join("");
+      } catch {
+        // Fallback to single block
+      }
+    }
+    return `<div class="formula-line">${renderMathRaw(tex, true)}</div>`;
+  }
+
+  function renderMath(tex, displayMode) {
+    if (displayMode) return renderFormulaBlock(tex);
+    return renderMathRaw(tex, false);
+  }
+
+  function renderPlainFormulaHtml(plainText, large) {
+    const lines = String(plainText || "")
+      .split(/\s*／\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const cls = large ? "formula-plain-text formula-plain-large" : "formula-plain-text";
+    return `<div class="${cls}">${lines.map((line) => `<div class="plain-formula-line">${escapeHtml(line)}</div>`).join("")}</div>`;
   }
 
   function escapeHtml(s) {
@@ -597,9 +689,9 @@
       const fBox = document.createElement("div");
       fBox.className = "card-formula-box formula-scroll";
       if (presented.plainFormula) {
-        fBox.innerHTML = `<div class="formula-plain-text">${escapeHtml(presented.plainFormula)}</div>`;
+        fBox.innerHTML = renderPlainFormulaHtml(presented.plainFormula, false);
       } else {
-        fBox.innerHTML = renderMath(item.formula, false);
+        fBox.innerHTML = renderFormulaBlock(item.formula);
       }
       openBtn.appendChild(fBox);
     }
@@ -609,11 +701,19 @@
     sumEl.textContent = presented.summary || item.definition || "";
     openBtn.appendChild(sumEl);
 
-    // 面積プレビュー図（area-previews.js に登録のある公式のみカード表面に表示）
-    if (item.kind === "formula" && globalThis.AreaPreviews && globalThis.FormulaDiagramRenderer) {
-      const preview = globalThis.AreaPreviews.get(item.id);
-      if (preview) {
-        const fig = globalThis.FormulaDiagramRenderer.createFigure(preview, "card-preview-figure");
+    // 図解プレビュー（面積プレビューまたは登録済みの模式図をカード表面に表示）
+    if (globalThis.FormulaDiagramRenderer) {
+      const customPreview = item.kind === "formula" && globalThis.AreaPreviews
+        ? globalThis.AreaPreviews.get(item.id)
+        : null;
+      const rawCardDiag = customPreview || (item.kind === "term"
+        ? (item.diagram || catalog.diagrams[item.id])
+        : catalog.diagrams[item.id]);
+      if (rawCardDiag) {
+        const cardDiag = presented.diagramLabels && globalThis.PlainMath
+          ? globalThis.PlainMath.applyLabelsToDiagram(rawCardDiag, presented.diagramLabels)
+          : rawCardDiag;
+        const fig = globalThis.FormulaDiagramRenderer.createFigure(cardDiag, "card-preview-figure");
         openBtn.appendChild(fig);
       }
     }
@@ -1061,19 +1161,15 @@
       const hero = document.createElement("div");
       hero.className = "detail-formula-hero formula-scroll";
       if (presented.plainFormula) {
-        hero.innerHTML = `<div class="formula-plain-text" style="font-size:16px">${escapeHtml(presented.plainFormula)}</div>`;
+        hero.innerHTML = renderPlainFormulaHtml(presented.plainFormula, true);
         if (item.formula) {
           const stdNote = document.createElement("div");
-          stdNote.style.marginTop = "10px";
-          stdNote.style.paddingTop = "8px";
-          stdNote.style.borderTop = "1px solid var(--border)";
-          stdNote.style.fontSize = "13px";
-          stdNote.style.color = "var(--muted)";
-          stdNote.innerHTML = `標準式：${renderMath(item.formula, false)}`;
+          stdNote.className = "detail-std-formula-note";
+          stdNote.innerHTML = `<span class="std-formula-label">標準式</span>${renderFormulaBlock(item.formula)}`;
           hero.appendChild(stdNote);
         }
       } else {
-        hero.innerHTML = renderMath(item.formula, true);
+        hero.innerHTML = renderFormulaBlock(item.formula);
       }
       body.appendChild(hero);
     } else if (item.definition) {
