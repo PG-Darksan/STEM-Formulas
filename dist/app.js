@@ -376,7 +376,8 @@
         btn.className = "course-btn" + (b.isPair ? " is-pair" : "");
         btn.textContent = b.label;
         btn.dataset.courseBtn = b.id;
-        btn.setAttribute("aria-pressed", String(state.course === b.id));
+        const isActive = state.course === b.id;
+        btn.setAttribute("aria-pressed", String(isActive));
         btn.addEventListener("click", () => {
           state.course = b.id;
           state.field = "all";
@@ -386,6 +387,9 @@
           renderAll();
         });
         courseBar.appendChild(btn);
+        if (isActive && window.innerWidth <= 720) {
+          btn.scrollIntoView({ inline: "nearest", block: "nearest" });
+        }
       }
     }
 
@@ -394,6 +398,9 @@
       const isActive = btn.dataset.view === state.view;
       btn.setAttribute("aria-selected", String(isActive));
       btn.setAttribute("aria-pressed", String(isActive));
+      if (isActive && window.innerWidth <= 720) {
+        btn.scrollIntoView({ inline: "nearest", block: "nearest" });
+      }
     });
 
     // 検索入力同期
@@ -491,6 +498,21 @@
     // やさしい表記トグル
     const plainBtn = document.getElementById("plain-math-toggle");
     plainBtn.setAttribute("aria-pressed", String(snapshot.plainMath));
+
+    // モバイル絞り込みバッジ更新
+    const mobBadge = document.getElementById("mobile-filter-badge");
+    if (mobBadge) {
+      let activeCount = 0;
+      if (state.course !== "all") activeCount++;
+      if (isCatalogList && state.field !== "all") activeCount++;
+      if (isCatalogList && state.unit !== "all") activeCount++;
+      if (activeCount > 0) {
+        mobBadge.textContent = `${activeCount}件適用中`;
+        mobBadge.hidden = false;
+      } else {
+        mobBadge.hidden = true;
+      }
+    }
   }
 
   // ==================== 公式集・用語集レンダリング ====================
@@ -1523,6 +1545,17 @@
       renderAll();
       searchInput.focus();
     });
+
+    // モバイル絞り込みパネル開閉
+    const mobFilterToggle = document.getElementById("mobile-filter-toggle");
+    if (mobFilterToggle) {
+      mobFilterToggle.addEventListener("click", () => {
+        const bar = document.getElementById("filter-bar");
+        if (!bar) return;
+        const opened = bar.classList.toggle("is-open");
+        mobFilterToggle.setAttribute("aria-expanded", String(opened));
+      });
+    }
 
     // 絞り込みセレクト
     document.getElementById("filter-course").addEventListener("change", (e) => {

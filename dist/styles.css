@@ -532,16 +532,55 @@ button {
 
 /* ==================== Filter Bar ==================== */
 .filter-bar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
   padding: 12px 14px;
   border-radius: var(--radius);
   background: var(--card);
   border: 1px solid var(--border);
   margin-bottom: 14px;
+}
+.filter-mobile-head {
+  display: none;
+}
+.mobile-filter-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+}
+.mobile-filter-title {
+  flex: 1;
+}
+.mobile-filter-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #10131e;
+  background: var(--accent);
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+.mobile-filter-chevron {
+  font-size: 13px;
+  color: var(--muted);
+  transition: transform 0.16s;
+}
+.filter-bar.is-open .mobile-filter-chevron {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+.filter-bar-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 .filter-selects {
   display: flex;
@@ -1483,56 +1522,104 @@ button {
   .main-wrap {
     padding: 18px 18px 56px;
   }
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 900px) {
   .app-shell {
     grid-template-columns: 1fr;
   }
+
+  /* モバイル／タブレット上部バー：重複をなくし1行に集約 */
   .sidebar {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 60;
     height: auto;
     border-right: 0;
     border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
-    gap: 8px;
-  }
-  .sidebar-brand {
-    display: flex;
+    background: rgba(20, 24, 39, 0.94);
+    backdrop-filter: blur(10px);
+    padding: 8px 12px;
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
+    overflow: visible;
+  }
+  .sidebar-brand {
+    flex-shrink: 0;
+  }
+  .brand-button {
+    padding: 2px 4px;
+    gap: 8px;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+  .brand-title {
+    font-size: 14.5px;
+  }
+  .brand-sub {
+    display: none;
   }
   .side-nav {
     flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
   }
-  .side-nav-btn {
+  .side-nav-subject,
+  .side-nav-sep,
+  .side-visibility-desktop {
+    display: none !important;
+  }
+  .side-nav-utility {
     width: auto;
-    padding: 6px 10px;
-    font-size: 13px;
+    padding: 6px 8px;
+    gap: 4px;
+    font-size: 12.5px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    min-height: 34px;
   }
-  .side-nav-sub {
-    padding-left: 10px;
-  }
-  .side-nav-sep {
+  .side-nav-utility .side-nav-label {
     display: none;
   }
+  .side-nav-utility .side-nav-count {
+    padding: 1px 6px;
+    font-size: 11.5px;
+  }
   .sidebar-footer {
-    flex-direction: row;
-    flex-wrap: wrap;
     margin-top: 0;
-    padding-top: 6px;
+    padding-top: 0;
+    border-top: 0;
+    flex-direction: row;
+    flex-shrink: 0;
   }
-  .main-wrap {
-    padding: 14px 14px 56px;
+  .btn-ai-side {
+    padding: 6px 10px;
+    font-size: 12.5px;
+    min-height: 34px;
   }
-  .color-list-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 
-@media (max-width: 630px) {
+  /* モバイルでは見出し・タグライン・重複AIボタンを省略し即座に検索・教材へ */
+  .top-title-block,
+  #header-ai-btn {
+    display: none;
+  }
+
+  .main-wrap {
+    padding: 12px 14px 64px;
+  }
+  .top-header {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
   .search-wrap {
     flex-basis: 100%;
     max-width: 100%;
@@ -1544,36 +1631,319 @@ button {
     right: 10px;
   }
   .search-input {
-    padding-right: 36px;
+    padding: 10px 36px 10px 14px;
+    font-size: 16px;
   }
-  .cards-grid {
+  .color-list-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .cards-grid.plain-math-active {
+}
+
+@media (max-width: 720px) {
+  /* 公式カード・色一覧は常に1列表示で数式と説明を読みやすくする */
+  .cards-grid,
+  .cards-grid.plain-math-active,
+  .color-list-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* 科目ボタン・ビュータブはスッキリ横スクロール1行ストリップ */
+  .course-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 0 4px;
+    gap: 6px;
+    scroll-snap-type: x proximity;
+  }
+  .course-bar::-webkit-scrollbar,
+  .view-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .course-btn {
+    flex-shrink: 0;
+    padding: 8px 13px;
+    font-size: 13px;
+    scroll-snap-align: start;
+  }
+
+  .view-bar {
+    padding-bottom: 8px;
+    gap: 0;
+  }
+  .view-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .view-tab {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    border-color: var(--border);
+    background: var(--bg-elev);
+  }
+  .view-tab[aria-pressed="true"] {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .subject-bar {
+    gap: 6px;
   }
   .subject-bar.has-all {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .subject-pill {
+    padding: 9px 6px;
+    font-size: 13.5px;
+  }
+
+  /* 絞り込みバーは折りたたみ式にしてファーストビューを広く確保 */
+  .filter-bar {
+    padding: 0;
+    margin-bottom: 10px;
+  }
+  .filter-mobile-head {
+    display: block;
+  }
+  .filter-bar-body {
+    display: none;
+    padding: 0 12px 12px;
+    border-top: 1px solid var(--border);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .filter-bar.is-open .filter-bar-body {
+    display: flex;
+    padding-top: 12px;
+  }
+  .filter-selects {
+    flex-direction: column;
+    gap: 8px;
+    flex: none;
+  }
+  .filter-field {
+    min-width: 100%;
+    flex: none;
+  }
+  .select-input,
+  .text-input,
+  .textarea-input {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+  .filter-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .filter-actions .segmented {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .filter-actions .segmented .seg-btn {
+    flex: 1;
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  .filter-actions .btn {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  /* グループ見出し・カード余白をスマホ最適化 */
+  .group-toggle {
+    padding: 14px 14px;
+    font-size: 15px;
+    min-height: 48px;
+  }
+  .group-panel {
+    padding: 10px;
+  }
+  .item-card {
+    padding: 14px 14px;
+    gap: 10px;
+  }
+  .card-title {
+    font-size: 15.5px;
+    line-height: 1.42;
+  }
+  .card-formula-box {
+    padding: 12px 12px;
+    font-size: 14.5px;
+  }
+  .card-icon-btn {
+    min-width: 34px;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+  }
+  .card-summary {
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  /* 教科書目次：タップしやすいサイズ */
+  .chapter-summary {
+    padding: 13px 14px;
+    font-size: 14.5px;
+  }
+  .chapter-body {
+    padding: 10px 10px 12px;
+  }
+  .subunit-item-btn {
+    width: 100%;
+    justify-content: space-between;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    min-height: 42px;
+  }
+
+  /* ダイアログはモバイルでフルスクリーンシート化 */
+  .app-dialog,
+  .settings-dialog,
+  .ai-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    border: 0;
+  }
+  .dialog-inner {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+  .dialog-header {
+    padding: 10px 12px;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .detail-badges {
+    width: 100%;
+    gap: 4px;
+  }
+  .detail-header-actions {
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .detail-header-actions .btn {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+  .detail-header-actions .btn-close {
+    margin-left: auto;
+  }
+  .dialog-body {
+    padding: 14px 14px 28px;
+    gap: 14px;
+  }
+  .detail-heading {
+    font-size: 19px;
+  }
+  .detail-formula-hero {
+    padding: 14px 12px;
+    font-size: 15px;
+  }
+  .detail-section {
+    padding: 12px 13px;
+  }
+  .step-list {
+    padding-left: 18px;
+  }
+
+  /* 学習ツール（入試演習・色カード・半反応式・AI） */
+  .tool-toolbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .tool-toolbar > select,
+  .tool-toolbar > input,
+  .tool-toolbar > .segmented {
+    max-width: 100% !important;
+    width: 100%;
+  }
+  .tool-toolbar > .segmented .seg-btn {
+    flex: 1;
+    padding: 8px 10px;
+  }
+  .flashcard {
+    padding: 16px 14px;
+  }
+  .flashcard-formula {
+    font-size: 22px;
+  }
+  .color-answer-box button,
+  .flashcard #color-reveal-btn {
+    min-height: 44px;
+    flex: 1 1 130px;
+  }
+  .flashcard .practice-footer .btn {
+    min-height: 40px;
+    flex: 1 1 auto;
+  }
+  .practice-card {
+    padding: 14px 14px;
   }
   .form-row-2 {
     grid-template-columns: 1fr;
   }
-  .color-list-grid {
-    grid-template-columns: 1fr;
+  .hr-row {
+    padding: 12px 13px;
   }
-  .dialog-header, .dialog-body {
-    padding: 12px 14px;
+  .hr-equation {
+    font-size: 15px;
+    padding: 10px 10px;
+  }
+  .exam-table th,
+  .exam-table td {
+    padding: 8px 8px;
+    font-size: 12.5px;
+  }
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
+    justify-content: space-between;
   }
 }
 
-@media (max-width: 360px) {
-  .cards-grid {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 390px) {
   .main-wrap {
-    padding: 10px 10px 48px;
+    padding: 10px 10px 56px;
   }
-  .filter-field {
-    min-width: 100%;
+  .sidebar {
+    padding: 7px 10px;
+  }
+  .card-formula-box .katex,
+  .detail-formula-hero .katex,
+  .step-math .katex {
+    font-size: 0.94em;
+  }
+  .subject-bar.has-all {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .btn-ai-side .ai-side-text {
+    font-size: 12px;
   }
 }
