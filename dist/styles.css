@@ -859,13 +859,13 @@ button {
 /* ==================== Formula Scroll & KaTeX ==================== */
 .formula-scroll {
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: visible;
   max-width: 100%;
-  padding: 2px 0;
+  flex-shrink: 0;
   -webkit-overflow-scrolling: touch;
 }
 .katex-display {
-  margin: 0.3em 0 !important;
+  margin: 0.35em 0 !important;
 }
 .formula-plain-text {
   font-size: 14px;
@@ -1032,6 +1032,9 @@ button {
   flex-direction: column;
   gap: 16px;
 }
+.dialog-body > * {
+  flex-shrink: 0;
+}
 
 .detail-heading {
   margin: 0;
@@ -1050,6 +1053,7 @@ button {
   border: 1px solid var(--border-strong);
   font-size: 17px;
   color: var(--accent);
+  flex-shrink: 0;
 }
 .detail-section {
   padding: 14px 16px;
