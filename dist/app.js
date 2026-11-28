@@ -1,0 +1,1716 @@
+"use strict";
+{
+  const C = globalThis.FormulaCurriculum;
+  const VS = globalThis.VisibilitySettings;
+
+  // ==================== 検索正規化 ====================
+  function normalizeSearch(str) {
+    let s = String(str || "").normalize("NFKC").toLowerCase();
+    // 全角カタカナ→ひらがな
+    s = s.replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+    return s;
+  }
+
+  // ==================== KaTeX 描画 ====================
+  function renderMath(tex, displayMode) {
+    if (!tex) return "";
+    if (globalThis.katex && typeof globalThis.katex.renderToString === "function") {
+      try {
+        return globalThis.katex.renderToString(String(tex), {
+          displayMode: Boolean(displayMode),
+          throwOnError: true,
+          strict: "ignore"
+        });
+      } catch {
+        // Fallback safely without throwing
+        return `<code>${escapeHtml(tex)}</code>`;
+      }
+    }
+    return `<code>${escapeHtml(tex)}</code>`;
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // ==================== 教材索引の構築 ====================
+  function buildCatalog() {
+    const formulas = (globalThis.FormulaData || []).map((f) => ({ ...f, kind: "formula" }));
+    const terms = (globalThis.FormulaTerms || []).map((t) => ({ ...t, kind: "term" }));
+    const guides = globalThis.FormulaGuides || {};
+    const diagrams = globalThis.FormulaDiagrams || {};
+    const byId = new Map();
+
+    for (const f of formulas) byId.set(f.id, f);
+    for (const t of terms) byId.set(t.id, t);
+
+    // 用語の related 逆引き（公式 -> 関連用語）
+    const relatedTermsByFormula = new Map();
+    for (const t of terms) {
+      for (const fid of t.related || []) {
+        if (!relatedTermsByFormula.has(fid)) relatedTermsByFormula.set(fid, []);
+        relatedTermsByFormula.get(fid).push(t);
+      }
+    }
+
+    // 教科書目次の正規化
+    const chapters = (globalThis.TextbookTopics || []).map((raw, idx) => {
+      const [course, chapterTitle, subunits, explicitSubject] = raw;
+      let subject = explicitSubject;
+      if (!subject) {
+        const firstId = subunits && subunits[0] && subunits[0][1] && subunits[0][1][0];
+        const item = firstId ? byId.get(firstId) : null;
+        subject = item ? item.subject : "math";
+      }
+      return {
+        index: idx,
+        course,
+        subject,
+        title: chapterTitle,
+        subunits: (subunits || []).map(([subTitle, ids]) => ({ title: subTitle, ids: ids || [] }))
+      };
+    });
+
+    // 検索用テキストを事前構築
+    for (const item of [...formulas, ...terms]) {
+      const guide = guides[item.id];
+      const parts = [
+        item.title,
+        C.resolveUnit(item),
+        C.getCourseLabel(C.resolveCourse(item)),
+        C.subjects[item.subject] ? C.subjects[item.subject].label : item.subject,
+        item.keywords || "",
+        item.summary || "",
+        item.formula || "",
+        item.definition || "",
+        item.conditions || ""
+      ];
+      if (guide) {
+        if (guide.primaryTitle) parts.push(guide.primaryTitle);
+        for (const m of guide.methods || []) parts.push(m.title || "");
+        for (const tp of guide.tips || []) parts.push(tp.title || "", tp.text || "");
+      }
+      if (globalThis.PlainMath && globalThis.PlainMath.overrides[item.id]) {
+        const ov = globalThis.PlainMath.overrides[item.id];
+        if (ov.title) parts.push(ov.title);
+        if (ov.plainFormula) parts.push(ov.plainFormula);
+      }
+      item._searchHay = normalizeSearch(parts.join(" "));
+    }
+
+    return { formulas, terms, guides, diagrams, byId, relatedTermsByFormula, chapters };
+  }
+
+  // ==================== アプリ状態 ====================
+  const state = {
+    view: "formulas", // "formulas" | "terms" | "textbook" | "colors" | "half-reactions" | "exam"
+    subject: "math", // "math" | "physics" | "chemistry" | "all"
+    course: "all",
+    field: "all",
+    unit: "all",
+    savedOnly: false,
+    search: "",
+    detailId: null,
+    openGroups: new Set(),
+    pushedDetailDepth: 0,
+    lastUndoAction: null
+  };
+
+  let catalog = null;
+  let undoTimer = null;
+
+  function getActiveGrouping() {
+    const saved = VS.readGrouping();
+    if (saved) return saved;
+    if (state.subject === "math") return "grade";
+    return "field";
+  }
+
+  function showUndoToast(message, undoFn) {
+    const toast = document.getElementById("undo-toast");
+    const text = document.getElementById("undo-toast-text");
+    if (!toast || !text) return;
+    state.lastUndoAction = undoFn;
+    text.textContent = message;
+    toast.hidden = false;
+    if (undoTimer) clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => {
+      toast.hidden = true;
+      state.lastUndoAction = null;
+    }, 8000);
+  }
+
+  // ==================== URLハッシュと履歴管理 ====================
+  function buildBaseHash() {
+    if (state.view === "colors") return "#colors";
+    if (state.view === "half-reactions") return "#half-reactions";
+    if (state.view === "textbook") {
+      const subj = state.subject === "all" ? "math" : state.subject;
+      const crs = state.course || "all";
+      return `#textbook/${subj}/${crs}`;
+    }
+    return "";
+  }
+
+  function syncUrlToView(replace) {
+    const hash = buildBaseHash();
+    const targetUrl = hash || (window.location.pathname + window.location.search);
+    const historyState = {
+      view: state.view,
+      subject: state.subject,
+      course: state.course,
+      detailId: null
+    };
+    try {
+      if (replace) window.history.replaceState(historyState, "", targetUrl);
+      else window.history.pushState(historyState, "", targetUrl);
+    } catch {
+      // file:// restrictions fallback
+    }
+  }
+
+  function applyHashRoute(hashStr, isInitialLoad) {
+    const h = (hashStr || "").replace(/^#/, "");
+    if (!h) {
+      state.detailId = null;
+      if (isInitialLoad) {
+        state.view = "formulas";
+        state.subject = "math";
+        state.course = "all";
+      }
+      return;
+    }
+
+    if (h === "colors") {
+      state.detailId = null;
+      state.view = "colors";
+      state.subject = "chemistry";
+      return;
+    }
+    if (h === "half-reactions") {
+      state.detailId = null;
+      state.view = "half-reactions";
+      state.subject = "chemistry";
+      return;
+    }
+    if (h.startsWith("textbook/")) {
+      const parts = h.split("/");
+      const subj = parts[1];
+      const crs = parts[2] || "all";
+      state.detailId = null;
+      state.view = "textbook";
+      if (subj === "math" || subj === "physics" || subj === "chemistry") {
+        state.subject = subj;
+      }
+      state.course = crs;
+      return;
+    }
+
+    // 教材ID直リンク
+    if (catalog && catalog.byId.has(h)) {
+      const item = catalog.byId.get(h);
+      state.detailId = h;
+      if (isInitialLoad) {
+        state.subject = item.subject;
+        state.course = C.resolveCourse(item);
+        state.view = item.kind === "term" ? "terms" : "formulas";
+      }
+      return;
+    }
+  }
+
+  function openDetail(id, options) {
+    if (!catalog.byId.has(id)) return;
+    const replaceHistory = Boolean(options && options.replaceHistory);
+    state.detailId = id;
+
+    const historyState = {
+      view: state.view,
+      subject: state.subject,
+      course: state.course,
+      detailId: id
+    };
+
+    try {
+      if (replaceHistory) {
+        window.history.replaceState(historyState, "", `#${id}`);
+      } else {
+        window.history.pushState(historyState, "", `#${id}`);
+        state.pushedDetailDepth++;
+      }
+    } catch {
+      // ignore
+    }
+
+    renderDetailDialog();
+  }
+
+  function closeDetail(fromPopState) {
+    const dialog = document.getElementById("detail-dialog");
+    if (dialog && dialog.open) {
+      dialog.close();
+    }
+    if (!fromPopState && state.detailId) {
+      state.detailId = null;
+      if (state.pushedDetailDepth > 0) {
+        state.pushedDetailDepth--;
+        try {
+          window.history.back();
+          return;
+        } catch {
+          // fallback
+        }
+      }
+      syncUrlToView(true);
+    } else {
+      state.detailId = null;
+    }
+  }
+
+  // ==================== フィルタリング ====================
+  function filterEntries(list, snapshot) {
+    const expandedCourses = C.expandCourseFilter(state.course);
+    const tokens = normalizeSearch(state.search).trim().split(/\s+/).filter(Boolean);
+
+    return list.filter((item) => {
+      if (!VS.isEntryVisible(item, snapshot)) return false;
+      if (state.savedOnly && !snapshot.saved.has(item.id)) return false;
+      if (state.subject !== "all" && item.subject !== state.subject) return false;
+      const itemCourse = C.resolveCourse(item);
+      if (expandedCourses && !expandedCourses.includes(itemCourse)) return false;
+      const itemField = C.resolveField(item);
+      if (state.field !== "all" && (!itemField || itemField.id !== state.field)) return false;
+      const itemUnit = C.resolveUnit(item);
+      if (state.unit !== "all" && itemUnit !== state.unit) return false;
+      if (tokens.length > 0) {
+        for (const tk of tokens) {
+          if (!item._searchHay.includes(tk)) return false;
+        }
+      }
+      return true;
+    });
+  }
+
+  function resetOpenGroups() {
+    state.openGroups.clear();
+  }
+
+  // ==================== UI 更新 ====================
+  function updateBodySubjectAccent() {
+    const subj = state.subject === "all" ? "math" : state.subject;
+    document.body.setAttribute("data-subject", subj);
+  }
+
+  function updateSidebarCounts(snapshot) {
+    const allItems = [...catalog.formulas, ...catalog.terms];
+    const mathCount = allItems.filter((x) => x.subject === "math" && VS.isEntryVisible(x, snapshot)).length;
+    const physCount = allItems.filter((x) => x.subject === "physics" && VS.isEntryVisible(x, snapshot)).length;
+    const physBasicCount = allItems.filter((x) => x.subject === "physics" && C.resolveCourse(x) === "physics-basic" && VS.isEntryVisible(x, snapshot)).length;
+    const chemCount = allItems.filter((x) => x.subject === "chemistry" && VS.isEntryVisible(x, snapshot)).length;
+    const chemBasicCount = allItems.filter((x) => x.subject === "chemistry" && C.resolveCourse(x) === "chemistry-basic" && VS.isEntryVisible(x, snapshot)).length;
+    const savedCount = [...snapshot.saved].filter((id) => {
+      const it = catalog.byId.get(id);
+      return it && VS.isEntryVisible(it, snapshot);
+    }).length;
+    const hiddenCount = snapshot.hidden.fields.size + snapshot.hidden.items.size;
+
+    const counts = {
+      math: mathCount,
+      physics: physCount,
+      "physics-basic": physBasicCount,
+      chemistry: chemCount,
+      "chemistry-basic": chemBasicCount,
+      saved: savedCount,
+      hidden: hiddenCount
+    };
+
+    for (const [k, v] of Object.entries(counts)) {
+      const el = document.querySelector(`[data-count-for="${k}"]`);
+      if (el) el.textContent = String(v);
+    }
+
+    document.querySelectorAll(".side-nav-btn[data-nav]").forEach((btn) => {
+      const nav = btn.dataset.nav;
+      let active = false;
+      if (nav === "saved") active = state.savedOnly;
+      else if (nav === "physics-basic") active = !state.savedOnly && state.subject === "physics" && state.course === "physics-basic";
+      else if (nav === "chemistry-basic") active = !state.savedOnly && state.subject === "chemistry" && state.course === "chemistry-basic";
+      else if (nav === "math" || nav === "physics" || nav === "chemistry") {
+        active = !state.savedOnly && state.subject === nav && state.course !== `${nav}-basic`;
+      }
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function renderTopBars() {
+    updateBodySubjectAccent();
+
+    // 教科ボタン（用語集・入試対策のみ全教科を表示）
+    const allowAll = state.view === "terms" || state.view === "exam";
+    if (!allowAll && state.subject === "all") {
+      state.subject = "math";
+    }
+    const subjBar = document.getElementById("subject-bar");
+    const allBtn = subjBar.querySelector('[data-subject-btn="all"]');
+    allBtn.hidden = !allowAll;
+    subjBar.classList.toggle("has-all", allowAll);
+
+    subjBar.querySelectorAll("[data-subject-btn]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.subjectBtn === state.subject));
+    });
+
+    // 科目ボタン
+    const courseBar = document.getElementById("course-bar");
+    courseBar.innerHTML = "";
+    const hideCourseBar = state.view === "colors" || state.view === "half-reactions" || state.subject === "all";
+    courseBar.hidden = hideCourseBar;
+    if (!hideCourseBar) {
+      const buttons = C.subjectCourseButtons[state.subject] || [];
+      for (const b of buttons) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "course-btn" + (b.isPair ? " is-pair" : "");
+        btn.textContent = b.label;
+        btn.dataset.courseBtn = b.id;
+        btn.setAttribute("aria-pressed", String(state.course === b.id));
+        btn.addEventListener("click", () => {
+          state.course = b.id;
+          state.field = "all";
+          state.unit = "all";
+          resetOpenGroups();
+          if (state.view === "textbook") syncUrlToView(true);
+          renderAll();
+        });
+        courseBar.appendChild(btn);
+      }
+    }
+
+    // ビュータブ
+    document.querySelectorAll(".view-tab[data-view]").forEach((btn) => {
+      const isActive = btn.dataset.view === state.view;
+      btn.setAttribute("aria-selected", String(isActive));
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+
+    // 検索入力同期
+    const searchEl = document.getElementById("global-search");
+    if (searchEl && searchEl.value !== state.search) {
+      searchEl.value = state.search;
+    }
+    const clearBtn = document.getElementById("search-clear-btn");
+    if (clearBtn) clearBtn.hidden = !state.search;
+  }
+
+  function renderFilterBar(snapshot) {
+    const filterBar = document.getElementById("filter-bar");
+    const showFilterBar = state.view === "formulas" || state.view === "terms" || state.view === "textbook";
+    filterBar.hidden = !showFilterBar;
+    if (!showFilterBar) return;
+
+    const isCatalogList = state.view === "formulas" || state.view === "terms";
+    document.getElementById("filter-field-wrap").hidden = !isCatalogList;
+    document.getElementById("filter-unit-wrap").hidden = !isCatalogList;
+    document.getElementById("grouping-toggle").hidden = !isCatalogList;
+
+    // 科目ドロップダウン
+    const courseSel = document.getElementById("filter-course");
+    courseSel.innerHTML = "";
+    const courseOpts = state.subject === "all"
+      ? [{ id: "all", label: "すべて" }]
+      : (C.subjectCourseButtons[state.subject] || [{ id: "all", label: "すべて" }]);
+    for (const o of courseOpts) {
+      const opt = document.createElement("option");
+      opt.value = o.id;
+      opt.textContent = o.label;
+      opt.selected = state.course === o.id;
+      courseSel.appendChild(opt);
+    }
+
+    if (isCatalogList) {
+      // 分野ドロップダウン（選択中教科に従う）
+      const fieldSel = document.getElementById("filter-field");
+      fieldSel.innerHTML = "";
+      const allF = document.createElement("option");
+      allF.value = "all";
+      allF.textContent = "すべての分野";
+      fieldSel.appendChild(allF);
+
+      const candidateFields = C.fields.filter(([, subj]) => state.subject === "all" || subj === state.subject);
+      let fieldStillValid = state.field === "all";
+      for (const [fid, subj, fname] of candidateFields) {
+        const opt = document.createElement("option");
+        opt.value = fid;
+        opt.textContent = state.subject === "all" ? `${C.subjects[subj].label}：${fname}` : fname;
+        if (state.field === fid) {
+          opt.selected = true;
+          fieldStillValid = true;
+        }
+        fieldSel.appendChild(opt);
+      }
+      if (!fieldStillValid) state.field = "all";
+
+      // 単元ドロップダウン（選択中の教科・分野に従う）
+      const unitSel = document.getElementById("filter-unit");
+      unitSel.innerHTML = "";
+      const allU = document.createElement("option");
+      allU.value = "all";
+      allU.textContent = "すべての単元";
+      unitSel.appendChild(allU);
+
+      const unitList = [];
+      for (const [fid, subj, , units] of candidateFields) {
+        if (state.field !== "all" && fid !== state.field) continue;
+        for (const u of units) {
+          if (!unitList.includes(u)) unitList.push(u);
+        }
+      }
+      let unitStillValid = state.unit === "all";
+      for (const u of unitList) {
+        const opt = document.createElement("option");
+        opt.value = u;
+        opt.textContent = u;
+        if (state.unit === u) {
+          opt.selected = true;
+          unitStillValid = true;
+        }
+        unitSel.appendChild(opt);
+      }
+      if (!unitStillValid) state.unit = "all";
+
+      // 並び分けトグル
+      const activeGrouping = getActiveGrouping();
+      document.querySelectorAll("#grouping-toggle .seg-btn").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.grouping === activeGrouping));
+      });
+    }
+
+    // やさしい表記トグル
+    const plainBtn = document.getElementById("plain-math-toggle");
+    plainBtn.setAttribute("aria-pressed", String(snapshot.plainMath));
+  }
+
+  // ==================== 公式集・用語集レンダリング ====================
+  function createItemCard(item, snapshot) {
+    const presented = globalThis.PlainMath
+      ? globalThis.PlainMath.present(item, snapshot.plainMath)
+      : { isPlain: false, title: item.title, formula: item.formula, plainFormula: null, summary: item.summary };
+
+    const card = document.createElement("article");
+    card.className = "item-card";
+    card.dataset.itemId = item.id;
+    card.dataset.itemSubject = item.subject;
+
+    const courseId = C.resolveCourse(item);
+    const courseLabel = C.getCourseLabel(courseId);
+    const yearNote = C.getDisplayGradeNote(item);
+    const unitName = C.resolveUnit(item);
+
+    const top = document.createElement("div");
+    top.className = "card-top";
+
+    const badges = document.createElement("div");
+    badges.className = "card-badges";
+    badges.innerHTML = `
+      <span class="badge badge-${item.subject}">${escapeHtml(courseLabel)}</span>
+      ${yearNote ? `<span class="badge">${escapeHtml(yearNote)}</span>` : ""}
+      ${item.kind === "term" ? `<span class="badge badge-term">用語</span>` : ""}
+      ${item.advanced ? `<span class="badge badge-advanced">発展</span>` : ""}
+    `;
+
+    const actions = document.createElement("div");
+    actions.className = "card-quick-actions";
+
+    if (item.kind === "formula") {
+      const isSaved = snapshot.saved.has(item.id);
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = "card-icon-btn";
+      saveBtn.setAttribute("aria-pressed", String(isSaved));
+      saveBtn.setAttribute("aria-label", isSaved ? "保存を解除" : "保存する");
+      saveBtn.title = isSaved ? "保存済み" : "保存する";
+      saveBtn.textContent = isSaved ? "★" : "☆";
+      saveBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        VS.toggleSavedId(item.id);
+        renderAll();
+      });
+      actions.appendChild(saveBtn);
+    }
+
+    const hideBtn = document.createElement("button");
+    hideBtn.type = "button";
+    hideBtn.className = "card-icon-btn";
+    hideBtn.setAttribute("aria-label", `${item.title} を非表示にする`);
+    hideBtn.title = "この項目を非表示";
+    hideBtn.textContent = "×";
+    hideBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      VS.updateHidden((h) => h.items.add(item.id));
+      showUndoToast(`「${item.title}」を非表示にしました。`, () => {
+        VS.updateHidden((h) => h.items.delete(item.id));
+        renderAll();
+      });
+      renderAll();
+    });
+    actions.appendChild(hideBtn);
+
+    top.append(badges, actions);
+    card.appendChild(top);
+
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "card-open-btn";
+    openBtn.addEventListener("click", () => openDetail(item.id));
+
+    const titleEl = document.createElement("h3");
+    titleEl.className = "card-title";
+    titleEl.textContent = presented.title;
+    openBtn.appendChild(titleEl);
+
+    if (item.kind === "formula") {
+      const fBox = document.createElement("div");
+      fBox.className = "card-formula-box formula-scroll";
+      if (presented.plainFormula) {
+        fBox.innerHTML = `<div class="formula-plain-text">${escapeHtml(presented.plainFormula)}</div>`;
+      } else {
+        fBox.innerHTML = renderMath(item.formula, false);
+      }
+      openBtn.appendChild(fBox);
+    }
+
+    const sumEl = document.createElement("p");
+    sumEl.className = "card-summary";
+    sumEl.textContent = presented.summary || item.definition || "";
+    openBtn.appendChild(sumEl);
+
+    // 面積プレビュー図（area-previews.js に登録のある公式のみカード表面に表示）
+    if (item.kind === "formula" && globalThis.AreaPreviews && globalThis.FormulaDiagramRenderer) {
+      const preview = globalThis.AreaPreviews.get(item.id);
+      if (preview) {
+        const fig = globalThis.FormulaDiagramRenderer.createFigure(preview, "card-preview-figure");
+        openBtn.appendChild(fig);
+      }
+    }
+
+    card.appendChild(openBtn);
+
+    const footer = document.createElement("div");
+    footer.className = "card-footer-meta";
+    const guide = catalog.guides[item.id];
+    const methodCount = guide && Array.isArray(guide.methods) ? 1 + guide.methods.length : 1;
+    footer.innerHTML = `
+      <span>${escapeHtml(unitName)}</span>
+      <span>${item.kind === "formula" ? (methodCount > 1 ? `導出 ${methodCount}通り` : "詳細・例題") : "定義・具体例"}</span>
+    `;
+    card.appendChild(footer);
+
+    return card;
+  }
+
+  function renderCatalogView(main, snapshot) {
+    const isTerms = state.view === "terms";
+    const source = isTerms ? catalog.terms : catalog.formulas;
+    const items = filterEntries(source, snapshot);
+
+    const statusEl = document.getElementById("result-status");
+    const statusRight = document.getElementById("status-right");
+    statusRight.innerHTML = "";
+
+    const scopeLabel = state.savedOnly
+      ? "保存済み"
+      : (state.subject === "all" ? "全教科" : C.subjects[state.subject].label) +
+        (state.course !== "all" ? `・${C.getCourseLabel(state.course)}` : "");
+
+    statusEl.innerHTML = `${escapeHtml(scopeLabel)}｜<strong>${items.length}</strong> 件の${isTerms ? "用語" : "公式・定理"}`;
+
+    if (state.savedOnly) {
+      const backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.className = "btn btn-sm btn-ghost";
+      backBtn.textContent = "保存済み絞り込みを解除";
+      backBtn.addEventListener("click", () => {
+        state.savedOnly = false;
+        resetOpenGroups();
+        renderAll();
+      });
+      statusRight.appendChild(backBtn);
+    }
+
+    main.innerHTML = "";
+
+    if (items.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      const p = document.createElement("p");
+      p.style.margin = "0";
+      p.textContent = `${scopeLabel}に該当する項目は 0 件です。検索語や「表示する学年・科目」「非表示の項目」をご確認ください。`;
+      empty.appendChild(p);
+
+      if (state.search || state.field !== "all" || state.unit !== "all" || state.savedOnly) {
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "btn btn-sm btn-accent";
+        clearBtn.textContent = "絞り込み条件をリセット";
+        clearBtn.addEventListener("click", () => {
+          state.search = "";
+          state.field = "all";
+          state.unit = "all";
+          state.savedOnly = false;
+          resetOpenGroups();
+          renderAll();
+        });
+        empty.appendChild(clearBtn);
+      }
+      main.appendChild(empty);
+      return;
+    }
+
+    const grouping = getActiveGrouping();
+    const groupsMap = new Map();
+
+    for (const item of items) {
+      let key, label, order, fieldId = null;
+      if (grouping === "grade") {
+        const crs = C.resolveCourse(item);
+        const subjPrefix = state.subject === "all" ? `${C.subjects[item.subject].label}・` : "";
+        key = `${item.subject}::${crs}`;
+        label = `${subjPrefix}${C.getCourseLabel(crs)}`;
+        order = (item.subject === "math" ? 0 : item.subject === "physics" ? 100 : 200) + C.getCourseOrder(crs);
+      } else {
+        const f = C.resolveField(item);
+        fieldId = f ? f.id : `other-${item.subject}`;
+        const subjPrefix = state.subject === "all" ? `${C.subjects[item.subject].label}：` : "";
+        key = fieldId;
+        label = f ? `${subjPrefix}${f.name}` : `${subjPrefix}その他`;
+        order = f ? C.fields.findIndex((row) => row[0] === f.id) : 999;
+      }
+      if (!groupsMap.has(key)) {
+        groupsMap.set(key, { key, label, order, fieldId, items: [] });
+      }
+      groupsMap.get(key).items.push(item);
+    }
+
+    const groups = [...groupsMap.values()].sort((a, b) => a.order - b.order);
+
+    const listEl = document.createElement("div");
+    listEl.className = "group-list";
+
+    for (const grp of groups) {
+      const isOpen = state.openGroups.has(grp.key);
+      const sec = document.createElement("section");
+      sec.className = "group-section";
+
+      const headRow = document.createElement("div");
+      headRow.className = "group-header-row";
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "group-toggle";
+      toggleBtn.dataset.groupKey = grp.key;
+      toggleBtn.setAttribute("aria-expanded", String(isOpen));
+
+      const left = document.createElement("span");
+      left.className = "group-title-left";
+      left.innerHTML = `<span class="group-chevron" aria-hidden="true">▸</span><span>${escapeHtml(grp.label)}</span>`;
+
+      const meta = document.createElement("span");
+      meta.className = "group-meta";
+      meta.innerHTML = `<span class="group-count-badge">${grp.items.length}件</span>`;
+
+      toggleBtn.append(left, meta);
+      headRow.appendChild(toggleBtn);
+
+      if (grp.fieldId && C.fieldById.has(grp.fieldId)) {
+        const hideFieldBtn = document.createElement("button");
+        hideFieldBtn.type = "button";
+        hideFieldBtn.className = "group-hide-btn";
+        hideFieldBtn.textContent = "分野を隠す";
+        hideFieldBtn.addEventListener("click", () => {
+          VS.updateHidden((h) => h.fields.add(grp.fieldId));
+          showUndoToast(`分野「${grp.label}」を非表示にしました。`, () => {
+            VS.updateHidden((h) => h.fields.delete(grp.fieldId));
+            renderAll();
+          });
+          renderAll();
+        });
+        headRow.appendChild(hideFieldBtn);
+      }
+
+      sec.appendChild(headRow);
+
+      const panel = document.createElement("div");
+      panel.className = "group-panel";
+      panel.hidden = !isOpen;
+
+      function populateCards() {
+        panel.innerHTML = "";
+        const grid = document.createElement("div");
+        const hasMiddleMathPlain = snapshot.plainMath && grp.items.some((x) => x.subject === "math" && x.level === "middle");
+        grid.className = "cards-grid" + (hasMiddleMathPlain ? " plain-math-active" : "");
+        for (const item of grp.items) {
+          grid.appendChild(createItemCard(item, snapshot));
+        }
+        panel.appendChild(grid);
+      }
+
+      if (isOpen) {
+        populateCards();
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        const nowOpen = !state.openGroups.has(grp.key);
+        if (nowOpen) {
+          state.openGroups.add(grp.key);
+          populateCards();
+          panel.hidden = false;
+        } else {
+          state.openGroups.delete(grp.key);
+          panel.hidden = true;
+          panel.innerHTML = "";
+        }
+        toggleBtn.setAttribute("aria-expanded", String(nowOpen));
+      });
+
+      sec.appendChild(panel);
+      listEl.appendChild(sec);
+    }
+
+    main.appendChild(listEl);
+  }
+
+  // ==================== 教科書目次レンダリング ====================
+  function renderTextbookView(main, snapshot) {
+    const subj = state.subject === "all" ? "math" : state.subject;
+    const expandedCourses = C.expandCourseFilter(state.course);
+    const searchTokens = normalizeSearch(state.search).trim().split(/\s+/).filter(Boolean);
+
+    const byCourse = new Map();
+    let totalChapters = 0;
+    let totalSubunits = 0;
+
+    for (const ch of catalog.chapters) {
+      if (ch.subject !== subj) continue;
+      if (expandedCourses && !expandedCourses.includes(ch.course)) continue;
+
+      const courseLabel = C.getCourseLabel(ch.course);
+      const visibleSubunits = [];
+
+      for (const su of ch.subunits) {
+        const visibleItems = su.ids
+          .map((id) => catalog.byId.get(id))
+          .filter((entry) => entry && VS.isEntryVisible(entry, snapshot));
+
+        if (visibleItems.length === 0) continue;
+
+        if (searchTokens.length > 0) {
+          const hay = normalizeSearch([
+            courseLabel,
+            ch.title,
+            su.title,
+            ...visibleItems.map((it) => `${it.title} ${it.keywords || ""}`)
+          ].join(" "));
+          let ok = true;
+          for (const tk of searchTokens) {
+            if (!hay.includes(tk)) { ok = false; break; }
+          }
+          if (!ok) continue;
+        }
+
+        visibleSubunits.push({ title: su.title, items: visibleItems });
+      }
+
+      if (visibleSubunits.length === 0) continue;
+
+      if (!byCourse.has(ch.course)) byCourse.set(ch.course, []);
+      byCourse.get(ch.course).push({ title: ch.title, subunits: visibleSubunits });
+      totalChapters++;
+      totalSubunits += visibleSubunits.length;
+    }
+
+    const statusEl = document.getElementById("result-status");
+    const statusRight = document.getElementById("status-right");
+    const scopeText = `${C.subjects[subj].label}${state.course !== "all" ? `・${C.getCourseLabel(state.course)}` : ""}`;
+    statusEl.innerHTML = `${escapeHtml(scopeText)}｜<strong>${totalChapters}</strong> 章・<strong>${totalSubunits}</strong> 小単元`;
+
+    statusRight.innerHTML = "";
+    const srcBtn = document.createElement("button");
+    srcBtn.type = "button";
+    srcBtn.className = "btn btn-sm btn-ghost";
+    srcBtn.textContent = "照合した教科書・資料";
+    srcBtn.addEventListener("click", () => openSourcesDialog(subj));
+    statusRight.appendChild(srcBtn);
+
+    main.innerHTML = "";
+
+    if (totalSubunits === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = `${scopeText}に該当する小単元は 0 件です。表示する学年・科目や検索語をご確認ください。`;
+      main.appendChild(empty);
+      return;
+    }
+
+    const orderedCourses = [...byCourse.keys()].sort((a, b) => C.getCourseOrder(a) - C.getCourseOrder(b));
+
+    for (const courseId of orderedCourses) {
+      const chapters = byCourse.get(courseId);
+      const sec = document.createElement("section");
+      sec.className = "textbook-course-block";
+
+      const courseSubCount = chapters.reduce((acc, ch) => acc + ch.subunits.length, 0);
+      const h2 = document.createElement("h2");
+      h2.className = "textbook-course-heading";
+      h2.innerHTML = `<span>${escapeHtml(C.getCourseLabel(courseId))}</span><span class="group-count-badge">${chapters.length}章・${courseSubCount}小単元</span>`;
+      sec.appendChild(h2);
+
+      for (const ch of chapters) {
+        const det = document.createElement("details");
+        det.className = "chapter-details";
+        // 初期状態は閉じる。検索語があるときは一致した章を自動展開
+        if (searchTokens.length > 0) det.open = true;
+
+        const sum = document.createElement("summary");
+        sum.className = "chapter-summary";
+        sum.innerHTML = `
+          <span class="chapter-summary-left">${escapeHtml(ch.title)}</span>
+          <span class="group-count-badge">${ch.subunits.length}小単元</span>
+        `;
+        det.appendChild(sum);
+
+        const body = document.createElement("div");
+        body.className = "chapter-body";
+
+        for (const su of ch.subunits) {
+          const suEl = document.createElement("div");
+          suEl.className = "subunit-row";
+          const suTitle = document.createElement("h3");
+          suTitle.className = "subunit-title";
+          suTitle.textContent = su.title;
+
+          const itemsWrap = document.createElement("div");
+          itemsWrap.className = "subunit-items";
+          for (const it of su.items) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "subunit-item-btn";
+            btn.dataset.openId = it.id;
+            btn.innerHTML = `${escapeHtml(it.title)}<span class="subunit-item-tag">${it.kind === "term" ? "用語" : "公式"}</span>`;
+            btn.addEventListener("click", () => openDetail(it.id));
+            itemsWrap.appendChild(btn);
+          }
+          suEl.append(suTitle, itemsWrap);
+          body.appendChild(suEl);
+        }
+
+        det.appendChild(body);
+        sec.appendChild(det);
+      }
+
+      main.appendChild(sec);
+    }
+  }
+
+  function openSourcesDialog(subject) {
+    const dialog = document.getElementById("sources-dialog");
+    const body = document.getElementById("sources-dialog-body");
+    const sources = (globalThis.TextbookSources && globalThis.TextbookSources[subject]) || [];
+    body.innerHTML = "";
+
+    const p = document.createElement("p");
+    p.className = "detail-summary";
+    p.textContent = `${C.subjects[subject].label}の章・小単元の構成にあたって照合した教科書・学習指導要領の資料です。`;
+    body.appendChild(p);
+
+    const ul = document.createElement("ul");
+    ul.className = "step-list";
+    for (const s of sources) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = s.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = `${s.title} ↗`;
+      li.appendChild(a);
+      ul.appendChild(li);
+    }
+    body.appendChild(ul);
+    if (!dialog.open) dialog.showModal();
+  }
+
+  // ==================== 教材詳細ダイアログ ====================
+  function renderDetailDialog() {
+    const dialog = document.getElementById("detail-dialog");
+    const badgesEl = document.getElementById("detail-badges");
+    const body = document.getElementById("detail-body");
+    const plainBtn = document.getElementById("detail-plain-toggle");
+    const saveBtn = document.getElementById("detail-save-btn");
+    const aiBtn = document.getElementById("detail-ai-btn");
+    const hideBtn = document.getElementById("detail-hide-btn");
+
+    if (!state.detailId || !catalog.byId.has(state.detailId)) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+
+    const item = catalog.byId.get(state.detailId);
+    const snapshot = VS.getSnapshot();
+    const presented = globalThis.PlainMath
+      ? globalThis.PlainMath.present(item, snapshot.plainMath)
+      : { isPlain: false, title: item.title, formula: item.formula, plainFormula: null, summary: item.summary, conditions: item.conditions, steps: item.steps, example: item.example, diagramLabels: null };
+
+    const courseId = C.resolveCourse(item);
+    const courseLabel = C.getCourseLabel(courseId);
+    const yearNote = C.getDisplayGradeNote(item);
+    const field = C.resolveField(item);
+    const unitName = C.resolveUnit(item);
+
+    // バッジ
+    badgesEl.innerHTML = `
+      <span class="badge badge-${item.subject}">${escapeHtml(C.subjects[item.subject].label)}</span>
+      <span class="badge">${escapeHtml(courseLabel)}</span>
+      ${yearNote ? `<span class="badge">${escapeHtml(yearNote)}</span>` : ""}
+      ${field ? `<span class="badge">${escapeHtml(field.name)}</span>` : ""}
+      <span class="badge">${escapeHtml(unitName)}</span>
+      ${item.kind === "term" ? `<span class="badge badge-term">用語</span>` : ""}
+      ${item.advanced ? `<span class="badge badge-advanced">発展</span>` : ""}
+    `;
+
+    // ヘッダーボタン設定
+    const isMidMath = globalThis.PlainMath && globalThis.PlainMath.isMiddleMath(item);
+    plainBtn.hidden = !isMidMath;
+    plainBtn.setAttribute("aria-pressed", String(snapshot.plainMath));
+    plainBtn.onclick = () => {
+      VS.writePlainMath(!VS.readPlainMath());
+      renderAll();
+      renderDetailDialog();
+    };
+
+    if (item.kind === "formula") {
+      saveBtn.hidden = false;
+      const isSaved = snapshot.saved.has(item.id);
+      saveBtn.setAttribute("aria-pressed", String(isSaved));
+      saveBtn.textContent = isSaved ? "★ 保存済み" : "☆ 保存";
+      saveBtn.onclick = () => {
+        VS.toggleSavedId(item.id);
+        renderAll();
+        renderDetailDialog();
+      };
+    } else {
+      saveBtn.hidden = true;
+    }
+
+    aiBtn.onclick = () => {
+      const rangeStr = `${C.subjects[item.subject].label}・${courseLabel}${yearNote ? `（${yearNote}）` : ""}`;
+      globalThis.AIStudy.openDialog({ entry: item, range: rangeStr });
+    };
+
+    hideBtn.onclick = () => {
+      VS.updateHidden((h) => h.items.add(item.id));
+      closeDetail(false);
+      showUndoToast(`「${item.title}」を非表示にしました。`, () => {
+        VS.updateHidden((h) => h.items.delete(item.id));
+        renderAll();
+      });
+      renderAll();
+    };
+
+    // 本文構築
+    body.innerHTML = "";
+
+    const h2 = document.createElement("h2");
+    h2.id = "detail-title";
+    h2.className = "detail-heading";
+    h2.textContent = presented.title;
+    body.appendChild(h2);
+
+    if (presented.summary) {
+      const sum = document.createElement("p");
+      sum.className = "detail-summary";
+      sum.textContent = presented.summary;
+      body.appendChild(sum);
+    }
+
+    // 公式または定義
+    if (item.kind === "formula") {
+      const hero = document.createElement("div");
+      hero.className = "detail-formula-hero formula-scroll";
+      if (presented.plainFormula) {
+        hero.innerHTML = `<div class="formula-plain-text" style="font-size:16px">${escapeHtml(presented.plainFormula)}</div>`;
+        if (item.formula) {
+          const stdNote = document.createElement("div");
+          stdNote.style.marginTop = "10px";
+          stdNote.style.paddingTop = "8px";
+          stdNote.style.borderTop = "1px solid var(--border)";
+          stdNote.style.fontSize = "13px";
+          stdNote.style.color = "var(--muted)";
+          stdNote.innerHTML = `標準式：${renderMath(item.formula, false)}`;
+          hero.appendChild(stdNote);
+        }
+      } else {
+        hero.innerHTML = renderMath(item.formula, true);
+      }
+      body.appendChild(hero);
+    } else if (item.definition) {
+      const defSec = document.createElement("section");
+      defSec.className = "detail-section";
+      defSec.innerHTML = `<h3 class="detail-section-title">定義</h3><p style="margin:0;line-height:1.7">${escapeHtml(item.definition)}</p>`;
+      body.appendChild(defSec);
+    }
+
+    // 成立条件と記号
+    if (presented.conditions) {
+      const condSec = document.createElement("section");
+      condSec.className = "detail-section";
+      condSec.innerHTML = `<h3 class="detail-section-title">成立条件と記号</h3><p style="margin:0;line-height:1.65">${escapeHtml(presented.conditions)}</p>`;
+      body.appendChild(condSec);
+    }
+
+    // 用語のポイント
+    if (item.kind === "term" && Array.isArray(item.points) && item.points.length > 0) {
+      const ptSec = document.createElement("section");
+      ptSec.className = "detail-section";
+      const h = document.createElement("h3");
+      h.className = "detail-section-title";
+      h.textContent = "要点・性質";
+      ptSec.appendChild(h);
+      const ul = document.createElement("ul");
+      ul.className = "step-list";
+      for (const pt of item.points) {
+        const li = document.createElement("li");
+        li.className = "step-item";
+        const t = document.createElement("div");
+        t.textContent = pt.text;
+        li.appendChild(t);
+        if (pt.math) {
+          const m = document.createElement("div");
+          m.className = "step-math formula-scroll";
+          m.innerHTML = renderMath(pt.math, true);
+          li.appendChild(m);
+        }
+        ul.appendChild(li);
+      }
+      ptSec.appendChild(ul);
+      body.appendChild(ptSec);
+    }
+
+    // 図解
+    const rawDiagram = item.kind === "term"
+      ? (item.diagram || catalog.diagrams[item.id])
+      : catalog.diagrams[item.id];
+    if (rawDiagram && globalThis.FormulaDiagramRenderer) {
+      const diagToDraw = presented.diagramLabels && globalThis.PlainMath
+        ? globalThis.PlainMath.applyLabelsToDiagram(rawDiagram, presented.diagramLabels)
+        : rawDiagram;
+      const diagSec = document.createElement("section");
+      diagSec.className = "detail-section";
+      const h = document.createElement("h3");
+      h.className = "detail-section-title";
+      h.textContent = "図解";
+      diagSec.appendChild(h);
+      diagSec.appendChild(globalThis.FormulaDiagramRenderer.createFigure(diagToDraw, "detail-figure"));
+      body.appendChild(diagSec);
+    }
+
+    // 証明・導出（基本を開き、別証は方法名ごとの折り畳みで全件表示）
+    const guide = catalog.guides[item.id];
+    const primarySteps = presented.steps || [];
+    const altMethods = (guide && Array.isArray(guide.methods)) ? guide.methods : [];
+    if (primarySteps.length > 0 || altMethods.length > 0) {
+      const proofSec = document.createElement("section");
+      proofSec.className = "detail-section";
+      const totalWays = (primarySteps.length > 0 ? 1 : 0) + altMethods.length;
+      const h = document.createElement("h3");
+      h.className = "detail-section-title";
+      h.innerHTML = `<span>証明・導出</span><span class="group-count-badge">${totalWays}通り</span>`;
+      proofSec.appendChild(h);
+
+      if (primarySteps.length > 0) {
+        const subTitle = document.createElement("h4");
+        subTitle.style.margin = "0 0 8px";
+        subTitle.style.fontSize = "14px";
+        subTitle.textContent = (guide && guide.primaryTitle) || "基本的な導出・証明";
+        proofSec.appendChild(subTitle);
+
+        const ol = document.createElement("ol");
+        ol.className = "step-list";
+        for (const st of primarySteps) {
+          const li = document.createElement("li");
+          li.className = "step-item";
+          const t = document.createElement("div");
+          t.textContent = st.text;
+          li.appendChild(t);
+          if (st.plainMath) {
+            const m = document.createElement("div");
+            m.className = "step-math formula-plain-text";
+            m.textContent = st.plainMath;
+            li.appendChild(m);
+          } else if (st.math) {
+            const m = document.createElement("div");
+            m.className = "step-math formula-scroll";
+            m.innerHTML = renderMath(st.math, true);
+            li.appendChild(m);
+          }
+          ol.appendChild(li);
+        }
+        proofSec.appendChild(ol);
+      }
+
+      for (const method of altMethods) {
+        const det = document.createElement("details");
+        det.className = "sub-details";
+        const sm = document.createElement("summary");
+        sm.textContent = `別解・別証：${method.title}`;
+        const sb = document.createElement("div");
+        sb.className = "sub-details-body";
+        const ol = document.createElement("ol");
+        ol.className = "step-list";
+        for (const st of method.steps || []) {
+          const li = document.createElement("li");
+          li.className = "step-item";
+          const t = document.createElement("div");
+          t.textContent = st.text;
+          li.appendChild(t);
+          if (st.math) {
+            const m = document.createElement("div");
+            m.className = "step-math formula-scroll";
+            m.innerHTML = renderMath(st.math, true);
+            li.appendChild(m);
+          }
+          ol.appendChild(li);
+        }
+        sb.appendChild(ol);
+        det.append(sm, sb);
+        proofSec.appendChild(det);
+      }
+
+      body.appendChild(proofSec);
+    }
+
+    // 解くコツ
+    if (guide && Array.isArray(guide.tips) && guide.tips.length > 0) {
+      const tipSec = document.createElement("section");
+      tipSec.className = "detail-section";
+      const h = document.createElement("h3");
+      h.className = "detail-section-title";
+      h.textContent = "解くコツ・着眼点";
+      tipSec.appendChild(h);
+      const list = document.createElement("div");
+      list.className = "tip-list";
+      for (const tp of guide.tips) {
+        const tc = document.createElement("div");
+        tc.className = "tip-card";
+        const tt = document.createElement("h4");
+        tt.className = "tip-title";
+        tt.textContent = tp.title;
+        const tx = document.createElement("p");
+        tx.className = "tip-text";
+        tx.textContent = tp.text;
+        tc.append(tt, tx);
+        if (tp.math) {
+          const m = document.createElement("div");
+          m.className = "step-math formula-scroll";
+          m.innerHTML = renderMath(tp.math, true);
+          tc.appendChild(m);
+        }
+        list.appendChild(tc);
+      }
+      tipSec.appendChild(list);
+      body.appendChild(tipSec);
+    }
+
+    // 例題と解答（解答は押すまで閉じる）
+    const ex = presented.example;
+    if (ex && ex.question) {
+      const exSec = document.createElement("section");
+      exSec.className = "detail-section";
+      const h = document.createElement("h3");
+      h.className = "detail-section-title";
+      h.textContent = item.kind === "term" ? "具体例" : "例題と解答";
+      exSec.appendChild(h);
+
+      const q = document.createElement("p");
+      q.style.margin = "0";
+      q.textContent = ex.question;
+      exSec.appendChild(q);
+
+      const ansDet = document.createElement("details");
+      ansDet.className = "sub-details";
+      const ansSum = document.createElement("summary");
+      ansSum.textContent = "解答を見る";
+      const ansBody = document.createElement("div");
+      ansBody.className = "sub-details-body";
+      if (ex.plainMath) {
+        const m = document.createElement("div");
+        m.className = "step-math formula-plain-text";
+        m.textContent = ex.plainMath;
+        ansBody.appendChild(m);
+      } else if (ex.math) {
+        const m = document.createElement("div");
+        m.className = "step-math formula-scroll";
+        m.innerHTML = renderMath(ex.math, true);
+        ansBody.appendChild(m);
+      }
+      if (ex.answer) {
+        const a = document.createElement("p");
+        a.style.margin = "8px 0 0";
+        a.style.fontWeight = "700";
+        a.style.color = "var(--accent)";
+        a.textContent = `答え：${ex.answer}`;
+        ansBody.appendChild(a);
+      }
+      ansDet.append(ansSum, ansBody);
+      exSec.appendChild(ansDet);
+      body.appendChild(exSec);
+    }
+
+    // 学習上の位置づけ
+    if (item.curriculumNote) {
+      const noteSec = document.createElement("section");
+      noteSec.className = "detail-section";
+      noteSec.innerHTML = `<h3 class="detail-section-title">学習上の位置づけ</h3><p style="margin:0;color:var(--muted)">${escapeHtml(item.curriculumNote)}</p>`;
+      body.appendChild(noteSec);
+    }
+
+    // 関連教材（非表示の学年・項目は除外、移動時は履歴置換）
+    const relatedEntries = [];
+    const seenRel = new Set([item.id]);
+    if (item.kind === "term") {
+      for (const rid of item.related || []) {
+        const target = catalog.byId.get(rid);
+        if (target && !seenRel.has(rid) && VS.isEntryVisible(target, snapshot)) {
+          seenRel.add(rid);
+          relatedEntries.push(target);
+        }
+      }
+    } else {
+      for (const rt of catalog.relatedTermsByFormula.get(item.id) || []) {
+        if (!seenRel.has(rt.id) && VS.isEntryVisible(rt, snapshot)) {
+          seenRel.add(rt.id);
+          relatedEntries.push(rt);
+        }
+      }
+      // 同じ単元の他公式（最大4件）
+      for (const other of catalog.formulas) {
+        if (relatedEntries.length >= 6) break;
+        if (!seenRel.has(other.id) && other.subject === item.subject && C.resolveUnit(other) === unitName && VS.isEntryVisible(other, snapshot)) {
+          seenRel.add(other.id);
+          relatedEntries.push(other);
+        }
+      }
+    }
+
+    if (relatedEntries.length > 0) {
+      const relSec = document.createElement("section");
+      relSec.className = "detail-section";
+      const h = document.createElement("h3");
+      h.className = "detail-section-title";
+      h.textContent = item.kind === "term" ? "関連する公式" : "関連する用語・教材";
+      const list = document.createElement("div");
+      list.className = "related-list";
+      for (const re of relatedEntries) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "subunit-item-btn";
+        b.innerHTML = `${escapeHtml(re.title)}<span class="subunit-item-tag">${re.kind === "term" ? "用語" : C.getCourseLabel(C.resolveCourse(re))}</span>`;
+        b.addEventListener("click", () => openDetail(re.id, { replaceHistory: true }));
+        list.appendChild(b);
+      }
+      relSec.append(h, list);
+      body.appendChild(relSec);
+    }
+
+    // 出典
+    const mext = C.mextSources[item.subject] && C.mextSources[item.subject][item.level];
+    if (item.source || mext) {
+      const srcSec = document.createElement("section");
+      srcSec.className = "detail-section";
+      const h = document.createElement("h3");
+      h.className = "detail-section-title";
+      h.textContent = "出典・参照資料";
+      const ul = document.createElement("ul");
+      ul.className = "step-list";
+      if (item.source) {
+        const li = document.createElement("li");
+        li.innerHTML = `<a href="${escapeHtml(item.source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.source.title)} ↗</a>`;
+        ul.appendChild(li);
+      }
+      if (mext) {
+        const li = document.createElement("li");
+        li.innerHTML = `<a href="${escapeHtml(mext.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(mext.title)} ↗</a>`;
+        ul.appendChild(li);
+      }
+      srcSec.append(h, ul);
+      body.appendChild(srcSec);
+    }
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    body.scrollTop = 0;
+  }
+
+  // ==================== 全体再描画 ====================
+  function renderAll() {
+    const snapshot = VS.getSnapshot();
+    const banner = document.getElementById("storage-banner");
+    if (banner) {
+      if (VS.isStorageRestricted()) {
+        banner.textContent = "ブラウザーの設定によりローカル保存が制限されています。このタブを開いている間は学習状態を保持できます。";
+        banner.hidden = false;
+      } else {
+        banner.hidden = true;
+      }
+    }
+
+    updateSidebarCounts(snapshot);
+    renderTopBars();
+    renderFilterBar(snapshot);
+
+    const main = document.getElementById("main-content");
+    const statusEl = document.getElementById("result-status");
+    const statusRight = document.getElementById("status-right");
+
+    if (state.view === "formulas" || state.view === "terms") {
+      renderCatalogView(main, snapshot);
+    } else if (state.view === "textbook") {
+      renderTextbookView(main, snapshot);
+    } else if (state.view === "colors") {
+      statusEl.innerHTML = `化学｜<strong>無機化合物の色</strong>（全 ${globalThis.ColorStudy.allCards.length} 枚）`;
+      statusRight.innerHTML = "";
+      globalThis.ColorStudy.render(main, {});
+    } else if (state.view === "half-reactions") {
+      statusEl.innerHTML = `化学｜<strong>覚えるべき半反応式一覧</strong>（全 ${globalThis.HalfReactions.allRows.length} 式）`;
+      statusRight.innerHTML = "";
+      globalThis.HalfReactions.render(main);
+    } else if (state.view === "exam") {
+      const subjLabel = state.subject === "all" ? "全教科" : C.subjects[state.subject].label;
+      statusEl.innerHTML = `${escapeHtml(subjLabel)}｜<strong>入試対策</strong>`;
+      statusRight.innerHTML = "";
+      globalThis.StudyPlan.render(main, {
+        catalog,
+        appState: state,
+        snapshot,
+        normalizeSearch,
+        renderMath,
+        openDetail,
+        jumpToUnit(targetView, subject, course, unitName) {
+          state.view = targetView;
+          state.subject = subject;
+          state.course = course;
+          state.field = "all";
+          state.unit = unitName;
+          state.savedOnly = false;
+          // 入試単元表から特定単元へ移った場合は対象分野／科目を自動で開く
+          const grpKey = getActiveGrouping() === "grade"
+            ? `${subject}::${course}`
+            : (C.resolveField({ subject, unit: unitName })?.id || `other-${subject}`);
+          state.openGroups = new Set([grpKey]);
+          syncUrlToView(false);
+          renderAll();
+        }
+      });
+    }
+
+    if (state.detailId) {
+      renderDetailDialog();
+    }
+  }
+
+  // ==================== イベント結線 ====================
+  function bindEvents() {
+    // ブランドクリックで初期画面へ
+    document.getElementById("brand-home-btn").addEventListener("click", () => {
+      state.view = "formulas";
+      state.subject = "math";
+      state.course = "all";
+      state.field = "all";
+      state.unit = "all";
+      state.savedOnly = false;
+      state.search = "";
+      resetOpenGroups();
+      syncUrlToView(false);
+      renderAll();
+    });
+
+    // 左ナビゲーション
+    document.querySelectorAll(".side-nav-btn[data-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nav = btn.dataset.nav;
+        if (nav === "hidden") {
+          const dlg = document.getElementById("hidden-dialog");
+          VS.renderHiddenDialog(document.getElementById("hidden-dialog-body"), catalog.byId, () => renderAll());
+          if (!dlg.open) dlg.showModal();
+          return;
+        }
+        if (nav === "saved") {
+          state.savedOnly = !state.savedOnly;
+          if (state.savedOnly && state.view !== "formulas") state.view = "formulas";
+          resetOpenGroups();
+          renderAll();
+          return;
+        }
+        state.savedOnly = false;
+        if (nav === "physics-basic") {
+          state.subject = "physics";
+          state.course = "physics-basic";
+        } else if (nav === "chemistry-basic") {
+          state.subject = "chemistry";
+          state.course = "chemistry-basic";
+        } else {
+          state.subject = nav;
+          state.course = "all";
+        }
+        state.field = "all";
+        state.unit = "all";
+        if (state.view === "colors" || state.view === "half-reactions") {
+          state.view = "formulas";
+        }
+        resetOpenGroups();
+        syncUrlToView(true);
+        renderAll();
+      });
+    });
+
+    // 教科ボタン
+    document.querySelectorAll("[data-subject-btn]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const subj = btn.dataset.subjectBtn;
+        state.subject = subj;
+        state.course = "all";
+        state.field = "all";
+        state.unit = "all";
+        state.savedOnly = false;
+        if (state.view === "colors" || state.view === "half-reactions") {
+          state.view = "formulas";
+        }
+        resetOpenGroups();
+        syncUrlToView(true);
+        renderAll();
+      });
+    });
+
+    // ビュータブ
+    document.querySelectorAll(".view-tab[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextView = btn.dataset.view;
+        state.view = nextView;
+        state.savedOnly = false;
+        if (nextView === "colors" || nextView === "half-reactions") {
+          state.subject = "chemistry";
+        } else if ((nextView === "formulas" || nextView === "textbook") && state.subject === "all") {
+          state.subject = "math";
+        }
+        resetOpenGroups();
+        syncUrlToView(false);
+        renderAll();
+      });
+    });
+
+    // グローバル検索
+    const searchInput = document.getElementById("global-search");
+    searchInput.addEventListener("input", () => {
+      state.search = searchInput.value;
+      resetOpenGroups();
+      renderAll();
+    });
+    document.getElementById("search-clear-btn").addEventListener("click", () => {
+      state.search = "";
+      resetOpenGroups();
+      renderAll();
+      searchInput.focus();
+    });
+
+    // 絞り込みセレクト
+    document.getElementById("filter-course").addEventListener("change", (e) => {
+      state.course = e.target.value;
+      state.field = "all";
+      state.unit = "all";
+      resetOpenGroups();
+      if (state.view === "textbook") syncUrlToView(true);
+      renderAll();
+    });
+    document.getElementById("filter-field").addEventListener("change", (e) => {
+      state.field = e.target.value;
+      state.unit = "all";
+      resetOpenGroups();
+      renderAll();
+    });
+    document.getElementById("filter-unit").addEventListener("change", (e) => {
+      state.unit = e.target.value;
+      resetOpenGroups();
+      renderAll();
+    });
+
+    // 並び分け切替
+    document.querySelectorAll("#grouping-toggle .seg-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        VS.writeGrouping(b.dataset.grouping);
+        resetOpenGroups();
+        renderAll();
+      });
+    });
+
+    // やさしい表記切替
+    document.getElementById("plain-math-toggle").addEventListener("click", () => {
+      VS.writePlainMath(!VS.readPlainMath());
+      renderAll();
+    });
+
+    // 表示する学年・科目ダイアログ
+    function openVisibilityDialog() {
+      const dlg = document.getElementById("visibility-dialog");
+      VS.renderVisibilityDialog(document.getElementById("visibility-dialog-body"), () => renderAll());
+      if (!dlg.open) dlg.showModal();
+    }
+    document.getElementById("side-visibility-btn").addEventListener("click", openVisibilityDialog);
+    document.getElementById("filter-visibility-btn").addEventListener("click", openVisibilityDialog);
+
+    // 非表示管理ダイアログ
+    document.getElementById("filter-hidden-btn").addEventListener("click", () => {
+      const dlg = document.getElementById("hidden-dialog");
+      VS.renderHiddenDialog(document.getElementById("hidden-dialog-body"), catalog.byId, () => renderAll());
+      if (!dlg.open) dlg.showModal();
+    });
+
+    // AI学習ボタン
+    function openAIFromCurrentView() {
+      if (state.view === "colors") {
+        globalThis.AIStudy.openDialog({ range: "化学", presetTopic: "無機化合物の色" });
+      } else if (state.view === "half-reactions") {
+        globalThis.AIStudy.openDialog({ range: "化学", presetTopic: "覚えるべき半反応式" });
+      } else {
+        const subj = state.subject === "all" ? "数学・物理・化学" : C.subjects[state.subject].label;
+        const crs = state.course !== "all" ? `・${C.getCourseLabel(state.course)}` : "";
+        globalThis.AIStudy.openDialog({ range: `${subj}${crs}` });
+      }
+    }
+    document.getElementById("header-ai-btn").addEventListener("click", openAIFromCurrentView);
+    document.getElementById("side-ai-btn").addEventListener("click", openAIFromCurrentView);
+    document.getElementById("restore-width-btn").addEventListener("click", () => globalThis.AIStudy.restoreAppWidth());
+
+    // トースト
+    document.getElementById("undo-toast-btn").addEventListener("click", () => {
+      if (typeof state.lastUndoAction === "function") {
+        const fn = state.lastUndoAction;
+        state.lastUndoAction = null;
+        document.getElementById("undo-toast").hidden = true;
+        fn();
+      }
+    });
+    document.getElementById("undo-toast-close").addEventListener("click", () => {
+      document.getElementById("undo-toast").hidden = true;
+    });
+
+    // ダイアログ終了ハンドラ
+    const detailDialog = document.getElementById("detail-dialog");
+    document.getElementById("detail-close-btn").addEventListener("click", () => closeDetail(false));
+    detailDialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      closeDetail(false);
+    });
+    detailDialog.addEventListener("click", (e) => {
+      if (e.target === detailDialog) closeDetail(false);
+    });
+
+    document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dlg = document.getElementById(btn.dataset.closeDialog);
+        if (dlg && dlg.open) dlg.close();
+      });
+    });
+
+    // ブラウザーの戻る・進む
+    window.addEventListener("popstate", (e) => {
+      if (e.state && typeof e.state === "object") {
+        state.view = e.state.view || state.view;
+        state.subject = e.state.subject || state.subject;
+        state.course = e.state.course || "all";
+        if (e.state.detailId && catalog.byId.has(e.state.detailId)) {
+          state.detailId = e.state.detailId;
+          renderAll();
+          return;
+        }
+        closeDetail(true);
+        renderAll();
+        return;
+      }
+      applyHashRoute(window.location.hash, false);
+      if (!state.detailId) closeDetail(true);
+      renderAll();
+    });
+
+    window.addEventListener("hashchange", () => {
+      const h = (window.location.hash || "").replace(/^#/, "");
+      if (h && catalog.byId.has(h)) {
+        state.detailId = h;
+        renderDetailDialog();
+      } else {
+        applyHashRoute(window.location.hash, false);
+        if (!state.detailId) closeDetail(true);
+        renderAll();
+      }
+    });
+
+    // キーボードショートカット（Ctrl+K / ⌘K）
+    const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || "");
+    const kbdEl = document.getElementById("search-kbd");
+    if (kbdEl && isMac) kbdEl.textContent = "⌘K";
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        const anyDialogOpen = Boolean(document.querySelector("dialog[open]"));
+        if (anyDialogOpen) return;
+        e.preventDefault();
+        if (state.view === "colors") {
+          globalThis.ColorStudy.focusSearchInList(document.getElementById("main-content"), {});
+        } else if (state.view === "half-reactions") {
+          globalThis.HalfReactions.focusSearch();
+        } else {
+          searchInput.focus();
+          searchInput.select();
+        }
+      }
+    });
+  }
+
+  function init() {
+    catalog = buildCatalog();
+    bindEvents();
+    applyHashRoute(window.location.hash, true);
+
+    // 初期履歴スナップショットを設定
+    try {
+      window.history.replaceState(
+        {
+          view: state.view,
+          subject: state.subject,
+          course: state.course,
+          detailId: state.detailId
+        },
+        "",
+        window.location.href
+      );
+    } catch {
+      // ignore
+    }
+
+    renderAll();
+  }
+
+  globalThis.FormulaAtlasApp = {
+    getState: () => ({ ...state }),
+    getCatalog: () => catalog,
+    openDetail,
+    renderAll
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+}

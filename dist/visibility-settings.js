@@ -1,0 +1,481 @@
+"use strict";
+{
+  const PREFIX = "formula-atlas.";
+  const KEYS = {
+    saved: PREFIX + "saved.v1",
+    visibleGrades: PREFIX + "visible-grades.v1",
+    visibleMathCourses: PREFIX + "visible-math-courses.v1",
+    hidden: PREFIX + "hidden.v1",
+    grouping: PREFIX + "grouping.v1",
+    plainMath: PREFIX + "plain-math.v1",
+    practiceSolved: PREFIX + "practice-solved.v1",
+    colorRecall: PREFIX + "color-recall.v1"
+  };
+
+  let storageRestricted = false;
+  const memStore = new Map();
+
+  function safeGet(key) {
+    try {
+      const val = window.localStorage.getItem(key);
+      return val;
+    } catch {
+      storageRestricted = true;
+      return memStore.has(key) ? memStore.get(key) : null;
+    }
+  }
+
+  function safeSet(key, value) {
+    memStore.set(key, value);
+    try {
+      window.localStorage.setItem(key, value);
+      return true;
+    } catch {
+      storageRestricted = true;
+      return false;
+    }
+  }
+
+  function parseJson(raw, fallback) {
+    if (raw == null) return fallback;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+
+  function readSavedSet() {
+    const arr = parseJson(safeGet(KEYS.saved), []);
+    return new Set(Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : []);
+  }
+
+  function toggleSavedId(id) {
+    const set = readSavedSet();
+    const added = !set.has(id);
+    if (added) set.add(id);
+    else set.delete(id);
+    safeSet(KEYS.saved, JSON.stringify([...set]));
+    return { saved: added, set };
+  }
+
+  function readVisibleGrades() {
+    const C = globalThis.FormulaCurriculum;
+    const raw = parseJson(safeGet(KEYS.visibleGrades), null);
+    if (!Array.isArray(raw)) return new Set(C.allGradeIds);
+    const expanded = [];
+    for (const g of raw) {
+      if (g === "high") {
+        expanded.push("high-1", "high-2", "high-3");
+      } else if (C.allGradeIds.includes(g)) {
+        expanded.push(g);
+      }
+    }
+    return new Set(expanded);
+  }
+
+  function updateVisibleGrades(mutator) {
+    const set = readVisibleGrades();
+    mutator(set);
+    safeSet(KEYS.visibleGrades, JSON.stringify([...set]));
+    return set;
+  }
+
+  function readVisibleMathCourses() {
+    const C = globalThis.FormulaCurriculum;
+    const raw = parseJson(safeGet(KEYS.visibleMathCourses), null);
+    if (!Array.isArray(raw)) return new Set(C.allMathCourseIds);
+    return new Set(raw.filter((c) => C.allMathCourseIds.includes(c)));
+  }
+
+  function updateVisibleMathCourses(mutator) {
+    const set = readVisibleMathCourses();
+    mutator(set);
+    safeSet(KEYS.visibleMathCourses, JSON.stringify([...set]));
+    return set;
+  }
+
+  function readHidden() {
+    const C = globalThis.FormulaCurriculum;
+    const raw = parseJson(safeGet(KEYS.hidden), null);
+    if (!raw || typeof raw !== "object") {
+      return { taxonomy: 2, fields: new Set(), items: new Set() };
+    }
+    const taxonomy = Number(raw.taxonomy || 1);
+    const fieldSet = new Set();
+    const rawFields = Array.isArray(raw.fields) ? raw.fields : [];
+    for (const f of rawFields) {
+      if (typeof f !== "string") continue;
+      if (taxonomy < 2 && C.legacyFieldMap[f]) {
+        fieldSet.add(C.legacyFieldMap[f]);
+      } else {
+        fieldSet.add(f);
+      }
+    }
+    const itemSet = new Set(Array.isArray(raw.items) ? raw.items.filter((x) => typeof x === "string") : []);
+    if (taxonomy < 2) {
+      safeSet(KEYS.hidden, JSON.stringify({ taxonomy: 2, fields: [...fieldSet], items: [...itemSet] }));
+    }
+    return { taxonomy: 2, fields: fieldSet, items: itemSet };
+  }
+
+  function updateHidden(mutator) {
+    const current = readHidden();
+    mutator(current);
+    safeSet(
+      KEYS.hidden,
+      JSON.stringify({
+        taxonomy: 2,
+        fields: [...current.fields],
+        items: [...current.items]
+      })
+    );
+    return current;
+  }
+
+  function readGrouping() {
+    const val = safeGet(KEYS.grouping);
+    if (val === "grade" || val === "field") return val;
+    return null;
+  }
+
+  function writeGrouping(val) {
+    if (val === "grade" || val === "field") {
+      safeSet(KEYS.grouping, val);
+    }
+  }
+
+  function readPlainMath() {
+    const val = safeGet(KEYS.plainMath);
+    if (val === "false") return false;
+    return true;
+  }
+
+  function writePlainMath(enabled) {
+    safeSet(KEYS.plainMath, enabled ? "true" : "false");
+  }
+
+  function readPracticeSolved() {
+    const arr = parseJson(safeGet(KEYS.practiceSolved), []);
+    return new Set(Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : []);
+  }
+
+  function setPracticeSolved(problemId, solved) {
+    const set = readPracticeSolved();
+    if (solved) set.add(problemId);
+    else set.delete(problemId);
+    safeSet(KEYS.practiceSolved, JSON.stringify([...set]));
+    return set;
+  }
+
+  function readColorRecall() {
+    const raw = parseJson(safeGet(KEYS.colorRecall), {});
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+    const out = {};
+    for (const [k, v] of Object.entries(raw)) {
+      if (v === "known" || v === "again") out[k] = v;
+    }
+    return out;
+  }
+
+  function setColorRecall(cardId, status) {
+    const map = readColorRecall();
+    if (status === "known" || status === "again") {
+      map[cardId] = status;
+    } else {
+      delete map[cardId];
+    }
+    safeSet(KEYS.colorRecall, JSON.stringify(map));
+    return map;
+  }
+
+  function isEntryAllowedByGradeCourse(entry, visGrades, visMathCourses) {
+    const C = globalThis.FormulaCurriculum;
+    const course = C.resolveCourse(entry);
+    const meta = C.courses[course];
+    if (!meta) return true;
+    if (meta.level === "middle") {
+      return visGrades.has(course);
+    }
+    if (entry.subject === "math") {
+      return visMathCourses.has(course);
+    }
+    // 高校物理・高校化学は理科の学年目安（high-1〜high-3）で独立制御
+    const sciYear = C.resolveScienceYear(entry);
+    return visGrades.has(sciYear || "high-1");
+  }
+
+  function isEntryVisible(entry, snapshot) {
+    const visGrades = snapshot ? snapshot.visibleGrades : readVisibleGrades();
+    const visMathCourses = snapshot ? snapshot.visibleMathCourses : readVisibleMathCourses();
+    const hidden = snapshot ? snapshot.hidden : readHidden();
+
+    if (!isEntryAllowedByGradeCourse(entry, visGrades, visMathCourses)) {
+      return false;
+    }
+    const C = globalThis.FormulaCurriculum;
+    const field = C.resolveField(entry);
+    if (field && hidden.fields.has(field.id)) {
+      return false;
+    }
+    if (hidden.items.has(entry.id)) {
+      return false;
+    }
+    return true;
+  }
+
+  function getSnapshot() {
+    return {
+      saved: readSavedSet(),
+      visibleGrades: readVisibleGrades(),
+      visibleMathCourses: readVisibleMathCourses(),
+      hidden: readHidden(),
+      grouping: readGrouping(),
+      plainMath: readPlainMath()
+    };
+  }
+
+  function renderVisibilityDialog(container, onChange) {
+    const C = globalThis.FormulaCurriculum;
+    const visGrades = readVisibleGrades();
+    const visMath = readVisibleMathCourses();
+
+    container.innerHTML = "";
+
+    const intro = document.createElement("p");
+    intro.className = "detail-summary";
+    intro.textContent = "非表示にした学年・科目の教材は、公式集・用語集・教科書目次・入試対策・関連リンクから除かれます。高校数学と高校理科（高1〜高3目安）の設定は互いに独立します。";
+    container.appendChild(intro);
+
+    function createGroup(title, items, isChecked, onToggle, onSetAll) {
+      const box = document.createElement("section");
+      box.className = "settings-group";
+
+      const head = document.createElement("div");
+      head.className = "settings-group-head";
+      const h3 = document.createElement("h3");
+      h3.style.margin = "0";
+      h3.style.fontSize = "14.5px";
+      h3.textContent = title;
+      const btns = document.createElement("div");
+      btns.style.display = "flex";
+      btns.style.gap = "6px";
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "btn btn-sm btn-ghost";
+      allBtn.textContent = "すべて表示";
+      allBtn.addEventListener("click", () => { onSetAll(true); renderVisibilityDialog(container, onChange); onChange(); });
+
+      const noneBtn = document.createElement("button");
+      noneBtn.type = "button";
+      noneBtn.className = "btn btn-sm btn-ghost";
+      noneBtn.textContent = "すべて隠す";
+      noneBtn.addEventListener("click", () => { onSetAll(false); renderVisibilityDialog(container, onChange); onChange(); });
+
+      btns.append(allBtn, noneBtn);
+      head.append(h3, btns);
+      box.appendChild(head);
+
+      const grid = document.createElement("div");
+      grid.className = "checkbox-grid";
+      for (const item of items) {
+        const label = document.createElement("label");
+        label.className = "checkbox-pill";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = isChecked(item.id);
+        cb.dataset.visibilityId = item.id;
+        cb.addEventListener("change", () => {
+          onToggle(item.id, cb.checked);
+          onChange();
+        });
+        const span = document.createElement("span");
+        span.textContent = item.label;
+        label.append(cb, span);
+        grid.appendChild(label);
+      }
+      box.appendChild(grid);
+      container.appendChild(box);
+    }
+
+    createGroup(
+      "中学校（数学・物理・化学 共通）",
+      [
+        { id: "middle-1", label: "中1" },
+        { id: "middle-2", label: "中2" },
+        { id: "middle-3", label: "中3" }
+      ],
+      (id) => visGrades.has(id),
+      (id, checked) => updateVisibleGrades((s) => (checked ? s.add(id) : s.delete(id))),
+      (all) => updateVisibleGrades((s) => {
+        for (const id of ["middle-1", "middle-2", "middle-3"]) {
+          if (all) s.add(id); else s.delete(id);
+        }
+      })
+    );
+
+    createGroup(
+      "高校数学（科目別・理科と独立）",
+      C.allMathCourseIds.map((id) => ({ id, label: C.getCourseLabel(id) })),
+      (id) => visMath.has(id),
+      (id, checked) => updateVisibleMathCourses((s) => (checked ? s.add(id) : s.delete(id))),
+      (all) => updateVisibleMathCourses((s) => {
+        for (const id of C.allMathCourseIds) {
+          if (all) s.add(id); else s.delete(id);
+        }
+      })
+    );
+
+    createGroup(
+      "高校理科（物理基礎・物理・化学基礎・化学の履修学年目安）",
+      [
+        { id: "high-1", label: "高1（基礎中心）" },
+        { id: "high-2", label: "高2（専門前半）" },
+        { id: "high-3", label: "高3（専門後半）" }
+      ],
+      (id) => visGrades.has(id),
+      (id, checked) => updateVisibleGrades((s) => (checked ? s.add(id) : s.delete(id))),
+      (all) => updateVisibleGrades((s) => {
+        for (const id of ["high-1", "high-2", "high-3"]) {
+          if (all) s.add(id); else s.delete(id);
+        }
+      })
+    );
+  }
+
+  function renderHiddenDialog(container, catalogById, onChange) {
+    const C = globalThis.FormulaCurriculum;
+    const hidden = readHidden();
+    container.innerHTML = "";
+
+    const totalCount = hidden.fields.size + hidden.items.size;
+    if (totalCount === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "非表示にしている分野・項目はありません。";
+      container.appendChild(empty);
+      return;
+    }
+
+    const topBar = document.createElement("div");
+    topBar.style.display = "flex";
+    topBar.style.justifyContent = "space-between";
+    topBar.style.alignItems = "center";
+    topBar.style.gap = "10px";
+    const note = document.createElement("p");
+    note.className = "detail-summary";
+    note.textContent = "分野と項目の両方を非表示にした場合は、両方を復元すると一覧へ戻ります。";
+    const restoreAllBtn = document.createElement("button");
+    restoreAllBtn.type = "button";
+    restoreAllBtn.className = "btn btn-sm btn-accent";
+    restoreAllBtn.textContent = "すべて復元";
+    restoreAllBtn.addEventListener("click", () => {
+      updateHidden((h) => { h.fields.clear(); h.items.clear(); });
+      renderHiddenDialog(container, catalogById, onChange);
+      onChange();
+    });
+    topBar.append(note, restoreAllBtn);
+    container.appendChild(topBar);
+
+    if (hidden.fields.size > 0) {
+      const sec = document.createElement("section");
+      sec.className = "settings-group";
+      const h3 = document.createElement("h3");
+      h3.style.margin = "0 0 10px";
+      h3.style.fontSize = "14.5px";
+      h3.textContent = `非表示の分野（${hidden.fields.size}件）`;
+      sec.appendChild(h3);
+
+      for (const fid of hidden.fields) {
+        const f = C.fieldById.get(fid);
+        const row = document.createElement("div");
+        row.style.display = "flex";
+        row.style.justifyContent = "space-between";
+        row.style.alignItems = "center";
+        row.style.padding = "7px 0";
+        row.style.borderTop = "1px solid var(--border)";
+        const label = document.createElement("span");
+        label.textContent = f ? `${C.subjects[f.subject].label}：${f.name}` : fid;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm btn-ghost";
+        btn.textContent = "復元";
+        btn.addEventListener("click", () => {
+          updateHidden((h) => h.fields.delete(fid));
+          renderHiddenDialog(container, catalogById, onChange);
+          onChange();
+        });
+        row.append(label, btn);
+        sec.appendChild(row);
+      }
+      container.appendChild(sec);
+    }
+
+    if (hidden.items.size > 0) {
+      const sec = document.createElement("section");
+      sec.className = "settings-group";
+      const h3 = document.createElement("h3");
+      h3.style.margin = "0 0 10px";
+      h3.style.fontSize = "14.5px";
+      h3.textContent = `個別に非表示の項目（${hidden.items.size}件）`;
+      sec.appendChild(h3);
+
+      for (const iid of hidden.items) {
+        const item = catalogById.get(iid);
+        const row = document.createElement("div");
+        row.style.display = "flex";
+        row.style.justifyContent = "space-between";
+        row.style.alignItems = "center";
+        row.style.gap = "10px";
+        row.style.padding = "7px 0";
+        row.style.borderTop = "1px solid var(--border)";
+        const label = document.createElement("span");
+        if (item) {
+          const subjLabel = C.subjects[item.subject] ? C.subjects[item.subject].label : item.subject;
+          label.textContent = `${subjLabel}・${C.getCourseLabel(C.resolveCourse(item))}｜${item.title}`;
+        } else {
+          label.textContent = iid;
+        }
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm btn-ghost";
+        btn.textContent = "復元";
+        btn.addEventListener("click", () => {
+          updateHidden((h) => h.items.delete(iid));
+          renderHiddenDialog(container, catalogById, onChange);
+          onChange();
+        });
+        row.append(label, btn);
+        sec.appendChild(row);
+      }
+      container.appendChild(sec);
+    }
+  }
+
+  globalThis.VisibilitySettings = {
+    KEYS,
+    isStorageRestricted: () => storageRestricted,
+    readSavedSet,
+    toggleSavedId,
+    readVisibleGrades,
+    updateVisibleGrades,
+    readVisibleMathCourses,
+    updateVisibleMathCourses,
+    readHidden,
+    updateHidden,
+    readGrouping,
+    writeGrouping,
+    readPlainMath,
+    writePlainMath,
+    readPracticeSolved,
+    setPracticeSolved,
+    readColorRecall,
+    setColorRecall,
+    isEntryAllowedByGradeCourse,
+    isEntryVisible,
+    getSnapshot,
+    renderVisibilityDialog,
+    renderHiddenDialog
+  };
+}

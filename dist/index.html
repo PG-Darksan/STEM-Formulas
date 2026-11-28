@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数理学習帳 — 中学〜大学入試 数学・物理・化学</title>
+  <meta name="description" content="中学から大学入試までの数学・物理・化学を、教科書の目次から引き、図・途中式・別解・例題で学ぶ学習アプリ。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Cpath d='M16 46L26 18h6l10 28h-6l-2.2-7H24.2L22 46h-6zm9.8-12h6.4L29 24.4 25.8 34z' fill='%23d4f989'/%3E%3Ccircle cx='49' cy='19' r='5' fill='%23a3baff'/%3E%3Ccircle cx='49' cy='34' r='4' fill='%23e7aaf5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="./styles.css">
+
+  <!-- 1. KaTeX -->
+  <script defer src="./vendor/katex/katex.min.js"></script>
+
+  <!-- 2. カリキュラム分類と基本教材 -->
+  <script defer src="./curriculum.js"></script>
+  <script defer src="./data-math.js"></script>
+  <script defer src="./data-physics.js"></script>
+  <script defer src="./data-chemistry.js"></script>
+
+  <!-- 3. 解説・別解・図・用語 -->
+  <script defer src="./guides-math.js"></script>
+  <script defer src="./guides-physics.js"></script>
+  <script defer src="./guides-chemistry.js"></script>
+  <script defer src="./diagrams-math.js"></script>
+  <script defer src="./diagrams-physics.js"></script>
+  <script defer src="./diagrams-chemistry.js"></script>
+  <script defer src="./terms-math.js"></script>
+  <script defer src="./terms-physics.js"></script>
+  <script defer src="./terms-chemistry.js"></script>
+
+  <!-- 4. 数学の増補・三角関数・面積 -->
+  <script defer src="./expansion-geometry.js"></script>
+  <script defer src="./expansion-calculus.js"></script>
+  <script defer src="./expansion-math.js"></script>
+  <script defer src="./expansion-trigonometry.js"></script>
+
+  <!-- 5. 入試の教材と理科の基礎 -->
+  <script defer src="./entrance-math.js"></script>
+  <script defer src="./entrance-physics.js"></script>
+  <script defer src="./entrance-chemistry.js"></script>
+  <script defer src="./entrance-methods.js"></script>
+  <script defer src="./foundations-physics.js"></script>
+  <script defer src="./foundations-chemistry.js"></script>
+
+  <!-- 6. 教科書単元と索引 -->
+  <script defer src="./textbook-middle-math.js"></script>
+  <script defer src="./textbook-math-a.js"></script>
+  <script defer src="./textbook-math-12b.js"></script>
+  <script defer src="./textbook-math-3c.js"></script>
+  <script defer src="./textbook-math-review.js"></script>
+  <script defer src="./textbook-physics.js"></script>
+  <script defer src="./textbook-chemistry.js"></script>
+  <script defer src="./textbook-index.js"></script>
+
+  <!-- 7. 描画・学習ツール・設定 -->
+  <script defer src="./diagram.js"></script>
+  <script defer src="./area-previews.js"></script>
+  <script defer src="./plain-math.js"></script>
+  <script defer src="./visibility-settings.js"></script>
+  <script defer src="./ai-study.js"></script>
+  <script defer src="./study-plan.js"></script>
+  <script defer src="./color-study.js"></script>
+  <script defer src="./half-reactions.js"></script>
+
+  <!-- 8. 画面制御 -->
+  <script defer src="./app.js"></script>
+</head>
+<body data-subject="math">
+  <a class="skip-link" href="#main-content">本文へ移動</a>
+
+  <div class="app-shell" id="app-shell">
+    <!-- 左ナビゲーション（900px以下では上部バーへ切替） -->
+    <aside class="sidebar" aria-label="教科・保存項目ナビゲーション">
+      <div class="sidebar-brand">
+        <button type="button" class="brand-button" id="brand-home-btn" aria-label="数理学習帳トップへ">
+          <span class="brand-mark" aria-hidden="true">∑</span>
+          <span class="brand-text">
+            <span class="brand-title">数理学習帳</span>
+            <span class="brand-sub">STEM Formulas</span>
+          </span>
+        </button>
+      </div>
+
+      <nav class="side-nav" id="side-nav" aria-label="科目メニュー">
+        <button type="button" class="side-nav-btn" data-nav="math" aria-pressed="true">
+          <span class="side-nav-dot dot-math" aria-hidden="true"></span>
+          <span class="side-nav-label">数学</span>
+          <span class="side-nav-count" data-count-for="math">0</span>
+        </button>
+        <button type="button" class="side-nav-btn" data-nav="physics" aria-pressed="false">
+          <span class="side-nav-dot dot-physics" aria-hidden="true"></span>
+          <span class="side-nav-label">物理</span>
+          <span class="side-nav-count" data-count-for="physics">0</span>
+        </button>
+        <button type="button" class="side-nav-btn side-nav-sub" data-nav="physics-basic" aria-pressed="false">
+          <span class="side-nav-dot dot-physics" aria-hidden="true"></span>
+          <span class="side-nav-label">物理基礎</span>
+          <span class="side-nav-count" data-count-for="physics-basic">0</span>
+        </button>
+        <button type="button" class="side-nav-btn" data-nav="chemistry" aria-pressed="false">
+          <span class="side-nav-dot dot-chemistry" aria-hidden="true"></span>
+          <span class="side-nav-label">化学</span>
+          <span class="side-nav-count" data-count-for="chemistry">0</span>
+        </button>
+        <button type="button" class="side-nav-btn side-nav-sub" data-nav="chemistry-basic" aria-pressed="false">
+          <span class="side-nav-dot dot-chemistry" aria-hidden="true"></span>
+          <span class="side-nav-label">化学基礎</span>
+          <span class="side-nav-count" data-count-for="chemistry-basic">0</span>
+        </button>
+
+        <hr class="side-nav-sep">
+
+        <button type="button" class="side-nav-btn" data-nav="saved" aria-pressed="false">
+          <span class="side-nav-icon" aria-hidden="true">★</span>
+          <span class="side-nav-label">保存済み</span>
+          <span class="side-nav-count" data-count-for="saved">0</span>
+        </button>
+        <button type="button" class="side-nav-btn" data-nav="hidden" id="open-hidden-btn" aria-pressed="false">
+          <span class="side-nav-icon" aria-hidden="true">◌</span>
+          <span class="side-nav-label">非表示の項目</span>
+          <span class="side-nav-count" data-count-for="hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-ai-side" id="side-ai-btn">
+          <span aria-hidden="true">✦</span> AI学習を開く
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="side-visibility-btn">
+          表示する学年・科目
+        </button>
+      </div>
+    </aside>
+
+    <!-- メイン領域 -->
+    <div class="main-wrap">
+      <div class="width-restore-bar" id="width-restore-bar" hidden>
+        <span>外部AIウィンドウと並べて表示中です</span>
+        <button type="button" class="btn btn-sm btn-accent" id="restore-width-btn">通常幅に戻す</button>
+      </div>
+
+      <header class="top-header">
+        <div class="top-row">
+          <div class="top-title-block">
+            <h1 class="app-heading">数理学習帳</h1>
+            <p class="app-tagline">中学〜大学入試の数学・物理・化学を、教科書目次・図・途中式・別解で学ぶ</p>
+          </div>
+
+          <div class="search-wrap">
+            <label for="global-search" class="sr-only">教材を検索</label>
+            <input
+              type="search"
+              id="global-search"
+              class="search-input"
+              placeholder="公式・用語・単元・キーワードを検索（Ctrl+K）"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" class="search-clear" id="search-clear-btn" aria-label="検索語を消去" hidden>×</button>
+            <kbd class="search-kbd" id="search-kbd" aria-hidden="true">Ctrl+K</kbd>
+          </div>
+        </div>
+
+        <!-- 教科ボタン -->
+        <div class="subject-bar" id="subject-bar" role="group" aria-label="教科の選択">
+          <button type="button" class="subject-pill" data-subject-btn="all" aria-pressed="false" hidden>全教科</button>
+          <button type="button" class="subject-pill subject-math" data-subject-btn="math" aria-pressed="true">数学</button>
+          <button type="button" class="subject-pill subject-physics" data-subject-btn="physics" aria-pressed="false">物理</button>
+          <button type="button" class="subject-pill subject-chemistry" data-subject-btn="chemistry" aria-pressed="false">化学</button>
+        </div>
+
+        <!-- 科目・学年ボタン -->
+        <div class="course-bar" id="course-bar" role="group" aria-label="科目・学年の選択"></div>
+
+        <!-- ビュー切替タブ + AI学習ボタン -->
+        <div class="view-bar">
+          <div class="view-tabs" id="view-tabs" role="tablist" aria-label="表示モード">
+            <button type="button" class="view-tab" role="tab" data-view="formulas" aria-selected="true" aria-pressed="true">公式集</button>
+            <button type="button" class="view-tab" role="tab" data-view="terms" aria-selected="false" aria-pressed="false">用語集</button>
+            <button type="button" class="view-tab" role="tab" data-view="textbook" aria-selected="false" aria-pressed="false">教科書目次</button>
+            <button type="button" class="view-tab" role="tab" data-view="colors" aria-selected="false" aria-pressed="false">無機化合物の色</button>
+            <button type="button" class="view-tab" role="tab" data-view="half-reactions" aria-selected="false" aria-pressed="false">半反応式一覧</button>
+            <button type="button" class="view-tab" role="tab" data-view="exam" aria-selected="false" aria-pressed="false">入試対策</button>
+          </div>
+          <button type="button" class="btn btn-ai" id="header-ai-btn">
+            <span aria-hidden="true">✦</span> AI学習
+          </button>
+        </div>
+      </header>
+
+      <!-- 絞り込み・表示設定バー -->
+      <section class="filter-bar" id="filter-bar" aria-label="絞り込みと表示設定">
+        <div class="filter-selects" id="filter-selects">
+          <label class="filter-field">
+            <span class="filter-label">学年・科目</span>
+            <select id="filter-course" class="select-input"></select>
+          </label>
+          <label class="filter-field" id="filter-field-wrap">
+            <span class="filter-label">分野</span>
+            <select id="filter-field" class="select-input"></select>
+          </label>
+          <label class="filter-field" id="filter-unit-wrap">
+            <span class="filter-label">単元</span>
+            <select id="filter-unit" class="select-input"></select>
+          </label>
+        </div>
+
+        <div class="filter-actions">
+          <div class="segmented" id="grouping-toggle" role="group" aria-label="並び分け基準">
+            <button type="button" class="seg-btn" data-grouping="field" aria-pressed="false">分野別</button>
+            <button type="button" class="seg-btn" data-grouping="grade" aria-pressed="true">学年・科目別</button>
+          </div>
+
+          <button type="button" class="btn btn-toggle" id="plain-math-toggle" aria-pressed="true" title="中学数学をわかりやすい表記に切り替え">
+            やさしい表記
+          </button>
+
+          <button type="button" class="btn btn-ghost btn-sm" id="filter-visibility-btn">
+            表示する学年・科目
+          </button>
+
+          <button type="button" class="btn btn-ghost btn-sm" id="filter-hidden-btn">
+            非表示を管理
+          </button>
+        </div>
+      </section>
+
+      <!-- 状態ステータス行 -->
+      <div class="status-strip" id="status-strip">
+        <div class="status-count" id="result-status" role="status" aria-live="polite">読み込み中…</div>
+        <div class="status-right" id="status-right"></div>
+      </div>
+
+      <!-- ストレージ制限通知 -->
+      <div class="storage-banner" id="storage-banner" role="alert" hidden></div>
+
+      <!-- 本文コンテンツ -->
+      <main id="main-content" class="main-content" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- 元に戻すトースト -->
+  <div class="toast" id="undo-toast" role="status" aria-live="polite" hidden>
+    <span id="undo-toast-text"></span>
+    <button type="button" class="btn btn-sm btn-accent" id="undo-toast-btn">元に戻す</button>
+    <button type="button" class="icon-btn" id="undo-toast-close" aria-label="通知を閉じる">×</button>
+  </div>
+
+  <!-- 教材詳細ダイアログ -->
+  <dialog class="app-dialog detail-dialog" id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-inner">
+      <header class="dialog-header">
+        <div class="detail-badges" id="detail-badges"></div>
+        <div class="detail-header-actions">
+          <button type="button" class="btn btn-sm btn-toggle" id="detail-plain-toggle" aria-pressed="true" hidden>やさしい表記</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="detail-save-btn" aria-pressed="false">☆ 保存</button>
+          <button type="button" class="btn btn-sm btn-ai" id="detail-ai-btn">この項目をAIに質問</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="detail-hide-btn">非表示</button>
+          <button type="button" class="btn btn-sm btn-close" id="detail-close-btn" aria-label="閉じる">閉じる</button>
+        </div>
+      </header>
+      <div class="dialog-body" id="detail-body"></div>
+    </div>
+  </dialog>
+
+  <!-- 表示する学年・科目ダイアログ -->
+  <dialog class="app-dialog settings-dialog" id="visibility-dialog" aria-labelledby="visibility-dialog-title">
+    <div class="dialog-inner">
+      <header class="dialog-header">
+        <h2 id="visibility-dialog-title" class="dialog-title">表示する学年・科目</h2>
+        <button type="button" class="btn btn-sm btn-close" data-close-dialog="visibility-dialog">閉じる</button>
+      </header>
+      <div class="dialog-body" id="visibility-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <!-- 非表示の項目管理ダイアログ -->
+  <dialog class="app-dialog settings-dialog" id="hidden-dialog" aria-labelledby="hidden-dialog-title">
+    <div class="dialog-inner">
+      <header class="dialog-header">
+        <h2 id="hidden-dialog-title" class="dialog-title">非表示の項目</h2>
+        <button type="button" class="btn btn-sm btn-close" data-close-dialog="hidden-dialog">閉じる</button>
+      </header>
+      <div class="dialog-body" id="hidden-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <!-- AI学習ダイアログ -->
+  <dialog class="app-dialog ai-dialog" id="ai-dialog" aria-labelledby="ai-dialog-title">
+    <div class="dialog-inner">
+      <header class="dialog-header">
+        <h2 id="ai-dialog-title" class="dialog-title">AI学習 — 依頼文ビルダー</h2>
+        <button type="button" class="btn btn-sm btn-close" data-close-dialog="ai-dialog">閉じる</button>
+      </header>
+      <div class="dialog-body" id="ai-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <!-- 照合した教科書・資料ダイアログ -->
+  <dialog class="app-dialog settings-dialog" id="sources-dialog" aria-labelledby="sources-dialog-title">
+    <div class="dialog-inner">
+      <header class="dialog-header">
+        <h2 id="sources-dialog-title" class="dialog-title">照合した教科書・資料</h2>
+        <button type="button" class="btn btn-sm btn-close" data-close-dialog="sources-dialog">閉じる</button>
+      </header>
+      <div class="dialog-body" id="sources-dialog-body"></div>
+    </div>
+  </dialog>
+</body>
+</html>
