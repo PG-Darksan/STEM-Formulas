@@ -1934,6 +1934,7 @@ button {
   }
   .sidebar {
     padding: 7px 10px;
+    gap: 6px;
   }
   .card-formula-box .katex,
   .detail-formula-hero .katex,
@@ -1945,5 +1946,28 @@ button {
   }
   .btn-ai-side .ai-side-text {
     font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .sidebar {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+  .brand-title {
+    font-size: 13px;
+  }
+  .side-nav-utility {
+    padding: 5px 6px;
+    font-size: 11.5px;
+  }
+  .btn-ai-side {
+    padding: 5px 8px;
+    font-size: 11.5px;
   }
 }
