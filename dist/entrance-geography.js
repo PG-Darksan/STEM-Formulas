@@ -28,9 +28,9 @@
       ],
       answer: "(1) 8月15日午前11時、(2) 球体上の最短コース（大圏航路）が高緯度側を通るため、高緯度を大きく引き伸ばすメルカトル図法では北へ膨らむ曲線として描かれるから、(3) 実際の面積 1.5 km²、5万分の1地形図上の面積 6 cm²",
       related: [
-        "geo-mid-latlon-timezone",
+        "geo-hs-latlon-timezone",
         "geo-map-projections",
-        "geo-mid-topomap-gis"
+        "geo-hs-topomap-gis"
       ]
     },
     {
@@ -58,7 +58,7 @@
       answer: "(1) 安定陸塊：イ、古期造山帯：ア・エ、新期造山帯：ウ、(2) A：扇状地、B：自然堤防、C：後背湿地。最も浸水リスクが高いのは C（周囲より標高が低く排水が悪いため）、(3) フィヨルドは氷河が削ったU字谷が沈水した地形、リアス海岸は河川が削ったV字谷が沈水した地形",
       related: [
         "geo-plate-macro-landforms",
-        "geo-mid-fluvial-landforms",
+        "geo-hs-fluvial-landforms",
         "geo-coastal-landforms",
         "geo-hazard-disaster"
       ]
@@ -88,7 +88,7 @@
       answer: "(1) P：Af、Q：Cfb、R：Cs、S：Dw、(2) 南半球。夏（1月）は亜熱帯高圧帯に覆われ下降気流で乾燥し、冬（7月）は亜熱帯高圧帯が北上して偏西風と前線の影響で多雨になるため、(3) 暖流（北大西洋海流）と偏西風",
       related: [
         "geo-climate-factors-circulation",
-        "geo-mid-tropical-arid-climate",
+        "geo-hs-tropical-arid-climate",
         "geo-temperate-climate",
         "geo-subarctic-polar-highland"
       ]
@@ -143,7 +143,7 @@
       ],
       answer: "(1) ①日本、②ノルウェー、③フランス、④デンマーク、(2) 石炭の消費量削減と国内炭田の枯渇に加え、大型専用船の普及により、鉄鉱石・石炭を海外から輸入して製品を輸出する臨海部の方が輸送費を最小化できるようになったため、(3) 米国：設計（ファブレス）、オランダ：露光装置、日本：製造装置・素材、台湾：最先端の受託製造（ファウンドリ）",
       related: [
-        "geo-mid-power-renewables",
+        "geo-hs-power-renewables",
         "geo-mineral-fossil-resources",
         "geo-weber-industrial-regions",
         "geo-auto-ict-semiconductor"
@@ -229,9 +229,9 @@
       ],
       answer: "(1) 共通理由：周囲を高い山地に囲まれ季節風の湿った空気が遮られるため。違い：瀬戸内の高松は冬も温暖（5℃前後）だが、内陸・高地の松本は冬が0℃前後まで冷えて年較差が大きい、(2) 高知平野は温暖気候を生かし冬〜春に早出しする『促成栽培』、野辺山原は涼しい高冷地を生かし夏〜秋に出荷する『抑制栽培』、(3) 中京は自動車など機械が6割超と突出、瀬戸内は石油化学と鉄鋼（金属）の割合が極めて高い、(4) ストロー現象：高速交通整備により地方の客や経済機能が大都市へ吸収される現象。コンパクトシティ：公共交通沿いの中心部へ都市機能を集約し、高齢者の暮らしやすさとインフラ維持費・CO₂削減を両立する構想",
       related: [
-        "geo-mid-japan-nature-climate",
-        "geo-mid-japan-agriculture",
-        "geo-mid-japan-industry-belts",
+        "geo-hs-japan-nature-climate",
+        "geo-hs-japan-agriculture",
+        "geo-hs-japan-industry-belts",
         "geo-japan-regions-west",
         "geo-japan-regions-east"
       ]

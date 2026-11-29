@@ -8,15 +8,20 @@
     earth: { id: "earth", label: "地学", accent: "#ffd27d", defaultGrouping: "field" },
     english: { id: "english", label: "英語", accent: "#5eead4", defaultGrouping: "field" },
     japanese: { id: "japanese", label: "国語", accent: "#fda4af", defaultGrouping: "field" },
+    "social-middle": { id: "social-middle", label: "中学社会", accent: "#67e8f9", defaultGrouping: "grade" },
     "japanese-history": { id: "japanese-history", label: "日本史", accent: "#fdba74", defaultGrouping: "field" },
     "world-history": { id: "world-history", label: "世界史", accent: "#93c5fd", defaultGrouping: "field" },
-    geography: { id: "geography", label: "地理", accent: "#bef264", defaultGrouping: "field" }
+    geography: { id: "geography", label: "地理", accent: "#bef264", defaultGrouping: "field" },
+    civics: { id: "civics", label: "公民", accent: "#ff9e80", defaultGrouping: "field" }
   };
 
   const courses = {
     "middle-1": { id: "middle-1", label: "中1", level: "middle", order: 1, gradeId: "middle-1" },
     "middle-2": { id: "middle-2", label: "中2", level: "middle", order: 2, gradeId: "middle-2" },
     "middle-3": { id: "middle-3", label: "中3", level: "middle", order: 3, gradeId: "middle-3" },
+    "msocial-geo": { id: "msocial-geo", label: "中学地理", level: "middle", subject: "social-middle", order: 1 },
+    "msocial-hist": { id: "msocial-hist", label: "中学歴史", level: "middle", subject: "social-middle", order: 2 },
+    "msocial-civics": { id: "msocial-civics", label: "中学公民", level: "middle", subject: "social-middle", order: 3, gradeId: "middle-3" },
     "math-1": { id: "math-1", label: "数学Ⅰ", level: "high", subject: "math", order: 4 },
     "math-a": { id: "math-a", label: "数学A", level: "high", subject: "math", order: 5 },
     "math-2": { id: "math-2", label: "数学Ⅱ", level: "high", subject: "math", order: 6 },
@@ -40,7 +45,10 @@
     "whistory-modern": { id: "whistory-modern", label: "歴史総合（世界）", level: "high", subject: "world-history", order: 4 },
     "whistory-inquiry": { id: "whistory-inquiry", label: "世界史探究", level: "high", subject: "world-history", order: 5 },
     "geo-basic": { id: "geo-basic", label: "地理総合", level: "high", subject: "geography", order: 4 },
-    "geo-inquiry": { id: "geo-inquiry", label: "地理探究", level: "high", subject: "geography", order: 5 }
+    "geo-inquiry": { id: "geo-inquiry", label: "地理探究", level: "high", subject: "geography", order: 5 },
+    "civics-public": { id: "civics-public", label: "公共", level: "high", subject: "civics", order: 4 },
+    "civics-seikei": { id: "civics-seikei", label: "政治・経済", level: "high", subject: "civics", order: 5 },
+    "civics-ethics": { id: "civics-ethics", label: "倫理", level: "high", subject: "civics", order: 6 }
   };
 
   const coursePairs = {
@@ -113,28 +121,32 @@
       { id: "japanese-classic", label: "古文・文学史" },
       { id: "japanese-kanbun", label: "漢文" }
     ],
+    "social-middle": [
+      { id: "all", label: "すべて" },
+      { id: "msocial-geo", label: "中学地理" },
+      { id: "msocial-hist", label: "中学歴史" },
+      { id: "msocial-civics", label: "中学公民" }
+    ],
     "japanese-history": [
       { id: "all", label: "すべて" },
-      { id: "middle-1", label: "中1" },
-      { id: "middle-2", label: "中2" },
-      { id: "middle-3", label: "中3" },
-      { id: "jhistory-modern", label: "歴史総合" },
+      { id: "jhistory-modern", label: "歴史総合（日本）" },
       { id: "jhistory-inquiry", label: "日本史探究" }
     ],
     "world-history": [
       { id: "all", label: "すべて" },
-      { id: "middle-1", label: "中1" },
-      { id: "middle-2", label: "中2" },
-      { id: "middle-3", label: "中3" },
-      { id: "whistory-modern", label: "歴史総合" },
+      { id: "whistory-modern", label: "歴史総合（世界）" },
       { id: "whistory-inquiry", label: "世界史探究" }
     ],
     geography: [
       { id: "all", label: "すべて" },
-      { id: "middle-1", label: "中1" },
-      { id: "middle-2", label: "中2" },
       { id: "geo-basic", label: "地理総合" },
       { id: "geo-inquiry", label: "地理探究" }
+    ],
+    civics: [
+      { id: "all", label: "すべて" },
+      { id: "civics-public", label: "公共" },
+      { id: "civics-seikei", label: "政治・経済" },
+      { id: "civics-ethics", label: "倫理" }
     ]
   };
 
@@ -168,7 +180,10 @@
     "whistory-modern": "high-1",
     "whistory-inquiry": "high-2",
     "geo-basic": "high-1",
-    "geo-inquiry": "high-2"
+    "geo-inquiry": "high-2",
+    "civics-public": "high-1",
+    "civics-seikei": "high-2",
+    "civics-ethics": "high-2"
   };
 
   const courseYearOverrides = {
@@ -188,6 +203,13 @@
       "複製・転写翻訳・バイオ技術": "high-3",
       "神経・受容器・筋収縮・植物応答": "high-3",
       "個体群・進化と系統": "high-3"
+    },
+    "civics-seikei": {
+      "国際政治・安全保障と国際連合": "high-3",
+      "国際経済・為替相場・貿易と地球課題": "high-3"
+    },
+    "civics-ethics": {
+      "日本の思想と現代の倫理課題（生命・環境・情報）": "high-3"
     }
   };
 
@@ -350,6 +372,39 @@
     ]],
     ["geo-field-regional", "geography", "世界地誌・日本地誌", [
       "アジア・ヨーロッパ・アメリカの地誌", "アフリカ・オセアニアの地誌", "日本の自然と各地域の特色"
+    ]],
+
+    ["msocial-field-geo", "social-middle", "中学地理（世界と日本の姿・産業・地形図）", [
+      "世界の姿・気候と生活文化", "世界の諸地域（アジア・アフリカなど）", "日本の自然・地形図と産業・食料"
+    ]],
+    ["msocial-field-hist-early", "social-middle", "中学歴史（古代〜近世の日本と世界）", [
+      "古代文明と日本の古代（旧石器〜平安）", "中世の日本とアジア・ヨーロッパ（鎌倉〜安土桃山）", "近世の日本と欧米の革命（江戸時代〜産業革命）"
+    ]],
+    ["msocial-field-hist-modern", "social-middle", "中学歴史（近現代の日本と世界）", [
+      "明治維新・立憲国家と二度の世界大戦", "戦後改革・冷戦と現代の国際社会"
+    ]],
+    ["msocial-field-civics-politics", "social-middle", "中学公民（現代社会・憲法・人権・民主政治）", [
+      "現代社会と文化・日本国憲法と人権", "民主政治と三権分立・選挙・地方自治"
+    ]],
+    ["msocial-field-civics-economy", "social-middle", "中学公民（経済・労働・社会保障・国際社会）", [
+      "消費生活・市場経済・金融と財政", "労働・社会保障と国際社会・SDGs"
+    ]],
+
+    ["civics-field-public", "civics", "公共（自立した主体・法と政治・経済の基礎）", [
+      "公共の扉・倫理的思考と青年期", "立憲主義・日本国憲法と基本的人権",
+      "民主政治・選挙制度と司法参加", "市場経済・金融財政と社会保障（公共）"
+    ]],
+    ["civics-field-politics", "civics", "政治・経済（政治機構・民主制・国際政治）", [
+      "世界の政治体制と日本の統治機構", "選挙・政党政治・地方自治と現代政治",
+      "国際政治・安全保障と国際連合"
+    ]],
+    ["civics-field-economy", "civics", "政治・経済（経済理論・金融財政・国際経済）", [
+      "資本主義の変遷・市場機構と国民所得", "金融政策・財政政策と日本経済の課題",
+      "労働問題・社会保障と消費者保護", "国際経済・為替相場・貿易と地球課題"
+    ]],
+    ["civics-field-ethics", "civics", "倫理（青年期・源流思想・西洋/日本思想・現代倫理）", [
+      "青年期の課題と自己形成・心理学", "源流思想（ギリシア哲学・四大宗教・中国思想）",
+      "西洋近現代思想（社会契約・カント・功利主義・実存）", "日本の思想と現代の倫理課題（生命・環境・情報）"
     ]]
   ];
 
@@ -369,7 +424,7 @@
   const fieldOverrides = {};
   const stages = {};
 
-  // 入試対策・単元表の構成（高校科目）
+  // 入試対策・単元表の構成（高校科目＋中学社会）
   const examSyllabus = [
     {
       subject: "math", course: "math-1",
@@ -455,6 +510,18 @@
       units: ["返り点・再読文字・基本句法", "漢詩の形式と代表作"]
     },
     {
+      subject: "social-middle", course: "msocial-geo",
+      units: ["世界の姿・気候と生活文化", "世界の諸地域（アジア・アフリカなど）", "日本の自然・地形図と産業・食料"]
+    },
+    {
+      subject: "social-middle", course: "msocial-hist",
+      units: ["古代文明と日本の古代（旧石器〜平安）", "中世の日本とアジア・ヨーロッパ（鎌倉〜安土桃山）", "近世の日本と欧米の革命（江戸時代〜産業革命）", "明治維新・立憲国家と二度の世界大戦", "戦後改革・冷戦と現代の国際社会"]
+    },
+    {
+      subject: "social-middle", course: "msocial-civics",
+      units: ["現代社会と文化・日本国憲法と人権", "民主政治と三権分立・選挙・地方自治", "消費生活・市場経済・金融と財政", "労働・社会保障と国際社会・SDGs"]
+    },
+    {
       subject: "japanese-history", course: "jhistory-modern",
       units: ["開国と幕末・明治維新", "立憲国家の形成と日清・日露戦争", "大正デモクラシーと戦時体制", "戦後改革・高度経済成長と現代"]
     },
@@ -477,6 +544,21 @@
     {
       subject: "geography", course: "geo-inquiry",
       units: ["世界の農林水産業（ホイットルセー）", "資源・エネルギーと世界の工業立地", "アジア・ヨーロッパ・アメリカの地誌", "アフリカ・オセアニアの地誌", "日本の自然と各地域の特色"]
+    },
+    {
+      subject: "civics", course: "civics-public",
+      units: ["公共の扉・倫理的思考と青年期", "立憲主義・日本国憲法と基本的人権", "民主政治・選挙制度と司法参加", "市場経済・金融財政と社会保障（公共）"]
+    },
+    {
+      subject: "civics", course: "civics-seikei",
+      units: [
+        "世界の政治体制と日本の統治機構", "選挙・政党政治・地方自治と現代政治", "国際政治・安全保障と国際連合",
+        "資本主義の変遷・市場機構と国民所得", "金融政策・財政政策と日本経済の課題", "労働問題・社会保障と消費者保護", "国際経済・為替相場・貿易と地球課題"
+      ]
+    },
+    {
+      subject: "civics", course: "civics-ethics",
+      units: ["青年期の課題と自己形成・心理学", "源流思想（ギリシア哲学・四大宗教・中国思想）", "西洋近現代思想（社会契約・カント・功利主義・実存）", "日本の思想と現代の倫理課題（生命・環境・情報）"]
     }
   ];
 
@@ -509,6 +591,10 @@
       middle: { title: "文部科学省『中学校学習指導要領解説 国語編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
       high: { title: "文部科学省『高等学校学習指導要領解説 国語編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
     },
+    "social-middle": {
+      middle: { title: "文部科学省『中学校学習指導要領解説 社会編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
+      high: { title: "文部科学省『中学校学習指導要領解説 社会編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" }
+    },
     "japanese-history": {
       middle: { title: "文部科学省『中学校学習指導要領解説 社会編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
       high: { title: "文部科学省『高等学校学習指導要領解説 地理歴史編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
@@ -520,6 +606,10 @@
     geography: {
       middle: { title: "文部科学省『中学校学習指導要領解説 社会編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
       high: { title: "文部科学省『高等学校学習指導要領解説 地理歴史編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
+    },
+    civics: {
+      middle: { title: "文部科学省『中学校学習指導要領解説 社会編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
+      high: { title: "文部科学省『高等学校学習指導要領解説 公民編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
     }
   };
 
@@ -537,6 +627,7 @@
   function resolveCourse(entry) {
     if (entry.course) return entry.course;
     if (stages[entry.id]) return stages[entry.id];
+    if (entry.subject === "social-middle") return "msocial-hist";
     if (entry.level === "middle") return "middle-1";
     if (entry.subject === "physics") return "physics-course";
     if (entry.subject === "chemistry") return "chemistry-course";
@@ -547,6 +638,7 @@
     if (entry.subject === "japanese-history") return "jhistory-inquiry";
     if (entry.subject === "world-history") return "whistory-inquiry";
     if (entry.subject === "geography") return "geo-basic";
+    if (entry.subject === "civics") return "civics-public";
     return "math-1";
   }
 
@@ -594,6 +686,9 @@
   }
 
   function getDisplayGradeNote(entry) {
+    if (entry.subject === "social-middle" && entry.grade) {
+      return gradeLabels[entry.grade] || "";
+    }
     const year = resolveScienceYear(entry);
     if (!year) return "";
     return `${gradeLabels[year] || year}目安`;

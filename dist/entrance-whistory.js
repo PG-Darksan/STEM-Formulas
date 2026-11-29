@@ -51,8 +51,8 @@
       ],
       answer: "(1) 秦の始皇帝：法家・万里の長城で匈奴を防御 ／ 前漢の武帝：儒学を官学化・匈奴遠征と張騫の西域派遣、(2) 内乱名：安史の乱。税制は『租・庸・調』から『両税法』へ、兵制は『府兵制』から『募兵制』へ変化、(3) タラス河畔の戦い。中国の製紙法がサマルカンドを経てイスラーム世界・ヨーロッパへ伝わる契機となった。",
       related: [
-        "wh-mid1-qin-han-dynasty",
-        "wh-mid1-sui-tang-east-asia",
+        "wh-hs-qin-han-dynasty",
+        "wh-hs-sui-tang-east-asia",
         "wh-inq-silk-road-exchange"
       ]
     },
@@ -77,9 +77,9 @@
       ],
       answer: "(1) ウマイヤ朝は非アラブ改宗者にもジズヤを課しアラブ人を優遇したが、アッバース朝は全ムスリムのジズヤを免除して平等化し、多民族のイスラーム帝国へ転換した、(2) イベリア半島（トレド）とシチリア島、(3) 駅伝制（ジャムチ）。三大発明は羅針盤・火薬・（活版）印刷術。",
       related: [
-        "wh-mid1-islam-caliphates",
+        "wh-hs-islam-caliphates",
         "wh-inq-islam-commerce-science",
-        "wh-mid2-mongol-pax-mongolica"
+        "wh-hs-mongol-pax-mongolica"
       ]
     },
     {
@@ -103,7 +103,7 @@
       ],
       answer: "(1) ①欧州では大量の銀流入で物価が急騰する『価格革命』が起こり、封建領主が没落して商工業者が台頭した。②中国では銀の流入で経済が銀本位化し、明の『一条鞭法』や清の『地丁銀制』の成立を支えた。(2) 信仰義認説・ドイツ領邦君主支持のルター派は1555年アウクスブルクの和議で公認されたが、予定説・商工業者支持のカルヴァン派は除外された。三十年戦争後の1648年ウェストファリア条約ではカルヴァン派も公認され、オランダ・スイスの独立と諸領邦の主権承認により、教皇・皇帝の上位権威を排した近代の『主権国家体制』が確立した。",
       related: [
-        "wh-mid2-age-of-discovery",
+        "wh-hs-age-of-discovery",
         "wh-inq-ming-qing-empires",
         "wh-inq-reformation-thirty-years",
         "wh-inq-westphalia-scientific-rev"
@@ -132,7 +132,7 @@
       related: [
         "wh-mod-english-revolutions",
         "wh-mod-american-revolution",
-        "wh-mid2-french-revolution-napoleon"
+        "wh-hs-french-revolution-napoleon"
       ]
     },
     {
@@ -156,7 +156,7 @@
       ],
       answer: "(1) 対清の茶輸入による銀流出を逆転するため、イギリス綿織物→インド→アヘン密輸→清→茶・銀という三角貿易を展開し、清のアヘン取り締まりを口実に開戦した。講和条約：南京条約、(2) ファショダ事件。独立維持2国：エチオピア・リベリア、(3) 日清戦争。指導者：孫文、理念：三民主義。",
       related: [
-        "wh-mid2-industrial-revolution",
+        "wh-hs-industrial-revolution",
         "wh-mod-imperialism-scramble",
         "wh-mod-qing-decline-asia-nationalism"
       ]
@@ -184,7 +184,7 @@
       related: [
         "wh-mod-versailles-depression-fascism",
         "wh-mod-russian-revolution-ussr",
-        "wh-mid3-world-war-2"
+        "wh-hs-world-war-2"
       ]
     },
     {
@@ -209,10 +209,10 @@
       answer: "(1) ブレトンウッズ体制は1930年代のブロック経済の反省からドル基軸の固定相場制と自由貿易（IMF・世銀・GATT）を築いたが、1971年ニクソン＝ショックで変動相場制へ移行し、1973年第1次石油危機により先進国の高度経済成長が終焉した。(2) 1955年バンドン会議は平和十原則を掲げ、反植民地主義と米ソ両陣営に属さない『第三世界（非同盟運動）』の連帯を打ち出した。(3) ゴルバチョフのペレストロイカと東欧不介入から、1989年ベルリンの壁崩壊・マルタ会談（冷戦終結）・1990年ドイツ再統一・1991年ソ連解体へ至った。冷戦後の1993年には『マーストリヒト条約』に基づき『EU（欧州連合）』が発足し、二度と戦争を起こさない不戦・平和と経済・通貨統合の理念を具体化した。",
       related: [
         "wh-mod-un-bretton-woods",
-        "wh-mid3-cold-war-conflicts",
+        "wh-hs-cold-war-conflicts",
         "wh-mod-decolonization-bandung",
         "wh-mod-oil-crisis-detente-end-cold-war",
-        "wh-mid3-eu-globalization-21c"
+        "wh-hs-eu-globalization-21c"
       ]
     }
   );

@@ -17,6 +17,8 @@
     orange: "#fdba74",
     sky: "#93c5fd",
     lime: "#bef264",
+    cyan: "#67e8f9",
+    coral: "#ff9e80",
     transparent: "rgba(0,0,0,0)",
     "green-fill": "rgba(212, 249, 137, 0.22)",
     "blue-fill": "rgba(163, 186, 255, 0.22)",
@@ -27,7 +29,9 @@
     "rose-fill": "rgba(253, 164, 175, 0.20)",
     "orange-fill": "rgba(253, 186, 116, 0.20)",
     "sky-fill": "rgba(147, 197, 253, 0.20)",
-    "lime-fill": "rgba(190, 242, 100, 0.20)"
+    "lime-fill": "rgba(190, 242, 100, 0.20)",
+    "cyan-fill": "rgba(103, 232, 249, 0.20)",
+    "coral-fill": "rgba(255, 158, 128, 0.20)"
   };
 
   function resolveColor(name, fallback) {

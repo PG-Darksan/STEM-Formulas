@@ -204,12 +204,12 @@
     const meta = C.courses[course];
     if (!meta) return true;
     if (meta.level === "middle") {
-      return visGrades.has(course);
+      return visGrades.has(entry.grade || meta.gradeId || course);
     }
     if (entry.subject === "math") {
       return visMathCourses.has(course);
     }
-    // 高校物理・高校化学は理科の学年目安（high-1〜high-3）で独立制御
+    // 高校の理科・英語・国語・地歴・公民は履修学年目安（high-1〜high-3）で独立制御
     const sciYear = C.resolveScienceYear(entry);
     return visGrades.has(sciYear || "high-1");
   }
@@ -337,7 +337,7 @@
     );
 
     createGroup(
-      "高校 理科・英語・国語・歴史・地理（履修学年目安）",
+      "高校 理科・英語・国語・地歴・公民（履修学年目安）",
       [
         { id: "high-1", label: "高1（基礎・総合中心）" },
         { id: "high-2", label: "高2（専門・探究前半）" },

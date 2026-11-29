@@ -22,6 +22,7 @@
           subject: q.subject,
           level: courseMeta ? courseMeta.level : "high",
           course: q.course,
+          grade: q.grade,
           unit: q.unit,
           year: q.year
         };
@@ -139,7 +140,16 @@
 
         const visFormulas = allFormulas.filter((f) => VS.isEntryVisible(f, snapshot));
         const visTerms = allTerms.filter((t) => VS.isEntryVisible(t, snapshot));
-        const visExams = allExams.filter((q) => VS.isEntryVisible({ id: q.id, subject: q.subject, level: "high", course: q.course, unit: q.unit, year: q.year }, snapshot));
+        const courseMeta = C.courses[block.course];
+        const visExams = allExams.filter((q) => VS.isEntryVisible({
+          id: q.id,
+          subject: q.subject,
+          level: courseMeta ? courseMeta.level : "high",
+          course: q.course,
+          grade: q.grade,
+          unit: q.unit,
+          year: q.year
+        }, snapshot));
 
         if (searchTokens.length > 0) {
           const hay = normalizeSearch([
