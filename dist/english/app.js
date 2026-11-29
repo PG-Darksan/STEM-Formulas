@@ -182,6 +182,17 @@
     if (!state.storageAvailable) return false;
     try {
       global.localStorage.setItem(key, JSON.stringify(value));
+      if (
+        (key === STUDY_STORAGE_KEY || key === 'eijuku-quiz-v1') &&
+        global.parent &&
+        global.parent !== global
+      ) {
+        try {
+          global.parent.postMessage({ type: 'eijuku-progress-changed', key }, '*');
+        } catch {
+          // ignore
+        }
+      }
       return true;
     } catch {
       state.storageAvailable = false;
@@ -1675,6 +1686,25 @@
     global.addEventListener('beforeunload', () => stopSharedSpeech(true));
   }
 
+  function reloadFromStorage() {
+    state.known = new Set();
+    state.favorites = new Set();
+    state.lastWord = null;
+    state.lastByKind = { word: null, idiom: null, phrasal: null };
+    loadStudyStorage();
+    if (state.status !== 'ready') return;
+    updateHeaderMastered();
+    updateAutoSpeakButtons();
+    if (state.activeView === 'study') {
+      renderStudyView();
+    } else if (state.activeView === 'list') {
+      renderWordList();
+    }
+    if (global.EijukuQuiz && typeof global.EijukuQuiz.reloadFromStorage === 'function') {
+      global.EijukuQuiz.reloadFromStorage();
+    }
+  }
+
   function createAppApi() {
     return {
       KIND_LABELS,
@@ -1686,6 +1716,7 @@
       extractPrimaryMeaning,
       readStorage,
       writeStorage,
+      reloadFromStorage,
       isSpeechSupported,
       canPlayWordAudio,
       isAutoSpeakEnabled,

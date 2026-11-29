@@ -1890,7 +1890,7 @@
     const kbdEl = document.getElementById("search-kbd");
     if (kbdEl && isMac) kbdEl.textContent = "⌘K";
 
-    // 埋め込み英語フレームの高さ自動同期
+    // 埋め込み英語フレームの高さ自動同期＆進捗変更通知
     window.addEventListener("message", (event) => {
       const data = event && event.data;
       if (!data || typeof data !== "object") return;
@@ -1899,6 +1899,10 @@
         const h = Number(data.height);
         if (frame && Number.isFinite(h) && h > 0) {
           frame.style.height = `${Math.max(540, Math.min(20000, Math.ceil(h)))}px`;
+        }
+      } else if (data.type === "eijuku-progress-changed") {
+        if (globalThis.CloudAccount && typeof globalThis.CloudAccount.notifyLocalChange === "function") {
+          globalThis.CloudAccount.notifyLocalChange(data.key || "english");
         }
       }
     });
@@ -1942,6 +1946,10 @@
     }
 
     renderAll();
+
+    if (globalThis.CloudAccount && typeof globalThis.CloudAccount.init === "function") {
+      globalThis.CloudAccount.init();
+    }
   }
 
   globalThis.FormulaAtlasApp = {

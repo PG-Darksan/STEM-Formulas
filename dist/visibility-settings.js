@@ -13,6 +13,7 @@
   };
 
   let storageRestricted = false;
+  let suppressSyncNotify = false;
   const memStore = new Map();
 
   function safeGet(key) {
@@ -27,13 +28,21 @@
 
   function safeSet(key, value) {
     memStore.set(key, value);
+    let ok = true;
     try {
       window.localStorage.setItem(key, value);
-      return true;
     } catch {
       storageRestricted = true;
-      return false;
+      ok = false;
     }
+    if (
+      !suppressSyncNotify &&
+      globalThis.CloudAccount &&
+      typeof globalThis.CloudAccount.notifyLocalChange === "function"
+    ) {
+      globalThis.CloudAccount.notifyLocalChange(key);
+    }
+    return ok;
   }
 
   function parseJson(raw, fallback) {
@@ -453,6 +462,70 @@
     }
   }
 
+  function exportProgressState() {
+    const hidden = readHidden();
+    return {
+      saved: [...readSavedSet()],
+      visibleGrades: [...readVisibleGrades()],
+      visibleMathCourses: [...readVisibleMathCourses()],
+      hidden: {
+        taxonomy: 2,
+        fields: [...hidden.fields],
+        items: [...hidden.items]
+      },
+      grouping: readGrouping(),
+      plainMath: readPlainMath(),
+      practiceSolved: [...readPracticeSolved()],
+      colorRecall: readColorRecall()
+    };
+  }
+
+  function importProgressState(data) {
+    if (!data || typeof data !== "object") return;
+    const C = globalThis.FormulaCurriculum;
+    suppressSyncNotify = true;
+    try {
+      if (Array.isArray(data.saved)) {
+        safeSet(KEYS.saved, JSON.stringify([...new Set(data.saved.filter((x) => typeof x === "string"))]));
+      }
+      if (Array.isArray(data.visibleGrades) && C) {
+        const grades = data.visibleGrades.filter((g) => C.allGradeIds.includes(g));
+        safeSet(KEYS.visibleGrades, JSON.stringify([...new Set(grades)]));
+      }
+      if (Array.isArray(data.visibleMathCourses) && C) {
+        const courses = data.visibleMathCourses.filter((c) => C.allMathCourseIds.includes(c));
+        safeSet(KEYS.visibleMathCourses, JSON.stringify([...new Set(courses)]));
+      }
+      if (data.hidden && typeof data.hidden === "object") {
+        const fields = Array.isArray(data.hidden.fields)
+          ? [...new Set(data.hidden.fields.filter((x) => typeof x === "string"))]
+          : [];
+        const items = Array.isArray(data.hidden.items)
+          ? [...new Set(data.hidden.items.filter((x) => typeof x === "string"))]
+          : [];
+        safeSet(KEYS.hidden, JSON.stringify({ taxonomy: 2, fields, items }));
+      }
+      if (data.grouping === "grade" || data.grouping === "field") {
+        safeSet(KEYS.grouping, data.grouping);
+      }
+      if (typeof data.plainMath === "boolean") {
+        safeSet(KEYS.plainMath, data.plainMath ? "true" : "false");
+      }
+      if (Array.isArray(data.practiceSolved)) {
+        safeSet(KEYS.practiceSolved, JSON.stringify([...new Set(data.practiceSolved.filter((x) => typeof x === "string"))]));
+      }
+      if (data.colorRecall && typeof data.colorRecall === "object" && !Array.isArray(data.colorRecall)) {
+        const clean = {};
+        for (const [k, v] of Object.entries(data.colorRecall)) {
+          if (v === "known" || v === "again") clean[k] = v;
+        }
+        safeSet(KEYS.colorRecall, JSON.stringify(clean));
+      }
+    } finally {
+      suppressSyncNotify = false;
+    }
+  }
+
   globalThis.VisibilitySettings = {
     KEYS,
     isStorageRestricted: () => storageRestricted,
@@ -475,6 +548,8 @@
     isEntryAllowedByGradeCourse,
     isEntryVisible,
     getSnapshot,
+    exportProgressState,
+    importProgressState,
     renderVisibilityDialog,
     renderHiddenDialog
   };

@@ -856,11 +856,24 @@
     renderReviewView();
   }
 
+  function reloadFromStorage() {
+    store.missed = [];
+    loadQuizStorage();
+    if (els.kindSelect) els.kindSelect.value = store.settings.kind;
+    if (els.levelSelect) els.levelSelect.value = store.settings.level;
+    if (els.countInput) els.countInput.value = String(store.settings.count);
+    if (ui.screen === 'setup') {
+      syncSetupLimits();
+    }
+    renderReviewView();
+  }
+
   global.EijukuQuiz = {
     init,
     onDataReady,
     onEnterQuizView,
     onEnterReviewView,
     renderReviewView,
+    reloadFromStorage,
   };
 })(window);

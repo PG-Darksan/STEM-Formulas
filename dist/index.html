@@ -7,7 +7,7 @@
   <meta name="description" content="中学から大学入試までの数学・中学理科（物理・化学・生物・地学）・高校物理・化学・生物・地学基礎と入試英単語（11,009件）を、教科書の目次・図解・途中式・例題・音声カードで学ぶ学習アプリ。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Cpath d='M16 46L26 18h6l10 28h-6l-2.2-7H24.2L22 46h-6zm9.8-12h6.4L29 24.4 25.8 34z' fill='%23d4f989'/%3E%3Ccircle cx='49' cy='19' r='5' fill='%23a3baff'/%3E%3Ccircle cx='49' cy='34' r='4' fill='%23e7aaf5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=8">
+  <link rel="stylesheet" href="./styles.css?v=9">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
@@ -70,14 +70,15 @@
   <script defer src="./diagram.js?v=5"></script>
   <script defer src="./area-previews.js"></script>
   <script defer src="./plain-math.js?v=5"></script>
-  <script defer src="./visibility-settings.js?v=7"></script>
+  <script defer src="./visibility-settings.js?v=9"></script>
   <script defer src="./ai-study.js"></script>
   <script defer src="./study-plan.js"></script>
   <script defer src="./color-study.js"></script>
   <script defer src="./half-reactions.js"></script>
+  <script defer src="./cloud-account.js?v=9"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=8"></script>
+  <script defer src="./app.js?v=9"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -162,6 +163,11 @@
       </nav>
 
       <div class="sidebar-footer">
+        <button type="button" class="btn btn-account-side" id="side-account-btn" aria-label="Googleでログインして進行状況を保存">
+          <span class="account-btn-avatar" aria-hidden="true">👤</span>
+          <span class="account-btn-label">ログイン</span>
+          <span class="account-btn-badge" hidden></span>
+        </button>
         <button type="button" class="btn btn-ai-side" id="side-ai-btn">
           <span aria-hidden="true">✦</span> <span class="ai-side-text">AI学習</span>
         </button>
@@ -405,6 +411,17 @@
         <button type="button" class="btn btn-sm btn-close" data-close-dialog="sources-dialog">閉じる</button>
       </header>
       <div class="dialog-body" id="sources-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <!-- アカウント・クラウド同期・広告設定ダイアログ -->
+  <dialog class="app-dialog settings-dialog account-dialog" id="account-dialog" aria-labelledby="account-dialog-title">
+    <div class="dialog-inner">
+      <header class="dialog-header">
+        <h2 id="account-dialog-title" class="dialog-title">アカウント・クラウド同期</h2>
+        <button type="button" class="btn btn-sm btn-close" data-close-dialog="account-dialog">閉じる</button>
+      </header>
+      <div class="dialog-body" id="account-dialog-body"></div>
     </div>
   </dialog>
 </body>

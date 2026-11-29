@@ -81,6 +81,16 @@
     } else if (data.type === "eijuku-ping-height") {
       lastSentHeight = 0;
       scheduleHeightSync();
+    } else if (data.type === "eijuku-reload-storage") {
+      try {
+        if (window.EijukuApp && typeof window.EijukuApp.reloadFromStorage === "function") {
+          window.EijukuApp.reloadFromStorage();
+        }
+        lastSentHeight = 0;
+        scheduleHeightSync();
+      } catch {
+        // ignore
+      }
     }
   });
 })();

@@ -1,5 +1,6 @@
 /* 数理学習帳 統合ダークテーマ ＆ 埋め込み最適化スタイル */
 :root {
+  color-scheme: dark;
   --bg: #10131e;
   --surface: #181d2b;
   --surface-subtle: #141827;
@@ -100,7 +101,8 @@
 /* ==================== 埋め込みモード（数理学習帳内） ==================== */
 html.is-embedded,
 html.is-embedded body {
-  background: transparent;
+  background: #10131e !important;
+  color-scheme: dark;
   overflow: hidden;
   min-height: 0;
 }
