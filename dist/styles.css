@@ -2442,13 +2442,41 @@ body.hide-promo-ads .mobile-promo-footer {
   }
 }
 
-@media (max-width: 390px) {
+@media (max-width: 440px) {
   .main-wrap {
     padding: 10px 10px 56px;
   }
   .sidebar {
-    padding: 7px 10px;
+    padding: 7px 8px;
+    gap: 4px;
+  }
+  .brand-button {
     gap: 6px;
+    padding: 2px 2px;
+  }
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+  .brand-title {
+    font-size: 13px;
+  }
+  .side-nav {
+    gap: 3px;
+  }
+  .side-nav-utility {
+    padding: 5px 6px;
+    gap: 2px;
+    font-size: 11.5px;
+    min-height: 32px;
+  }
+  .side-nav-utility .side-nav-count {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  .sidebar-footer {
+    gap: 4px;
   }
   .card-formula-box .katex,
   .detail-formula-hero .katex,
@@ -2467,11 +2495,24 @@ body.hide-promo-ads .mobile-promo-footer {
   }
   .btn-account-side {
     padding: 5px 7px;
+    gap: 4px;
     font-size: 11.5px;
-    max-width: 96px;
+    min-height: 32px;
+    max-width: 86px;
+  }
+  .account-btn-avatar {
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
   }
   .btn-account-side.is-signed-in .account-btn-label {
     display: none;
+  }
+  .btn-ai-side {
+    padding: 5px 7px;
+    gap: 3px;
+    font-size: 11.5px;
+    min-height: 32px;
   }
   .btn-ai-side .ai-side-text {
     font-size: 11.5px;
