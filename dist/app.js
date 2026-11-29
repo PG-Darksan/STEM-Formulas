@@ -295,7 +295,7 @@
       const crs = parts[2] || "all";
       state.detailId = null;
       state.view = "textbook";
-      if (subj === "math" || subj === "physics" || subj === "chemistry") {
+      if (subj === "math" || subj === "physics" || subj === "chemistry" || subj === "biology" || subj === "earth") {
         state.subject = subj;
       }
       state.course = crs;
@@ -404,6 +404,10 @@
     const physBasicCount = allItems.filter((x) => x.subject === "physics" && C.resolveCourse(x) === "physics-basic" && VS.isEntryVisible(x, snapshot)).length;
     const chemCount = allItems.filter((x) => x.subject === "chemistry" && VS.isEntryVisible(x, snapshot)).length;
     const chemBasicCount = allItems.filter((x) => x.subject === "chemistry" && C.resolveCourse(x) === "chemistry-basic" && VS.isEntryVisible(x, snapshot)).length;
+    const bioCount = allItems.filter((x) => x.subject === "biology" && VS.isEntryVisible(x, snapshot)).length;
+    const bioBasicCount = allItems.filter((x) => x.subject === "biology" && C.resolveCourse(x) === "biology-basic" && VS.isEntryVisible(x, snapshot)).length;
+    const earthCount = allItems.filter((x) => x.subject === "earth" && VS.isEntryVisible(x, snapshot)).length;
+    const earthBasicCount = allItems.filter((x) => x.subject === "earth" && C.resolveCourse(x) === "earth-basic" && VS.isEntryVisible(x, snapshot)).length;
     const savedCount = [...snapshot.saved].filter((id) => {
       const it = catalog.byId.get(id);
       return it && VS.isEntryVisible(it, snapshot);
@@ -416,6 +420,10 @@
       "physics-basic": physBasicCount,
       chemistry: chemCount,
       "chemistry-basic": chemBasicCount,
+      biology: bioCount,
+      "biology-basic": bioBasicCount,
+      earth: earthCount,
+      "earth-basic": earthBasicCount,
       saved: savedCount,
       hidden: hiddenCount
     };
@@ -431,7 +439,9 @@
       if (nav === "saved") active = state.savedOnly;
       else if (nav === "physics-basic") active = !state.savedOnly && state.subject === "physics" && state.course === "physics-basic";
       else if (nav === "chemistry-basic") active = !state.savedOnly && state.subject === "chemistry" && state.course === "chemistry-basic";
-      else if (nav === "math" || nav === "physics" || nav === "chemistry") {
+      else if (nav === "biology-basic") active = !state.savedOnly && state.subject === "biology" && state.course === "biology-basic";
+      else if (nav === "earth-basic") active = !state.savedOnly && state.subject === "earth" && state.course === "earth-basic";
+      else if (nav === "math" || nav === "physics" || nav === "chemistry" || nav === "biology" || nav === "earth") {
         active = !state.savedOnly && state.subject === nav && state.course !== `${nav}-basic`;
       }
       btn.setAttribute("aria-pressed", String(active));
@@ -801,7 +811,8 @@
         const subjPrefix = state.subject === "all" ? `${C.subjects[item.subject].label}・` : "";
         key = `${item.subject}::${crs}`;
         label = `${subjPrefix}${C.getCourseLabel(crs)}`;
-        order = (item.subject === "math" ? 0 : item.subject === "physics" ? 100 : 200) + C.getCourseOrder(crs);
+        const subjOrderMap = { math: 0, physics: 100, chemistry: 200, biology: 300, earth: 400 };
+        order = (subjOrderMap[item.subject] ?? 500) + C.getCourseOrder(crs);
       } else {
         const f = C.resolveField(item);
         fieldId = f ? f.id : `other-${item.subject}`;
@@ -1578,6 +1589,12 @@
         } else if (nav === "chemistry-basic") {
           state.subject = "chemistry";
           state.course = "chemistry-basic";
+        } else if (nav === "biology-basic") {
+          state.subject = "biology";
+          state.course = "biology-basic";
+        } else if (nav === "earth-basic") {
+          state.subject = "earth";
+          state.course = "earth-basic";
         } else {
           state.subject = nav;
           state.course = "all";
@@ -1712,7 +1729,7 @@
       } else if (state.view === "half-reactions") {
         globalThis.AIStudy.openDialog({ range: "化学", presetTopic: "覚えるべき半反応式" });
       } else {
-        const subj = state.subject === "all" ? "数学・物理・化学" : C.subjects[state.subject].label;
+        const subj = state.subject === "all" ? "数学・物理・化学・生物・地学" : C.subjects[state.subject].label;
         const crs = state.course !== "all" ? `・${C.getCourseLabel(state.course)}` : "";
         globalThis.AIStudy.openDialog({ range: `${subj}${crs}` });
       }

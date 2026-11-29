@@ -3,7 +3,9 @@
   const subjects = {
     math: { id: "math", label: "数学", accent: "#d4f989", defaultGrouping: "grade" },
     physics: { id: "physics", label: "物理", accent: "#a3baff", defaultGrouping: "field" },
-    chemistry: { id: "chemistry", label: "化学", accent: "#e7aaf5", defaultGrouping: "field" }
+    chemistry: { id: "chemistry", label: "化学", accent: "#e7aaf5", defaultGrouping: "field" },
+    biology: { id: "biology", label: "生物", accent: "#7ce3a1", defaultGrouping: "field" },
+    earth: { id: "earth", label: "地学", accent: "#ffd27d", defaultGrouping: "field" }
   };
 
   const courses = {
@@ -19,7 +21,10 @@
     "physics-basic": { id: "physics-basic", label: "物理基礎", level: "high", subject: "physics", order: 4 },
     "physics-course": { id: "physics-course", label: "物理", level: "high", subject: "physics", order: 5 },
     "chemistry-basic": { id: "chemistry-basic", label: "化学基礎", level: "high", subject: "chemistry", order: 4 },
-    "chemistry-course": { id: "chemistry-course", label: "化学", level: "high", subject: "chemistry", order: 5 }
+    "chemistry-course": { id: "chemistry-course", label: "化学", level: "high", subject: "chemistry", order: 5 },
+    "biology-basic": { id: "biology-basic", label: "生物基礎", level: "high", subject: "biology", order: 4 },
+    "biology-course": { id: "biology-course", label: "生物", level: "high", subject: "biology", order: 5 },
+    "earth-basic": { id: "earth-basic", label: "地学基礎", level: "high", subject: "earth", order: 4 }
   };
 
   const coursePairs = {
@@ -59,6 +64,21 @@
       { id: "middle-3", label: "中3" },
       { id: "chemistry-basic", label: "化学基礎" },
       { id: "chemistry-course", label: "化学" }
+    ],
+    biology: [
+      { id: "all", label: "すべて" },
+      { id: "middle-1", label: "中1" },
+      { id: "middle-2", label: "中2" },
+      { id: "middle-3", label: "中3" },
+      { id: "biology-basic", label: "生物基礎" },
+      { id: "biology-course", label: "生物" }
+    ],
+    earth: [
+      { id: "all", label: "すべて" },
+      { id: "middle-1", label: "中1" },
+      { id: "middle-2", label: "中2" },
+      { id: "middle-3", label: "中3" },
+      { id: "earth-basic", label: "地学基礎" }
     ]
   };
 
@@ -78,7 +98,10 @@
     "physics-basic": "high-1",
     "physics-course": "high-2",
     "chemistry-basic": "high-1",
-    "chemistry-course": "high-2"
+    "chemistry-course": "high-2",
+    "biology-basic": "high-1",
+    "biology-course": "high-2",
+    "earth-basic": "high-1"
   };
 
   const courseYearOverrides = {
@@ -93,6 +116,11 @@
       "芳香族化合物": "high-3",
       "高分子・糖・タンパク質・繊維": "high-3",
       "化学と人間生活": "high-3"
+    },
+    "biology-course": {
+      "複製・転写翻訳・バイオ技術": "high-3",
+      "神経・受容器・筋収縮・植物応答": "high-3",
+      "個体群・進化と系統": "high-3"
     }
   };
 
@@ -164,6 +192,29 @@
     ["chemistry-field-organic", "chemistry", "有機化合物・高分子・生活", [
       "脂肪族炭化水素・酸素化合物", "芳香族化合物",
       "高分子・糖・タンパク質・繊維", "化学と人間生活"
+    ]],
+
+    ["biology-field-cells-metabolism", "biology", "細胞・代謝・エネルギー", [
+      "植物のつくりと光合成（中学）", "細胞とエネルギー・ATP", "酵素・呼吸・光合成"
+    ]],
+    ["biology-field-genetics-dev", "biology", "遺伝情報・細胞分裂・発生", [
+      "生殖と遺伝（中学）", "DNAと遺伝子発現", "複製・転写翻訳・バイオ技術", "生殖・発生と形態形成"
+    ]],
+    ["biology-field-homeostasis-response", "biology", "動物のつくり・恒常性・反応", [
+      "動物のつくりとはたらき（中学）", "体内環境・恒常性・免疫", "神経・受容器・筋収縮・植物応答"
+    ]],
+    ["biology-field-ecology-evolution", "biology", "生態系・バイオーム・進化", [
+      "生物の分類と生態系（中学）", "植生・バイオーム・生態系", "個体群・進化と系統"
+    ]],
+
+    ["earth-field-geology", "earth", "大地・火山・地震・地層", [
+      "火山・地震・地層（中学）", "地球の内部・プレート・地震と火山", "地層の歴史と古生物"
+    ]],
+    ["earth-field-weather", "earth", "気象・大気・海洋", [
+      "天気・湿度・前線（中学）", "大気の熱収支・気象・海洋"
+    ]],
+    ["earth-field-astronomy", "earth", "地球・太陽系・宇宙", [
+      "天体・太陽・月・惑星（中学）", "太陽・恒星・宇宙の構造"
     ]]
   ];
 
@@ -235,6 +286,18 @@
         "非金属元素", "典型金属元素", "遷移金属・錯イオン・イオン分離",
         "脂肪族炭化水素・酸素化合物", "芳香族化合物", "高分子・糖・タンパク質・繊維", "化学と人間生活"
       ]
+    },
+    {
+      subject: "biology", course: "biology-basic",
+      units: ["細胞とエネルギー・ATP", "DNAと遺伝子発現", "体内環境・恒常性・免疫", "植生・バイオーム・生態系"]
+    },
+    {
+      subject: "biology", course: "biology-course",
+      units: ["酵素・呼吸・光合成", "複製・転写翻訳・バイオ技術", "生殖・発生と形態形成", "神経・受容器・筋収縮・植物応答", "個体群・進化と系統"]
+    },
+    {
+      subject: "earth", course: "earth-basic",
+      units: ["地球の内部・プレート・地震と火山", "地層の歴史と古生物", "大気の熱収支・気象・海洋", "太陽・恒星・宇宙の構造"]
     }
   ];
 
@@ -248,6 +311,14 @@
       high: { title: "文部科学省『高等学校学習指導要領解説 理科編・理数編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
     },
     chemistry: {
+      middle: { title: "文部科学省『中学校学習指導要領解説 理科編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
+      high: { title: "文部科学省『高等学校学習指導要領解説 理科編・理数編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
+    },
+    biology: {
+      middle: { title: "文部科学省『中学校学習指導要領解説 理科編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
+      high: { title: "文部科学省『高等学校学習指導要領解説 理科編・理数編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
+    },
+    earth: {
       middle: { title: "文部科学省『中学校学習指導要領解説 理科編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
       high: { title: "文部科学省『高等学校学習指導要領解説 理科編・理数編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
     }
@@ -270,6 +341,8 @@
     if (entry.level === "middle") return "middle-1";
     if (entry.subject === "physics") return "physics-course";
     if (entry.subject === "chemistry") return "chemistry-course";
+    if (entry.subject === "biology") return "biology-course";
+    if (entry.subject === "earth") return "earth-basic";
     return "math-1";
   }
 

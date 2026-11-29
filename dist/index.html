@@ -3,31 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>数理学習帳 — 中学〜大学入試 数学・物理・化学</title>
-  <meta name="description" content="中学から大学入試までの数学・物理・化学を、教科書の目次から引き、図・途中式・別解・例題で学ぶ学習アプリ。">
+  <title>数理学習帳 — 中学〜大学入試 数学・物理・化学・生物・地学</title>
+  <meta name="description" content="中学から大学入試までの数学・中学理科（物理・化学・生物・地学）・高校物理・化学・生物・地学基礎を、教科書の目次・図解・途中式・例題で学ぶ学習アプリ。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Cpath d='M16 46L26 18h6l10 28h-6l-2.2-7H24.2L22 46h-6zm9.8-12h6.4L29 24.4 25.8 34z' fill='%23d4f989'/%3E%3Ccircle cx='49' cy='19' r='5' fill='%23a3baff'/%3E%3Ccircle cx='49' cy='34' r='4' fill='%23e7aaf5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./styles.css?v=7">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
 
   <!-- 2. カリキュラム分類と基本教材 -->
-  <script defer src="./curriculum.js"></script>
+  <script defer src="./curriculum.js?v=7"></script>
   <script defer src="./data-math.js"></script>
   <script defer src="./data-physics.js"></script>
   <script defer src="./data-chemistry.js"></script>
+  <script defer src="./data-biology.js?v=7"></script>
+  <script defer src="./data-earth.js?v=7"></script>
 
   <!-- 3. 解説・別解・図・用語 -->
   <script defer src="./guides-math.js"></script>
   <script defer src="./guides-physics.js"></script>
   <script defer src="./guides-chemistry.js"></script>
+  <script defer src="./guides-biology.js?v=7"></script>
+  <script defer src="./guides-earth.js?v=7"></script>
   <script defer src="./diagrams-math.js?v=5"></script>
   <script defer src="./diagrams-physics.js?v=5"></script>
   <script defer src="./diagrams-chemistry.js?v=5"></script>
+  <script defer src="./diagrams-biology.js?v=7"></script>
+  <script defer src="./diagrams-earth.js?v=7"></script>
   <script defer src="./terms-math.js"></script>
   <script defer src="./terms-physics.js"></script>
   <script defer src="./terms-chemistry.js"></script>
+  <script defer src="./terms-biology.js?v=7"></script>
+  <script defer src="./terms-earth.js?v=7"></script>
 
   <!-- 4. 数学の増補・三角関数・面積 -->
   <script defer src="./expansion-geometry.js"></script>
@@ -39,9 +47,12 @@
   <script defer src="./entrance-math.js"></script>
   <script defer src="./entrance-physics.js"></script>
   <script defer src="./entrance-chemistry.js"></script>
+  <script defer src="./entrance-biology.js?v=7"></script>
+  <script defer src="./entrance-earth.js?v=7"></script>
   <script defer src="./entrance-methods.js"></script>
   <script defer src="./foundations-physics.js?v=5"></script>
   <script defer src="./foundations-chemistry.js?v=5"></script>
+  <script defer src="./foundations-biology.js?v=7"></script>
 
   <!-- 6. 教科書単元と索引 -->
   <script defer src="./textbook-middle-math.js?v=5"></script>
@@ -51,20 +62,22 @@
   <script defer src="./textbook-math-review.js"></script>
   <script defer src="./textbook-physics.js"></script>
   <script defer src="./textbook-chemistry.js"></script>
+  <script defer src="./textbook-biology.js?v=7"></script>
   <script defer src="./textbook-index.js"></script>
+  <script defer src="./textbook-index-bio-earth.js?v=7"></script>
 
   <!-- 7. 描画・学習ツール・設定 -->
   <script defer src="./diagram.js?v=5"></script>
   <script defer src="./area-previews.js"></script>
   <script defer src="./plain-math.js?v=5"></script>
-  <script defer src="./visibility-settings.js"></script>
+  <script defer src="./visibility-settings.js?v=7"></script>
   <script defer src="./ai-study.js"></script>
   <script defer src="./study-plan.js"></script>
   <script defer src="./color-study.js"></script>
   <script defer src="./half-reactions.js"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=5"></script>
+  <script defer src="./app.js?v=7"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -107,6 +120,26 @@
           <span class="side-nav-dot dot-chemistry" aria-hidden="true"></span>
           <span class="side-nav-label">化学基礎</span>
           <span class="side-nav-count" data-count-for="chemistry-basic">0</span>
+        </button>
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="biology" aria-pressed="false">
+          <span class="side-nav-dot dot-biology" aria-hidden="true"></span>
+          <span class="side-nav-label">生物</span>
+          <span class="side-nav-count" data-count-for="biology">0</span>
+        </button>
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="biology-basic" aria-pressed="false">
+          <span class="side-nav-dot dot-biology" aria-hidden="true"></span>
+          <span class="side-nav-label">生物基礎</span>
+          <span class="side-nav-count" data-count-for="biology-basic">0</span>
+        </button>
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="earth" aria-pressed="false">
+          <span class="side-nav-dot dot-earth" aria-hidden="true"></span>
+          <span class="side-nav-label">地学</span>
+          <span class="side-nav-count" data-count-for="earth">0</span>
+        </button>
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="earth-basic" aria-pressed="false">
+          <span class="side-nav-dot dot-earth" aria-hidden="true"></span>
+          <span class="side-nav-label">地学基礎</span>
+          <span class="side-nav-count" data-count-for="earth-basic">0</span>
         </button>
 
         <hr class="side-nav-sep">
@@ -162,7 +195,7 @@
         <div class="top-row">
           <div class="top-title-block">
             <h1 class="app-heading">数理学習帳</h1>
-            <p class="app-tagline">中学〜大学入試の数学・物理・化学を、教科書目次・図・途中式・別解で学ぶ</p>
+            <p class="app-tagline">中学〜大学入試の数学・中学理科4分野・高校物理・化学・生物・地学を、図解と途中式で学ぶ</p>
           </div>
 
           <div class="search-wrap">
@@ -186,6 +219,8 @@
           <button type="button" class="subject-pill subject-math" data-subject-btn="math" aria-pressed="true">数学</button>
           <button type="button" class="subject-pill subject-physics" data-subject-btn="physics" aria-pressed="false">物理</button>
           <button type="button" class="subject-pill subject-chemistry" data-subject-btn="chemistry" aria-pressed="false">化学</button>
+          <button type="button" class="subject-pill subject-biology" data-subject-btn="biology" aria-pressed="false">生物</button>
+          <button type="button" class="subject-pill subject-earth" data-subject-btn="earth" aria-pressed="false">地学</button>
         </div>
 
         <!-- 科目・学年ボタン -->

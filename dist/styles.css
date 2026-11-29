@@ -17,6 +17,10 @@
   --physics-bg: rgba(163, 186, 255, 0.14);
   --chemistry: #e7aaf5;
   --chemistry-bg: rgba(231, 170, 245, 0.14);
+  --biology: #7ce3a1;
+  --biology-bg: rgba(124, 227, 161, 0.14);
+  --earth: #ffd27d;
+  --earth-bg: rgba(255, 210, 125, 0.14);
 
   --accent: var(--math);
   --accent-bg: var(--math-bg);
@@ -41,6 +45,14 @@ body[data-subject="physics"] {
 body[data-subject="chemistry"] {
   --accent: var(--chemistry);
   --accent-bg: var(--chemistry-bg);
+}
+body[data-subject="biology"] {
+  --accent: var(--biology);
+  --accent-bg: var(--biology-bg);
+}
+body[data-subject="earth"] {
+  --accent: var(--earth);
+  --accent-bg: var(--earth-bg);
 }
 
 *, *::before, *::after {
@@ -189,20 +201,21 @@ button {
 .side-nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .side-nav-btn {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   width: 100%;
-  padding: 9px 10px;
+  padding: 6.5px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
   text-align: left;
+  font-size: 14px;
   transition: background 0.14s, color 0.14s, border-color 0.14s;
 }
 .side-nav-btn:hover {
@@ -216,8 +229,8 @@ button {
   font-weight: 600;
 }
 .side-nav-sub {
-  padding-left: 22px;
-  font-size: 13.5px;
+  padding: 4.5px 10px 4.5px 22px;
+  font-size: 13px;
 }
 .side-nav-dot {
   width: 8px;
@@ -228,6 +241,8 @@ button {
 .dot-math { background: var(--math); }
 .dot-physics { background: var(--physics); }
 .dot-chemistry { background: var(--chemistry); }
+.dot-biology { background: var(--biology); }
+.dot-earth { background: var(--earth); }
 .side-nav-icon {
   width: 14px;
   text-align: center;
@@ -477,15 +492,15 @@ button {
 /* ==================== Subject / Course / View Bars ==================== */
 .subject-bar {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
 }
 .subject-bar.has-all {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .subject-pill {
-  padding: 10px 14px;
+  padding: 10px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--card);
@@ -508,6 +523,8 @@ button {
 .subject-pill.subject-math[aria-pressed="true"] { background: var(--math); }
 .subject-pill.subject-physics[aria-pressed="true"] { background: var(--physics); }
 .subject-pill.subject-chemistry[aria-pressed="true"] { background: var(--chemistry); }
+.subject-pill.subject-biology[aria-pressed="true"] { background: var(--biology); }
+.subject-pill.subject-earth[aria-pressed="true"] { background: var(--earth); }
 
 .course-bar {
   display: flex;
@@ -893,6 +910,8 @@ button {
 .item-card[data-item-subject="math"] { --card-accent: var(--math); }
 .item-card[data-item-subject="physics"] { --card-accent: var(--physics); }
 .item-card[data-item-subject="chemistry"] { --card-accent: var(--chemistry); }
+.item-card[data-item-subject="biology"] { --card-accent: var(--biology); }
+.item-card[data-item-subject="earth"] { --card-accent: var(--earth); }
 
 .card-top {
   display: flex;
@@ -918,6 +937,8 @@ button {
 .badge-math { background: var(--math-bg); color: var(--math); }
 .badge-physics { background: var(--physics-bg); color: var(--physics); }
 .badge-chemistry { background: var(--chemistry-bg); color: var(--chemistry); }
+.badge-biology { background: var(--biology-bg); color: var(--biology); }
+.badge-earth { background: var(--earth-bg); color: var(--earth); }
 .badge-advanced { background: rgba(255, 210, 125, 0.16); color: var(--amber); }
 .badge-term { background: rgba(124, 227, 161, 0.14); color: var(--green); }
 
@@ -1870,14 +1891,15 @@ button {
   }
 
   .subject-bar {
-    gap: 6px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
   }
   .subject-bar.has-all {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .subject-pill {
-    padding: 9px 6px;
-    font-size: 13.5px;
+    padding: 9px 4px;
+    font-size: 13px;
   }
 
   /* 絞り込みバーは折りたたみ式にしてファーストビューを広く確保 */
@@ -2118,7 +2140,11 @@ button {
     font-size: 0.94em;
   }
   .subject-bar.has-all {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .subject-pill {
+    padding: 8px 2px;
+    font-size: 12.5px;
   }
   .btn-ai-side .ai-side-text {
     font-size: 12px;
