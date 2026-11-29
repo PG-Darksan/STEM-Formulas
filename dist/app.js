@@ -199,8 +199,8 @@
 
   // ==================== アプリ状態 ====================
   const state = {
-    view: "formulas", // "formulas" | "terms" | "textbook" | "colors" | "half-reactions" | "exam"
-    subject: "math", // "math" | "physics" | "chemistry" | "all"
+    view: "formulas", // "formulas" | "terms" | "textbook" | "colors" | "half-reactions" | "exam" | "english"
+    subject: "math", // "math" | "physics" | "chemistry" | "biology" | "earth" | "english" | "all"
     course: "all",
     field: "all",
     unit: "all",
@@ -214,6 +214,34 @@
 
   let catalog = null;
   let undoTimer = null;
+  let englishFrameLoaded = false;
+
+  function ensureEnglishFrameLoaded() {
+    const frame = document.getElementById("english-frame");
+    if (!frame) return;
+    if (!englishFrameLoaded) {
+      englishFrameLoaded = true;
+      frame.src = "./english/index.html?embedded=1";
+    } else if (frame.contentWindow) {
+      try {
+        frame.contentWindow.postMessage({ type: "eijuku-ping-height" }, "*");
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  function pauseEnglishAudio() {
+    if (!englishFrameLoaded) return;
+    const frame = document.getElementById("english-frame");
+    if (frame && frame.contentWindow) {
+      try {
+        frame.contentWindow.postMessage({ type: "eijuku-pause" }, "*");
+      } catch {
+        // ignore
+      }
+    }
+  }
 
   function getActiveGrouping() {
     const saved = VS.readGrouping();
@@ -238,6 +266,7 @@
 
   // ==================== URLハッシュと履歴管理 ====================
   function buildBaseHash() {
+    if (state.view === "english") return "#english";
     if (state.view === "colors") return "#colors";
     if (state.view === "half-reactions") return "#half-reactions";
     if (state.view === "textbook") {
@@ -277,6 +306,14 @@
       return;
     }
 
+    if (h === "english") {
+      state.detailId = null;
+      state.view = "english";
+      state.subject = "english";
+      state.course = "all";
+      state.savedOnly = false;
+      return;
+    }
     if (h === "colors") {
       state.detailId = null;
       state.view = "colors";
@@ -437,6 +474,7 @@
       const nav = btn.dataset.nav;
       let active = false;
       if (nav === "saved") active = state.savedOnly;
+      else if (nav === "english") active = !state.savedOnly && state.view === "english";
       else if (nav === "physics-basic") active = !state.savedOnly && state.subject === "physics" && state.course === "physics-basic";
       else if (nav === "chemistry-basic") active = !state.savedOnly && state.subject === "chemistry" && state.course === "chemistry-basic";
       else if (nav === "biology-basic") active = !state.savedOnly && state.subject === "biology" && state.course === "biology-basic";
@@ -451,9 +489,11 @@
   function renderTopBars() {
     updateBodySubjectAccent();
 
+    const isEnglish = state.view === "english";
+
     // 教科ボタン（用語集・入試対策のみ全教科を表示）
-    const allowAll = state.view === "terms" || state.view === "exam";
-    if (!allowAll && state.subject === "all") {
+    const allowAll = !isEnglish && (state.view === "terms" || state.view === "exam");
+    if (!isEnglish && !allowAll && (state.subject === "all" || state.subject === "english")) {
       state.subject = "math";
     }
     const subjBar = document.getElementById("subject-bar");
@@ -468,7 +508,7 @@
     // 科目ボタン
     const courseBar = document.getElementById("course-bar");
     courseBar.innerHTML = "";
-    const hideCourseBar = state.view === "colors" || state.view === "half-reactions" || state.subject === "all";
+    const hideCourseBar = isEnglish || state.view === "colors" || state.view === "half-reactions" || state.subject === "all";
     courseBar.hidden = hideCourseBar;
     if (!hideCourseBar) {
       const buttons = C.subjectCourseButtons[state.subject] || [];
@@ -1502,6 +1542,25 @@
     const main = document.getElementById("main-content");
     const statusEl = document.getElementById("result-status");
     const statusRight = document.getElementById("status-right");
+    const viewBar = document.querySelector(".view-bar");
+    const statusStrip = document.getElementById("status-strip");
+    const englishHost = document.getElementById("english-host");
+    const isEnglish = state.view === "english";
+
+    if (viewBar) viewBar.hidden = isEnglish;
+    if (statusStrip) statusStrip.hidden = isEnglish;
+    if (main) main.hidden = isEnglish;
+    if (englishHost) englishHost.hidden = !isEnglish;
+
+    if (isEnglish) {
+      ensureEnglishFrameLoaded();
+      if (state.detailId) {
+        renderDetailDialog();
+      }
+      return;
+    }
+
+    pauseEnglishAudio();
 
     if (state.view === "formulas" || state.view === "terms") {
       renderCatalogView(main, snapshot);
@@ -1578,7 +1637,19 @@
         if (nav === "saved") {
           state.savedOnly = !state.savedOnly;
           if (state.savedOnly && state.view !== "formulas") state.view = "formulas";
+          if (state.subject === "english") state.subject = "math";
           resetOpenGroups();
+          renderAll();
+          return;
+        }
+        if (nav === "english") {
+          state.savedOnly = false;
+          state.view = "english";
+          state.subject = "english";
+          state.course = "all";
+          state.field = "all";
+          state.unit = "all";
+          syncUrlToView(false);
           renderAll();
           return;
         }
@@ -1601,7 +1672,7 @@
         }
         state.field = "all";
         state.unit = "all";
-        if (state.view === "colors" || state.view === "half-reactions") {
+        if (state.view === "colors" || state.view === "half-reactions" || state.view === "english") {
           state.view = "formulas";
         }
         resetOpenGroups();
@@ -1614,12 +1685,23 @@
     document.querySelectorAll("[data-subject-btn]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const subj = btn.dataset.subjectBtn;
+        if (subj === "english") {
+          state.view = "english";
+          state.subject = "english";
+          state.course = "all";
+          state.field = "all";
+          state.unit = "all";
+          state.savedOnly = false;
+          syncUrlToView(false);
+          renderAll();
+          return;
+        }
         state.subject = subj;
         state.course = "all";
         state.field = "all";
         state.unit = "all";
         state.savedOnly = false;
-        if (state.view === "colors" || state.view === "half-reactions") {
+        if (state.view === "colors" || state.view === "half-reactions" || state.view === "english") {
           state.view = "formulas";
         }
         resetOpenGroups();
@@ -1724,7 +1806,9 @@
 
     // AI学習ボタン
     function openAIFromCurrentView() {
-      if (state.view === "colors") {
+      if (state.view === "english") {
+        globalThis.AIStudy.openDialog({ range: "英語（大学入試）", presetTopic: "大学入試の英単語・熟語・群動詞" });
+      } else if (state.view === "colors") {
         globalThis.AIStudy.openDialog({ range: "化学", presetTopic: "無機化合物の色" });
       } else if (state.view === "half-reactions") {
         globalThis.AIStudy.openDialog({ range: "化学", presetTopic: "覚えるべき半反応式" });
@@ -1806,10 +1890,23 @@
     const kbdEl = document.getElementById("search-kbd");
     if (kbdEl && isMac) kbdEl.textContent = "⌘K";
 
+    // 埋め込み英語フレームの高さ自動同期
+    window.addEventListener("message", (event) => {
+      const data = event && event.data;
+      if (!data || typeof data !== "object") return;
+      if (data.type === "eijuku-height") {
+        const frame = document.getElementById("english-frame");
+        const h = Number(data.height);
+        if (frame && Number.isFinite(h) && h > 0) {
+          frame.style.height = `${Math.max(540, Math.min(20000, Math.ceil(h)))}px`;
+        }
+      }
+    });
+
     window.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         const anyDialogOpen = Boolean(document.querySelector("dialog[open]"));
-        if (anyDialogOpen) return;
+        if (anyDialogOpen || state.view === "english") return;
         e.preventDefault();
         if (state.view === "colors") {
           globalThis.ColorStudy.focusSearchInList(document.getElementById("main-content"), {});

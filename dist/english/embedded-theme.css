@@ -1,0 +1,222 @@
+/* 数理学習帳 統合ダークテーマ ＆ 埋め込み最適化スタイル */
+:root {
+  --bg: #10131e;
+  --surface: #181d2b;
+  --surface-subtle: #141827;
+  --text: #f3f5fc;
+  --text-muted: #a7afc5;
+  --text-soft: #8590ad;
+  --primary: #5eead4;
+  --primary-hover: #2dd4bf;
+  --primary-soft: rgba(94, 234, 212, 0.14);
+  --primary-border: rgba(94, 234, 212, 0.36);
+  --border: rgba(243, 245, 252, 0.1);
+  --border-strong: rgba(243, 245, 252, 0.18);
+  --danger: #ff8e8e;
+  --danger-soft: rgba(255, 142, 142, 0.14);
+  --danger-border: rgba(255, 142, 142, 0.38);
+  --warning-bg: rgba(255, 210, 125, 0.12);
+  --warning-border: rgba(255, 210, 125, 0.36);
+  --warning-text: #ffd27d;
+  --highlight-bg: rgba(255, 210, 125, 0.28);
+  --highlight-text: #fff7e6;
+  --star-active: #ffd27d;
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+.app-header {
+  background: rgba(16, 19, 30, 0.92);
+}
+
+.brand-badge {
+  color: #10131e;
+}
+
+.btn-primary,
+.seg-btn.is-active,
+.btn-audio:hover:not(:disabled),
+.btn-audio.is-speaking,
+.btn-subtle.is-speaking,
+.row-icon-btn.is-speaking,
+.quiz-choice-btn.is-correct .choice-num {
+  color: #10131e;
+}
+
+.quiz-choice-btn.is-wrong .choice-num {
+  color: #10131e;
+}
+
+.auto-speak-toggle:hover:not(:disabled) {
+  background: rgba(94, 234, 212, 0.22);
+}
+
+.icon-toggle-btn.is-active,
+.row-icon-btn.is-active {
+  background: rgba(255, 210, 125, 0.16);
+  border-color: rgba(255, 210, 125, 0.45);
+  color: #ffd27d;
+}
+
+.badge-level {
+  background: rgba(163, 186, 255, 0.16);
+  color: #a3baff;
+}
+.badge-level[data-level="foundation"] {
+  background: rgba(94, 234, 212, 0.16);
+  color: #5eead4;
+}
+.badge-level[data-level="standard"] {
+  background: rgba(163, 186, 255, 0.16);
+  color: #a3baff;
+}
+.badge-level[data-level="advanced"] {
+  background: rgba(255, 210, 125, 0.18);
+  color: #ffd27d;
+}
+.badge-level[data-level="challenge"] {
+  background: rgba(231, 170, 245, 0.18);
+  color: #e7aaf5;
+}
+
+.notice-banner {
+  color: #99f6e4;
+}
+
+.quiz-choice-btn.is-correct {
+  color: #99f6e4;
+}
+
+.select-input,
+.text-input {
+  background: #10131e;
+  color: var(--text);
+}
+
+.promo-ad-card {
+  background: linear-gradient(155deg, rgba(255, 210, 125, 0.12) 0%, rgba(24, 29, 43, 0.96) 62%);
+  border-color: rgba(255, 210, 125, 0.28);
+}
+
+/* ==================== 埋め込みモード（数理学習帳内） ==================== */
+html.is-embedded,
+html.is-embedded body {
+  background: transparent;
+  overflow: hidden;
+  min-height: 0;
+}
+
+html.is-embedded .app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 埋め込み時は左サイドバーを横並びモードタブバーへ変換し、重複ブランド・広告を非表示 */
+html.is-embedded .sidebar {
+  position: static;
+  width: 100%;
+  height: auto;
+  bottom: auto;
+  border-right: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  padding: 0 0 10px;
+  overflow: visible;
+  z-index: auto;
+}
+
+html.is-embedded .sidebar-top {
+  gap: 0;
+}
+
+html.is-embedded .brand,
+html.is-embedded .sidebar-bottom,
+html.is-embedded .promo-ad-wrap,
+html.is-embedded .promo-ad-wrap-mobile {
+  display: none !important;
+}
+
+html.is-embedded .nav-list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 6px;
+  padding-bottom: 2px;
+}
+html.is-embedded .nav-list::-webkit-scrollbar {
+  display: none;
+}
+
+html.is-embedded .nav-item {
+  width: auto;
+  flex-shrink: 0;
+  justify-content: flex-start;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  gap: 6px;
+  white-space: nowrap;
+}
+html.is-embedded .nav-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+html.is-embedded .nav-item.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+html.is-embedded .main-column {
+  margin-left: 0 !important;
+  width: 100%;
+  min-height: 0;
+}
+
+html.is-embedded .app-header {
+  position: static;
+  background: transparent;
+  backdrop-filter: none;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+html.is-embedded .main-content {
+  padding: 16px 0 12px;
+  max-width: 100%;
+}
+
+html.is-embedded .mobile-footer {
+  display: block;
+  padding: 12px 0 4px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+  background: transparent;
+}
+html.is-embedded .mobile-footer-links {
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  html.is-embedded .app-header {
+    padding: 10px 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  html.is-embedded .page-heading {
+    font-size: 1.05rem;
+  }
+  html.is-embedded .main-content {
+    padding: 12px 0 8px;
+  }
+  html.is-embedded .select-input,
+  html.is-embedded .text-input {
+    font-size: 16px;
+  }
+}

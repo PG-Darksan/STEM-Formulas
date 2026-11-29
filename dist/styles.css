@@ -21,6 +21,8 @@
   --biology-bg: rgba(124, 227, 161, 0.14);
   --earth: #ffd27d;
   --earth-bg: rgba(255, 210, 125, 0.14);
+  --english: #5eead4;
+  --english-bg: rgba(94, 234, 212, 0.14);
 
   --accent: var(--math);
   --accent-bg: var(--math-bg);
@@ -53,6 +55,13 @@ body[data-subject="biology"] {
 body[data-subject="earth"] {
   --accent: var(--earth);
   --accent-bg: var(--earth-bg);
+}
+body[data-subject="english"] {
+  --accent: var(--english);
+  --accent-bg: var(--english-bg);
+}
+body[data-subject="english"] .search-wrap {
+  display: none;
 }
 
 *, *::before, *::after {
@@ -148,10 +157,10 @@ button {
   height: 100vh;
   background: var(--bg-elev);
   border-right: 1px solid var(--border);
-  padding: 18px 12px;
+  padding: 12px 12px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   overflow-y: auto;
 }
 
@@ -162,7 +171,7 @@ button {
   width: 100%;
   background: transparent;
   border: 0;
-  padding: 6px 8px;
+  padding: 4px 6px;
   border-radius: var(--radius-sm);
   text-align: left;
 }
@@ -201,7 +210,7 @@ button {
 .side-nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1.5px;
 }
 
 .side-nav-btn {
@@ -209,13 +218,13 @@ button {
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 6.5px 10px;
+  padding: 5.5px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
   text-align: left;
-  font-size: 14px;
+  font-size: 13.5px;
   transition: background 0.14s, color 0.14s, border-color 0.14s;
 }
 .side-nav-btn:hover {
@@ -229,8 +238,8 @@ button {
   font-weight: 600;
 }
 .side-nav-sub {
-  padding: 4.5px 10px 4.5px 22px;
-  font-size: 13px;
+  padding: 3.5px 10px 3.5px 22px;
+  font-size: 12.5px;
 }
 .side-nav-dot {
   width: 8px;
@@ -243,6 +252,7 @@ button {
 .dot-chemistry { background: var(--chemistry); }
 .dot-biology { background: var(--biology); }
 .dot-earth { background: var(--earth); }
+.dot-english { background: var(--english); }
 .side-nav-icon {
   width: 14px;
   text-align: center;
@@ -257,7 +267,7 @@ button {
   white-space: nowrap;
 }
 .side-nav-count {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--muted);
   background: rgba(255, 255, 255, 0.06);
   padding: 1px 7px;
@@ -268,15 +278,15 @@ button {
 .side-nav-sep {
   border: 0;
   border-top: 1px solid var(--border);
-  margin: 8px 4px;
+  margin: 5px 4px;
 }
 
 .sidebar-footer {
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 10px;
+  gap: 6px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
 }
 
@@ -284,8 +294,8 @@ button {
 .promo-card {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 10px 11px;
+  gap: 5px;
+  padding: 9px 10px;
   border-radius: 11px;
   background: linear-gradient(155deg, rgba(255, 210, 125, 0.12) 0%, rgba(24, 29, 43, 0.96) 62%);
   border: 1px solid rgba(255, 210, 125, 0.28);
@@ -299,7 +309,7 @@ button {
   transform: translateY(-1px);
 }
 .promo-card-sidebar {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 .promo-head {
   display: flex;
@@ -492,11 +502,11 @@ button {
 /* ==================== Subject / Course / View Bars ==================== */
 .subject-bar {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
 }
 .subject-bar.has-all {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
 .subject-pill {
@@ -525,6 +535,21 @@ button {
 .subject-pill.subject-chemistry[aria-pressed="true"] { background: var(--chemistry); }
 .subject-pill.subject-biology[aria-pressed="true"] { background: var(--biology); }
 .subject-pill.subject-earth[aria-pressed="true"] { background: var(--earth); }
+.subject-pill.subject-english[aria-pressed="true"] { background: var(--english); }
+
+/* ==================== 英語（入試英単語 統合フレーム） ==================== */
+.english-host {
+  width: 100%;
+  min-width: 0;
+}
+.english-frame {
+  display: block;
+  width: 100%;
+  min-height: 640px;
+  border: 0;
+  background: transparent;
+  color-scheme: dark;
+}
 
 .course-bar {
   display: flex;
@@ -1891,11 +1916,11 @@ button {
   }
 
   .subject-bar {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
   }
   .subject-bar.has-all {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .subject-pill {
     padding: 9px 4px;
@@ -2140,7 +2165,7 @@ button {
     font-size: 0.94em;
   }
   .subject-bar.has-all {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .subject-pill {
     padding: 8px 2px;

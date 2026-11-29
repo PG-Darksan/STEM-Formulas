@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>数理学習帳 — 中学〜大学入試 数学・物理・化学・生物・地学</title>
-  <meta name="description" content="中学から大学入試までの数学・中学理科（物理・化学・生物・地学）・高校物理・化学・生物・地学基礎を、教科書の目次・図解・途中式・例題で学ぶ学習アプリ。">
+  <title>数理学習帳 — 中学〜大学入試 数学・理科・英単語</title>
+  <meta name="description" content="中学から大学入試までの数学・中学理科（物理・化学・生物・地学）・高校物理・化学・生物・地学基礎と入試英単語（11,009件）を、教科書の目次・図解・途中式・例題・音声カードで学ぶ学習アプリ。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Cpath d='M16 46L26 18h6l10 28h-6l-2.2-7H24.2L22 46h-6zm9.8-12h6.4L29 24.4 25.8 34z' fill='%23d4f989'/%3E%3Ccircle cx='49' cy='19' r='5' fill='%23a3baff'/%3E%3Ccircle cx='49' cy='34' r='4' fill='%23e7aaf5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=7">
+  <link rel="stylesheet" href="./styles.css?v=8">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
@@ -77,7 +77,7 @@
   <script defer src="./half-reactions.js"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=7"></script>
+  <script defer src="./app.js?v=8"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -141,6 +141,11 @@
           <span class="side-nav-label">地学基礎</span>
           <span class="side-nav-count" data-count-for="earth-basic">0</span>
         </button>
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="english" aria-pressed="false">
+          <span class="side-nav-dot dot-english" aria-hidden="true"></span>
+          <span class="side-nav-label">英語（英単語）</span>
+          <span class="side-nav-count" data-count-for="english">11,009</span>
+        </button>
 
         <hr class="side-nav-sep">
 
@@ -195,7 +200,7 @@
         <div class="top-row">
           <div class="top-title-block">
             <h1 class="app-heading">数理学習帳</h1>
-            <p class="app-tagline">中学〜大学入試の数学・中学理科4分野・高校物理・化学・生物・地学を、図解と途中式で学ぶ</p>
+            <p class="app-tagline">中学〜大学入試の数学・理科（物理・化学・生物・地学）・入試英単語（11,009語）を1つで学ぶ</p>
           </div>
 
           <div class="search-wrap">
@@ -221,6 +226,7 @@
           <button type="button" class="subject-pill subject-chemistry" data-subject-btn="chemistry" aria-pressed="false">化学</button>
           <button type="button" class="subject-pill subject-biology" data-subject-btn="biology" aria-pressed="false">生物</button>
           <button type="button" class="subject-pill subject-earth" data-subject-btn="earth" aria-pressed="false">地学</button>
+          <button type="button" class="subject-pill subject-english" data-subject-btn="english" aria-pressed="false">英語</button>
         </div>
 
         <!-- 科目・学年ボタン -->
@@ -300,6 +306,15 @@
 
       <!-- 本文コンテンツ -->
       <main id="main-content" class="main-content" tabindex="-1"></main>
+
+      <!-- 英語（入試英単語 統合ビュー） -->
+      <section id="english-host" class="english-host" aria-label="入試英単語" hidden>
+        <iframe
+          id="english-frame"
+          class="english-frame"
+          title="入試英単語（単語・熟語・群動詞 11,009件）"
+        ></iframe>
+      </section>
 
       <!-- モバイル向けフッター広告（デスクトップでは左サイドバー下部に表示） -->
       <footer class="mobile-promo-footer" aria-label="関連アプリのご案内">
