@@ -906,10 +906,10 @@
         <div class="account-hero-card">
           <h3 class="account-section-heading">Google アカウントで学習進捗をクラウド保存</h3>
           <p class="account-lead">
-            ログインすると、保存した公式・入試演習の進捗・無機の色暗記・英単語（11,009語）の習得済みや復習リストを、PC とスマホの間で自動同期できます。
+            ログインすると、保存した公式・要点・入試演習の進捗・無機の色暗記・英単語（11,009語）の習得済みや復習リストを、PC とスマホの間で自動同期できます。
           </p>
           <ul class="account-benefits">
-            <li><strong>クラウド同期：</strong>理数と英単語の学習記録を自動バックアップ</li>
+            <li><strong>クラウド同期：</strong>全10教科の学習記録と英単語進捗を自動バックアップ</li>
             <li><strong>HisatorNotebook 連携：</strong>Pro / Max ライセンスをお持ちの同じ Google アカウントでログインすると、<strong>アプリ内の広告を自動で非表示</strong>にできます</li>
           </ul>
           ${!webOk ? `

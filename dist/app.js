@@ -121,6 +121,18 @@
     return `<div class="${cls}">${lines.map((line) => `<div class="plain-formula-line">${escapeHtml(line)}</div>`).join("")}</div>`;
   }
 
+  function renderTextFormulaHtml(text, large) {
+    const lines = String(text || "")
+      .split(/\s*／\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const cls = large ? "formula-text-box formula-text-large" : "formula-text-box";
+    return `<div class="${cls}">${lines.map((line) => {
+      const escaped = escapeHtml(line).replace(/(【[^】]+】)/g, '<span class="syntax-tag">$1</span>');
+      return `<div class="formula-text-line">${escaped}</div>`;
+    }).join("")}</div>`;
+  }
+
   function escapeHtml(s) {
     return String(s ?? "")
       .replace(/&/g, "&amp;")
@@ -266,7 +278,8 @@
 
   // ==================== URLハッシュと履歴管理 ====================
   function buildBaseHash() {
-    if (state.view === "english") return "#english";
+    if (state.view === "vocab") return "#english-vocab";
+    if (state.view === "classics-timeline") return "#classics-timeline";
     if (state.view === "colors") return "#colors";
     if (state.view === "half-reactions") return "#half-reactions";
     if (state.view === "textbook") {
@@ -306,10 +319,26 @@
       return;
     }
 
+    if (h === "english-vocab" || h === "vocab") {
+      state.detailId = null;
+      state.view = "vocab";
+      state.subject = "english";
+      state.course = "all";
+      state.savedOnly = false;
+      return;
+    }
     if (h === "english") {
       state.detailId = null;
-      state.view = "english";
+      state.view = "formulas";
       state.subject = "english";
+      state.course = "all";
+      state.savedOnly = false;
+      return;
+    }
+    if (h === "classics-timeline") {
+      state.detailId = null;
+      state.view = "classics-timeline";
+      state.subject = "japanese";
       state.course = "all";
       state.savedOnly = false;
       return;
@@ -332,7 +361,7 @@
       const crs = parts[2] || "all";
       state.detailId = null;
       state.view = "textbook";
-      if (subj === "math" || subj === "physics" || subj === "chemistry" || subj === "biology" || subj === "earth") {
+      if (C.subjects[subj]) {
         state.subject = subj;
       }
       state.course = crs;
@@ -436,15 +465,9 @@
 
   function updateSidebarCounts(snapshot) {
     const allItems = [...catalog.formulas, ...catalog.terms];
-    const mathCount = allItems.filter((x) => x.subject === "math" && VS.isEntryVisible(x, snapshot)).length;
-    const physCount = allItems.filter((x) => x.subject === "physics" && VS.isEntryVisible(x, snapshot)).length;
-    const physBasicCount = allItems.filter((x) => x.subject === "physics" && C.resolveCourse(x) === "physics-basic" && VS.isEntryVisible(x, snapshot)).length;
-    const chemCount = allItems.filter((x) => x.subject === "chemistry" && VS.isEntryVisible(x, snapshot)).length;
-    const chemBasicCount = allItems.filter((x) => x.subject === "chemistry" && C.resolveCourse(x) === "chemistry-basic" && VS.isEntryVisible(x, snapshot)).length;
-    const bioCount = allItems.filter((x) => x.subject === "biology" && VS.isEntryVisible(x, snapshot)).length;
-    const bioBasicCount = allItems.filter((x) => x.subject === "biology" && C.resolveCourse(x) === "biology-basic" && VS.isEntryVisible(x, snapshot)).length;
-    const earthCount = allItems.filter((x) => x.subject === "earth" && VS.isEntryVisible(x, snapshot)).length;
-    const earthBasicCount = allItems.filter((x) => x.subject === "earth" && C.resolveCourse(x) === "earth-basic" && VS.isEntryVisible(x, snapshot)).length;
+    const countSubject = (subj) => allItems.filter((x) => x.subject === subj && VS.isEntryVisible(x, snapshot)).length;
+    const countCourse = (subj, crs) => allItems.filter((x) => x.subject === subj && C.resolveCourse(x) === crs && VS.isEntryVisible(x, snapshot)).length;
+    const classicCount = catalog.formulas.filter((x) => x.subject === "japanese" && x.classicMeta).length;
     const savedCount = [...snapshot.saved].filter((id) => {
       const it = catalog.byId.get(id);
       return it && VS.isEntryVisible(it, snapshot);
@@ -452,15 +475,21 @@
     const hiddenCount = snapshot.hidden.fields.size + snapshot.hidden.items.size;
 
     const counts = {
-      math: mathCount,
-      physics: physCount,
-      "physics-basic": physBasicCount,
-      chemistry: chemCount,
-      "chemistry-basic": chemBasicCount,
-      biology: bioCount,
-      "biology-basic": bioBasicCount,
-      earth: earthCount,
-      "earth-basic": earthBasicCount,
+      math: countSubject("math"),
+      physics: countSubject("physics"),
+      "physics-basic": countCourse("physics", "physics-basic"),
+      chemistry: countSubject("chemistry"),
+      "chemistry-basic": countCourse("chemistry", "chemistry-basic"),
+      biology: countSubject("biology"),
+      "biology-basic": countCourse("biology", "biology-basic"),
+      earth: countSubject("earth"),
+      "earth-basic": countCourse("earth", "earth-basic"),
+      english: countSubject("english"),
+      japanese: countSubject("japanese"),
+      "classics-timeline": classicCount,
+      "japanese-history": countSubject("japanese-history"),
+      "world-history": countSubject("world-history"),
+      geography: countSubject("geography"),
       saved: savedCount,
       hidden: hiddenCount
     };
@@ -474,12 +503,15 @@
       const nav = btn.dataset.nav;
       let active = false;
       if (nav === "saved") active = state.savedOnly;
-      else if (nav === "english") active = !state.savedOnly && state.view === "english";
+      else if (nav === "english-vocab") active = !state.savedOnly && state.view === "vocab";
+      else if (nav === "classics-timeline") active = !state.savedOnly && state.view === "classics-timeline";
       else if (nav === "physics-basic") active = !state.savedOnly && state.subject === "physics" && state.course === "physics-basic";
       else if (nav === "chemistry-basic") active = !state.savedOnly && state.subject === "chemistry" && state.course === "chemistry-basic";
       else if (nav === "biology-basic") active = !state.savedOnly && state.subject === "biology" && state.course === "biology-basic";
       else if (nav === "earth-basic") active = !state.savedOnly && state.subject === "earth" && state.course === "earth-basic";
-      else if (nav === "math" || nav === "physics" || nav === "chemistry" || nav === "biology" || nav === "earth") {
+      else if (nav === "english") active = !state.savedOnly && state.subject === "english" && state.view !== "vocab";
+      else if (nav === "japanese") active = !state.savedOnly && state.subject === "japanese" && state.view !== "classics-timeline";
+      else if (C.subjects[nav]) {
         active = !state.savedOnly && state.subject === nav && state.course !== `${nav}-basic`;
       }
       btn.setAttribute("aria-pressed", String(active));
@@ -489,11 +521,13 @@
   function renderTopBars() {
     updateBodySubjectAccent();
 
-    const isEnglish = state.view === "english";
+    const isVocab = state.view === "vocab";
+    const isTimeline = state.view === "classics-timeline";
+    document.body.classList.toggle("is-vocab-view", isVocab);
 
     // 教科ボタン（用語集・入試対策のみ全教科を表示）
-    const allowAll = !isEnglish && (state.view === "terms" || state.view === "exam");
-    if (!isEnglish && !allowAll && (state.subject === "all" || state.subject === "english")) {
+    const allowAll = !isVocab && !isTimeline && (state.view === "terms" || state.view === "exam");
+    if (!allowAll && state.subject === "all") {
       state.subject = "math";
     }
     const subjBar = document.getElementById("subject-bar");
@@ -508,7 +542,7 @@
     // 科目ボタン
     const courseBar = document.getElementById("course-bar");
     courseBar.innerHTML = "";
-    const hideCourseBar = isEnglish || state.view === "colors" || state.view === "half-reactions" || state.subject === "all";
+    const hideCourseBar = isVocab || isTimeline || state.view === "colors" || state.view === "half-reactions" || state.subject === "all";
     courseBar.hidden = hideCourseBar;
     if (!hideCourseBar) {
       const buttons = C.subjectCourseButtons[state.subject] || [];
@@ -535,7 +569,16 @@
       }
     }
 
-    // ビュータブ
+    // ビュータブ（先頭タブの名称を教科に合わせて自然に切替）
+    const formulasTab = document.getElementById("view-tab-formulas");
+    if (formulasTab) {
+      if (state.subject === "english") formulasTab.textContent = "文法・要点集";
+      else if (state.subject === "japanese") formulasTab.textContent = "作品・古典・文法";
+      else if (state.subject === "japanese-history" || state.subject === "world-history") formulasTab.textContent = "時代・要点まとめ";
+      else if (state.subject === "geography") formulasTab.textContent = "地理要点まとめ";
+      else formulasTab.textContent = "公式集";
+    }
+
     document.querySelectorAll(".view-tab[data-view]").forEach((btn) => {
       const isActive = btn.dataset.view === state.view;
       btn.setAttribute("aria-selected", String(isActive));
@@ -737,8 +780,10 @@
 
     if (item.kind === "formula") {
       const fBox = document.createElement("div");
-      fBox.className = "card-formula-box formula-scroll";
-      if (presented.plainFormula) {
+      fBox.className = "card-formula-box formula-scroll" + (item.formulaMode === "text" ? " is-text-mode" : "");
+      if (item.formulaMode === "text") {
+        fBox.innerHTML = renderTextFormulaHtml(item.formula, false);
+      } else if (presented.plainFormula) {
         fBox.innerHTML = renderPlainFormulaHtml(presented.plainFormula, false);
       } else {
         fBox.innerHTML = renderFormulaBlock(item.formula);
@@ -851,7 +896,18 @@
         const subjPrefix = state.subject === "all" ? `${C.subjects[item.subject].label}・` : "";
         key = `${item.subject}::${crs}`;
         label = `${subjPrefix}${C.getCourseLabel(crs)}`;
-        const subjOrderMap = { math: 0, physics: 100, chemistry: 200, biology: 300, earth: 400 };
+        const subjOrderMap = {
+          math: 0,
+          physics: 100,
+          chemistry: 200,
+          biology: 300,
+          earth: 400,
+          english: 500,
+          japanese: 600,
+          "japanese-history": 700,
+          "world-history": 800,
+          geography: 900
+        };
         order = (subjOrderMap[item.subject] ?? 500) + C.getCourseOrder(crs);
       } else {
         const f = C.resolveField(item);
@@ -1210,8 +1266,10 @@
     // 公式または定義
     if (item.kind === "formula") {
       const hero = document.createElement("div");
-      hero.className = "detail-formula-hero formula-scroll";
-      if (presented.plainFormula) {
+      hero.className = "detail-formula-hero formula-scroll" + (item.formulaMode === "text" ? " is-text-mode" : "");
+      if (item.formulaMode === "text") {
+        hero.innerHTML = renderTextFormulaHtml(item.formula, true);
+      } else if (presented.plainFormula) {
         hero.innerHTML = renderPlainFormulaHtml(presented.plainFormula, true);
         if (item.formula) {
           const stdNote = document.createElement("div");
@@ -1542,17 +1600,15 @@
     const main = document.getElementById("main-content");
     const statusEl = document.getElementById("result-status");
     const statusRight = document.getElementById("status-right");
-    const viewBar = document.querySelector(".view-bar");
     const statusStrip = document.getElementById("status-strip");
     const englishHost = document.getElementById("english-host");
-    const isEnglish = state.view === "english";
+    const isVocab = state.view === "vocab";
 
-    if (viewBar) viewBar.hidden = isEnglish;
-    if (statusStrip) statusStrip.hidden = isEnglish;
-    if (main) main.hidden = isEnglish;
-    if (englishHost) englishHost.hidden = !isEnglish;
+    if (statusStrip) statusStrip.hidden = isVocab;
+    if (main) main.hidden = isVocab;
+    if (englishHost) englishHost.hidden = !isVocab;
 
-    if (isEnglish) {
+    if (isVocab) {
       ensureEnglishFrameLoaded();
       if (state.detailId) {
         renderDetailDialog();
@@ -1566,6 +1622,18 @@
       renderCatalogView(main, snapshot);
     } else if (state.view === "textbook") {
       renderTextbookView(main, snapshot);
+    } else if (state.view === "classics-timeline") {
+      const classicCount = catalog.formulas.filter((f) => f.subject === "japanese" && f.classicMeta).length;
+      statusEl.innerHTML = `国語｜<strong>古典文学史年表（上代〜近世・時系列）</strong>（全 ${classicCount} 区分）`;
+      statusRight.innerHTML = "";
+      if (globalThis.ClassicsTimeline) {
+        globalThis.ClassicsTimeline.render(main, {
+          catalog,
+          appState: state,
+          normalizeSearch,
+          openDetail
+        });
+      }
     } else if (state.view === "colors") {
       statusEl.innerHTML = `化学｜<strong>無機化合物の色</strong>（全 ${globalThis.ColorStudy.allCards.length} 枚）`;
       statusRight.innerHTML = "";
@@ -1637,15 +1705,25 @@
         if (nav === "saved") {
           state.savedOnly = !state.savedOnly;
           if (state.savedOnly && state.view !== "formulas") state.view = "formulas";
-          if (state.subject === "english") state.subject = "math";
           resetOpenGroups();
           renderAll();
           return;
         }
-        if (nav === "english") {
+        if (nav === "english-vocab") {
           state.savedOnly = false;
-          state.view = "english";
+          state.view = "vocab";
           state.subject = "english";
+          state.course = "all";
+          state.field = "all";
+          state.unit = "all";
+          syncUrlToView(false);
+          renderAll();
+          return;
+        }
+        if (nav === "classics-timeline") {
+          state.savedOnly = false;
+          state.view = "classics-timeline";
+          state.subject = "japanese";
           state.course = "all";
           state.field = "all";
           state.unit = "all";
@@ -1672,7 +1750,12 @@
         }
         state.field = "all";
         state.unit = "all";
-        if (state.view === "colors" || state.view === "half-reactions" || state.view === "english") {
+        if (
+          state.view === "colors" ||
+          state.view === "half-reactions" ||
+          state.view === "vocab" ||
+          state.view === "classics-timeline"
+        ) {
           state.view = "formulas";
         }
         resetOpenGroups();
@@ -1685,23 +1768,17 @@
     document.querySelectorAll("[data-subject-btn]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const subj = btn.dataset.subjectBtn;
-        if (subj === "english") {
-          state.view = "english";
-          state.subject = "english";
-          state.course = "all";
-          state.field = "all";
-          state.unit = "all";
-          state.savedOnly = false;
-          syncUrlToView(false);
-          renderAll();
-          return;
-        }
         state.subject = subj;
         state.course = "all";
         state.field = "all";
         state.unit = "all";
         state.savedOnly = false;
-        if (state.view === "colors" || state.view === "half-reactions" || state.view === "english") {
+        if (
+          state.view === "colors" ||
+          state.view === "half-reactions" ||
+          state.view === "vocab" ||
+          state.view === "classics-timeline"
+        ) {
           state.view = "formulas";
         }
         resetOpenGroups();
@@ -1718,6 +1795,10 @@
         state.savedOnly = false;
         if (nextView === "colors" || nextView === "half-reactions") {
           state.subject = "chemistry";
+        } else if (nextView === "vocab") {
+          state.subject = "english";
+        } else if (nextView === "classics-timeline") {
+          state.subject = "japanese";
         } else if ((nextView === "formulas" || nextView === "textbook") && state.subject === "all") {
           state.subject = "math";
         }
@@ -1806,14 +1887,16 @@
 
     // AI学習ボタン
     function openAIFromCurrentView() {
-      if (state.view === "english") {
+      if (state.view === "vocab") {
         globalThis.AIStudy.openDialog({ range: "英語（大学入試）", presetTopic: "大学入試の英単語・熟語・群動詞" });
+      } else if (state.view === "classics-timeline") {
+        globalThis.AIStudy.openDialog({ range: "国語（古典文学史）", presetTopic: "古典作品の時代区分・特徴・美意識" });
       } else if (state.view === "colors") {
         globalThis.AIStudy.openDialog({ range: "化学", presetTopic: "無機化合物の色" });
       } else if (state.view === "half-reactions") {
         globalThis.AIStudy.openDialog({ range: "化学", presetTopic: "覚えるべき半反応式" });
       } else {
-        const subj = state.subject === "all" ? "数学・物理・化学・生物・地学" : C.subjects[state.subject].label;
+        const subj = state.subject === "all" ? "全10教科" : (C.subjects[state.subject] ? C.subjects[state.subject].label : state.subject);
         const crs = state.course !== "all" ? `・${C.getCourseLabel(state.course)}` : "";
         globalThis.AIStudy.openDialog({ range: `${subj}${crs}` });
       }
@@ -1910,7 +1993,7 @@
     window.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         const anyDialogOpen = Boolean(document.querySelector("dialog[open]"));
-        if (anyDialogOpen || state.view === "english") return;
+        if (anyDialogOpen || state.view === "vocab") return;
         e.preventDefault();
         if (state.view === "colors") {
           globalThis.ColorStudy.focusSearchInList(document.getElementById("main-content"), {});

@@ -3,22 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>数理学習帳 — 中学〜大学入試 数学・理科・英単語</title>
-  <meta name="description" content="中学から大学入試までの数学・中学理科（物理・化学・生物・地学）・高校物理・化学・生物・地学基礎と入試英単語（11,009件）を、教科書の目次・図解・途中式・例題・音声カードで学ぶ学習アプリ。">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Cpath d='M16 46L26 18h6l10 28h-6l-2.2-7H24.2L22 46h-6zm9.8-12h6.4L29 24.4 25.8 34z' fill='%23d4f989'/%3E%3Ccircle cx='49' cy='19' r='5' fill='%23a3baff'/%3E%3Ccircle cx='49' cy='34' r='4' fill='%23e7aaf5'/%3E%3C/svg%3E">
+  <title>総合学習帳 — 中学〜大学入試 10教科（数学・理科・英語・国語・歴史・地理）</title>
+  <meta name="description" content="中学から大学入試までの数学・物理・化学・生物・地学・英語（5文型など文法＋英単語11,009語）・国語（教科書作品要点・古典文学史年表・文法）・日本史・世界史・地理を、教科書目次・図解・解説・例題で学ぶ総合学習アプリ。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-weight='800' font-family='sans-serif' fill='%23d4f989'%3E%E5%AD%A6%3C/text%3E%3Ccircle cx='51' cy='15' r='4.5' fill='%235eead4'/%3E%3Ccircle cx='51' cy='27' r='4' fill='%23fda4af'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=10">
+  <link rel="stylesheet" href="./styles.css?v=11">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
 
   <!-- 2. カリキュラム分類と基本教材 -->
-  <script defer src="./curriculum.js?v=7"></script>
+  <script defer src="./curriculum.js?v=11"></script>
   <script defer src="./data-math.js"></script>
   <script defer src="./data-physics.js"></script>
   <script defer src="./data-chemistry.js"></script>
   <script defer src="./data-biology.js?v=7"></script>
   <script defer src="./data-earth.js?v=7"></script>
+  <script defer src="./data-english.js?v=11"></script>
+  <script defer src="./data-japanese.js?v=11"></script>
+  <script defer src="./data-jhistory.js?v=11"></script>
+  <script defer src="./data-whistory.js?v=11"></script>
+  <script defer src="./data-geography.js?v=11"></script>
 
   <!-- 3. 解説・別解・図・用語 -->
   <script defer src="./guides-math.js"></script>
@@ -26,16 +31,31 @@
   <script defer src="./guides-chemistry.js"></script>
   <script defer src="./guides-biology.js?v=7"></script>
   <script defer src="./guides-earth.js?v=7"></script>
+  <script defer src="./guides-english.js?v=11"></script>
+  <script defer src="./guides-japanese.js?v=11"></script>
+  <script defer src="./guides-jhistory.js?v=11"></script>
+  <script defer src="./guides-whistory.js?v=11"></script>
+  <script defer src="./guides-geography.js?v=11"></script>
   <script defer src="./diagrams-math.js?v=5"></script>
   <script defer src="./diagrams-physics.js?v=5"></script>
   <script defer src="./diagrams-chemistry.js?v=5"></script>
   <script defer src="./diagrams-biology.js?v=7"></script>
   <script defer src="./diagrams-earth.js?v=7"></script>
+  <script defer src="./diagrams-english.js?v=11"></script>
+  <script defer src="./diagrams-japanese.js?v=11"></script>
+  <script defer src="./diagrams-jhistory.js?v=11"></script>
+  <script defer src="./diagrams-whistory.js?v=11"></script>
+  <script defer src="./diagrams-geography.js?v=11"></script>
   <script defer src="./terms-math.js"></script>
   <script defer src="./terms-physics.js"></script>
   <script defer src="./terms-chemistry.js"></script>
   <script defer src="./terms-biology.js?v=7"></script>
   <script defer src="./terms-earth.js?v=7"></script>
+  <script defer src="./terms-english.js?v=11"></script>
+  <script defer src="./terms-japanese.js?v=11"></script>
+  <script defer src="./terms-jhistory.js?v=11"></script>
+  <script defer src="./terms-whistory.js?v=11"></script>
+  <script defer src="./terms-geography.js?v=11"></script>
 
   <!-- 4. 数学の増補・三角関数・面積 -->
   <script defer src="./expansion-geometry.js"></script>
@@ -49,6 +69,11 @@
   <script defer src="./entrance-chemistry.js"></script>
   <script defer src="./entrance-biology.js?v=7"></script>
   <script defer src="./entrance-earth.js?v=7"></script>
+  <script defer src="./entrance-english.js?v=11"></script>
+  <script defer src="./entrance-japanese.js?v=11"></script>
+  <script defer src="./entrance-jhistory.js?v=11"></script>
+  <script defer src="./entrance-whistory.js?v=11"></script>
+  <script defer src="./entrance-geography.js?v=11"></script>
   <script defer src="./entrance-methods.js"></script>
   <script defer src="./foundations-physics.js?v=5"></script>
   <script defer src="./foundations-chemistry.js?v=5"></script>
@@ -65,20 +90,26 @@
   <script defer src="./textbook-biology.js?v=7"></script>
   <script defer src="./textbook-index.js"></script>
   <script defer src="./textbook-index-bio-earth.js?v=7"></script>
+  <script defer src="./textbook-index-english.js?v=11"></script>
+  <script defer src="./textbook-index-japanese.js?v=11"></script>
+  <script defer src="./textbook-index-jhistory.js?v=11"></script>
+  <script defer src="./textbook-index-whistory.js?v=11"></script>
+  <script defer src="./textbook-index-geography.js?v=11"></script>
 
   <!-- 7. 描画・学習ツール・設定 -->
-  <script defer src="./diagram.js?v=5"></script>
+  <script defer src="./diagram.js?v=11"></script>
   <script defer src="./area-previews.js"></script>
   <script defer src="./plain-math.js?v=5"></script>
-  <script defer src="./visibility-settings.js?v=9"></script>
+  <script defer src="./visibility-settings.js?v=11"></script>
   <script defer src="./ai-study.js"></script>
   <script defer src="./study-plan.js"></script>
   <script defer src="./color-study.js"></script>
   <script defer src="./half-reactions.js"></script>
-  <script defer src="./cloud-account.js?v=9"></script>
+  <script defer src="./classics-timeline.js?v=11"></script>
+  <script defer src="./cloud-account.js?v=11"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=9"></script>
+  <script defer src="./app.js?v=11"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -87,16 +118,17 @@
     <!-- 左ナビゲーション（900px以下では上部バーへ切替） -->
     <aside class="sidebar" aria-label="教科・保存項目ナビゲーション">
       <div class="sidebar-brand">
-        <button type="button" class="brand-button" id="brand-home-btn" aria-label="数理学習帳トップへ">
-          <span class="brand-mark" aria-hidden="true">∑</span>
+        <button type="button" class="brand-button" id="brand-home-btn" aria-label="総合学習帳トップへ">
+          <span class="brand-mark" aria-hidden="true">学</span>
           <span class="brand-text">
-            <span class="brand-title">数理学習帳</span>
-            <span class="brand-sub">STEM Formulas</span>
+            <span class="brand-title">総合学習帳</span>
+            <span class="brand-sub">Study Atlas</span>
           </span>
         </button>
       </div>
 
       <nav class="side-nav" id="side-nav" aria-label="科目メニュー">
+        <span class="side-nav-group-label side-nav-subject">理数（数学・理科）</span>
         <button type="button" class="side-nav-btn side-nav-subject" data-nav="math" aria-pressed="true">
           <span class="side-nav-dot dot-math" aria-hidden="true"></span>
           <span class="side-nav-label">数学</span>
@@ -142,10 +174,42 @@
           <span class="side-nav-label">地学基礎</span>
           <span class="side-nav-count" data-count-for="earth-basic">0</span>
         </button>
+
+        <span class="side-nav-group-label side-nav-subject">英語・国語・社会</span>
         <button type="button" class="side-nav-btn side-nav-subject" data-nav="english" aria-pressed="false">
           <span class="side-nav-dot dot-english" aria-hidden="true"></span>
-          <span class="side-nav-label">英語（英単語）</span>
-          <span class="side-nav-count" data-count-for="english">11,009</span>
+          <span class="side-nav-label">英語（文法）</span>
+          <span class="side-nav-count" data-count-for="english">0</span>
+        </button>
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="english-vocab" aria-pressed="false">
+          <span class="side-nav-dot dot-english" aria-hidden="true"></span>
+          <span class="side-nav-label">英単語アプリ</span>
+          <span class="side-nav-count" data-count-for="english-vocab">11,009</span>
+        </button>
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="japanese" aria-pressed="false">
+          <span class="side-nav-dot dot-japanese" aria-hidden="true"></span>
+          <span class="side-nav-label">国語</span>
+          <span class="side-nav-count" data-count-for="japanese">0</span>
+        </button>
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="classics-timeline" aria-pressed="false">
+          <span class="side-nav-dot dot-japanese" aria-hidden="true"></span>
+          <span class="side-nav-label">古典文学史年表</span>
+          <span class="side-nav-count" data-count-for="classics-timeline">12</span>
+        </button>
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="japanese-history" aria-pressed="false">
+          <span class="side-nav-dot dot-japanese-history" aria-hidden="true"></span>
+          <span class="side-nav-label">日本史</span>
+          <span class="side-nav-count" data-count-for="japanese-history">0</span>
+        </button>
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="world-history" aria-pressed="false">
+          <span class="side-nav-dot dot-world-history" aria-hidden="true"></span>
+          <span class="side-nav-label">世界史</span>
+          <span class="side-nav-count" data-count-for="world-history">0</span>
+        </button>
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="geography" aria-pressed="false">
+          <span class="side-nav-dot dot-geography" aria-hidden="true"></span>
+          <span class="side-nav-label">地理</span>
+          <span class="side-nav-count" data-count-for="geography">0</span>
         </button>
 
         <hr class="side-nav-sep">
@@ -205,8 +269,8 @@
       <header class="top-header">
         <div class="top-row">
           <div class="top-title-block">
-            <h1 class="app-heading">数理学習帳</h1>
-            <p class="app-tagline">中学〜大学入試の数学・理科（物理・化学・生物・地学）・入試英単語（11,009語）を1つで学ぶ</p>
+            <h1 class="app-heading">総合学習帳</h1>
+            <p class="app-tagline">中学〜大学入試の全10教科（数学・理科・英語・国語・日本史・世界史・地理）を図解と要点で学ぶ</p>
           </div>
 
           <div class="search-wrap">
@@ -215,7 +279,7 @@
               type="search"
               id="global-search"
               class="search-input"
-              placeholder="公式・用語・単元・キーワードを検索（Ctrl+K）"
+              placeholder="公式・文法・作品・歴史・地理・用語を検索（Ctrl+K）"
               autocomplete="off"
               spellcheck="false"
             >
@@ -224,7 +288,7 @@
           </div>
         </div>
 
-        <!-- 教科ボタン -->
+        <!-- 教科ボタン（全10教科） -->
         <div class="subject-bar" id="subject-bar" role="group" aria-label="教科の選択">
           <button type="button" class="subject-pill" data-subject-btn="all" aria-pressed="false" hidden>全教科</button>
           <button type="button" class="subject-pill subject-math" data-subject-btn="math" aria-pressed="true">数学</button>
@@ -233,6 +297,10 @@
           <button type="button" class="subject-pill subject-biology" data-subject-btn="biology" aria-pressed="false">生物</button>
           <button type="button" class="subject-pill subject-earth" data-subject-btn="earth" aria-pressed="false">地学</button>
           <button type="button" class="subject-pill subject-english" data-subject-btn="english" aria-pressed="false">英語</button>
+          <button type="button" class="subject-pill subject-japanese" data-subject-btn="japanese" aria-pressed="false">国語</button>
+          <button type="button" class="subject-pill subject-japanese-history" data-subject-btn="japanese-history" aria-pressed="false">日本史</button>
+          <button type="button" class="subject-pill subject-world-history" data-subject-btn="world-history" aria-pressed="false">世界史</button>
+          <button type="button" class="subject-pill subject-geography" data-subject-btn="geography" aria-pressed="false">地理</button>
         </div>
 
         <!-- 科目・学年ボタン -->
@@ -241,9 +309,11 @@
         <!-- ビュー切替タブ + AI学習ボタン -->
         <div class="view-bar">
           <div class="view-tabs" id="view-tabs" role="tablist" aria-label="表示モード">
-            <button type="button" class="view-tab" role="tab" data-view="formulas" aria-selected="true" aria-pressed="true">公式集</button>
+            <button type="button" class="view-tab" role="tab" data-view="formulas" id="view-tab-formulas" aria-selected="true" aria-pressed="true">公式集</button>
             <button type="button" class="view-tab" role="tab" data-view="terms" aria-selected="false" aria-pressed="false">用語集</button>
             <button type="button" class="view-tab" role="tab" data-view="textbook" aria-selected="false" aria-pressed="false">教科書目次</button>
+            <button type="button" class="view-tab view-tab-feature" role="tab" data-view="vocab" aria-selected="false" aria-pressed="false">英単語(11,009)</button>
+            <button type="button" class="view-tab view-tab-feature" role="tab" data-view="classics-timeline" aria-selected="false" aria-pressed="false">古典文学史年表</button>
             <button type="button" class="view-tab" role="tab" data-view="colors" aria-selected="false" aria-pressed="false">無機化合物の色</button>
             <button type="button" class="view-tab" role="tab" data-view="half-reactions" aria-selected="false" aria-pressed="false">半反応式一覧</button>
             <button type="button" class="view-tab" role="tab" data-view="exam" aria-selected="false" aria-pressed="false">入試対策</button>

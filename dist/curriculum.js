@@ -5,7 +5,12 @@
     physics: { id: "physics", label: "物理", accent: "#a3baff", defaultGrouping: "field" },
     chemistry: { id: "chemistry", label: "化学", accent: "#e7aaf5", defaultGrouping: "field" },
     biology: { id: "biology", label: "生物", accent: "#7ce3a1", defaultGrouping: "field" },
-    earth: { id: "earth", label: "地学", accent: "#ffd27d", defaultGrouping: "field" }
+    earth: { id: "earth", label: "地学", accent: "#ffd27d", defaultGrouping: "field" },
+    english: { id: "english", label: "英語", accent: "#5eead4", defaultGrouping: "field" },
+    japanese: { id: "japanese", label: "国語", accent: "#fda4af", defaultGrouping: "field" },
+    "japanese-history": { id: "japanese-history", label: "日本史", accent: "#fdba74", defaultGrouping: "field" },
+    "world-history": { id: "world-history", label: "世界史", accent: "#93c5fd", defaultGrouping: "field" },
+    geography: { id: "geography", label: "地理", accent: "#bef264", defaultGrouping: "field" }
   };
 
   const courses = {
@@ -24,7 +29,18 @@
     "chemistry-course": { id: "chemistry-course", label: "化学", level: "high", subject: "chemistry", order: 5 },
     "biology-basic": { id: "biology-basic", label: "生物基礎", level: "high", subject: "biology", order: 4 },
     "biology-course": { id: "biology-course", label: "生物", level: "high", subject: "biology", order: 5 },
-    "earth-basic": { id: "earth-basic", label: "地学基礎", level: "high", subject: "earth", order: 4 }
+    "earth-basic": { id: "earth-basic", label: "地学基礎", level: "high", subject: "earth", order: 4 },
+    "english-basic": { id: "english-basic", label: "高校英語（基礎・文法）", level: "high", subject: "english", order: 4 },
+    "english-advanced": { id: "english-advanced", label: "高校英語（発展・構文）", level: "high", subject: "english", order: 5 },
+    "japanese-modern": { id: "japanese-modern", label: "現代文", level: "high", subject: "japanese", order: 4 },
+    "japanese-classic": { id: "japanese-classic", label: "古文・文学史", level: "high", subject: "japanese", order: 5 },
+    "japanese-kanbun": { id: "japanese-kanbun", label: "漢文", level: "high", subject: "japanese", order: 6 },
+    "jhistory-modern": { id: "jhistory-modern", label: "歴史総合（日本）", level: "high", subject: "japanese-history", order: 4 },
+    "jhistory-inquiry": { id: "jhistory-inquiry", label: "日本史探究", level: "high", subject: "japanese-history", order: 5 },
+    "whistory-modern": { id: "whistory-modern", label: "歴史総合（世界）", level: "high", subject: "world-history", order: 4 },
+    "whistory-inquiry": { id: "whistory-inquiry", label: "世界史探究", level: "high", subject: "world-history", order: 5 },
+    "geo-basic": { id: "geo-basic", label: "地理総合", level: "high", subject: "geography", order: 4 },
+    "geo-inquiry": { id: "geo-inquiry", label: "地理探究", level: "high", subject: "geography", order: 5 }
   };
 
   const coursePairs = {
@@ -79,6 +95,46 @@
       { id: "middle-2", label: "中2" },
       { id: "middle-3", label: "中3" },
       { id: "earth-basic", label: "地学基礎" }
+    ],
+    english: [
+      { id: "all", label: "すべて" },
+      { id: "middle-1", label: "中1" },
+      { id: "middle-2", label: "中2" },
+      { id: "middle-3", label: "中3" },
+      { id: "english-basic", label: "高校基礎・文法" },
+      { id: "english-advanced", label: "高校発展・構文" }
+    ],
+    japanese: [
+      { id: "all", label: "すべて" },
+      { id: "middle-1", label: "中1" },
+      { id: "middle-2", label: "中2" },
+      { id: "middle-3", label: "中3" },
+      { id: "japanese-modern", label: "現代文" },
+      { id: "japanese-classic", label: "古文・文学史" },
+      { id: "japanese-kanbun", label: "漢文" }
+    ],
+    "japanese-history": [
+      { id: "all", label: "すべて" },
+      { id: "middle-1", label: "中1" },
+      { id: "middle-2", label: "中2" },
+      { id: "middle-3", label: "中3" },
+      { id: "jhistory-modern", label: "歴史総合" },
+      { id: "jhistory-inquiry", label: "日本史探究" }
+    ],
+    "world-history": [
+      { id: "all", label: "すべて" },
+      { id: "middle-1", label: "中1" },
+      { id: "middle-2", label: "中2" },
+      { id: "middle-3", label: "中3" },
+      { id: "whistory-modern", label: "歴史総合" },
+      { id: "whistory-inquiry", label: "世界史探究" }
+    ],
+    geography: [
+      { id: "all", label: "すべて" },
+      { id: "middle-1", label: "中1" },
+      { id: "middle-2", label: "中2" },
+      { id: "geo-basic", label: "地理総合" },
+      { id: "geo-inquiry", label: "地理探究" }
     ]
   };
 
@@ -101,7 +157,18 @@
     "chemistry-course": "high-2",
     "biology-basic": "high-1",
     "biology-course": "high-2",
-    "earth-basic": "high-1"
+    "earth-basic": "high-1",
+    "english-basic": "high-1",
+    "english-advanced": "high-2",
+    "japanese-modern": "high-1",
+    "japanese-classic": "high-1",
+    "japanese-kanbun": "high-2",
+    "jhistory-modern": "high-1",
+    "jhistory-inquiry": "high-2",
+    "whistory-modern": "high-1",
+    "whistory-inquiry": "high-2",
+    "geo-basic": "high-1",
+    "geo-inquiry": "high-2"
   };
 
   const courseYearOverrides = {
@@ -215,6 +282,74 @@
     ]],
     ["earth-field-astronomy", "earth", "地球・太陽系・宇宙", [
       "天体・太陽・月・惑星（中学）", "太陽・恒星・宇宙の構造"
+    ]],
+
+    ["english-field-patterns", "english", "文型・品詞・語順（5文型）", [
+      "5文型（SV〜SVOC）", "品詞・句と節・文の種類（中学基礎）"
+    ]],
+    ["english-field-verbs", "english", "時制・受動態・助動詞・仮定法", [
+      "時制と完了形", "受動態・助動詞", "仮定法"
+    ]],
+    ["english-field-verbals", "english", "準動詞（不定詞・動名詞・分詞）", [
+      "不定詞と動名詞", "分詞と分詞構文"
+    ]],
+    ["english-field-clauses", "english", "関係詞・接続詞・比較・特殊構文", [
+      "関係代名詞・関係副詞", "比較・最上級", "接続詞・前置詞・特殊構文"
+    ]],
+
+    ["japanese-field-works", "japanese", "教科書定番作品（小説・随筆・評論）", [
+      "中学定番の小説・随筆", "高校現代文の定番小説", "現代文評論の読解と定番論考"
+    ]],
+    ["japanese-field-grammar-mod", "japanese", "現代語文法・表現技法", [
+      "口語文法・品詞と文の成分", "詩・短歌・俳句と表現技法"
+    ]],
+    ["japanese-field-classic-history", "japanese", "古典文学史（上代〜近世・時系列）", [
+      "奈良・平安の古典作品", "鎌倉・室町の古典作品", "江戸の古典作品"
+    ]],
+    ["japanese-field-classic-grammar", "japanese", "古文文法・和歌の修辞", [
+      "用言の活用・助動詞", "敬語・和歌の修辞法"
+    ]],
+    ["japanese-field-kanbun", "japanese", "漢文（返り点・句法・漢詩）", [
+      "返り点・再読文字・基本句法", "漢詩の形式と代表作"
+    ]],
+
+    ["jhistory-field-ancient", "japanese-history", "原始・古代（旧石器〜平安）", [
+      "旧石器・縄文・弥生・古墳", "飛鳥・奈良の律令国家", "平安の摂関政治・院政と国風文化"
+    ]],
+    ["jhistory-field-medieval", "japanese-history", "中世（鎌倉・室町・安土桃山）", [
+      "鎌倉幕府と武家社会", "室町幕府・戦国と東山文化", "織豊政権と桃山文化"
+    ]],
+    ["jhistory-field-early-modern", "japanese-history", "近世（江戸時代）", [
+      "幕藩体制・鎖国と三大改革", "江戸の産業・元禄文化と化政文化", "開国と幕末・明治維新"
+    ]],
+    ["jhistory-field-modern", "japanese-history", "近現代（明治〜現代）", [
+      "立憲国家の形成と日清・日露戦争", "大正デモクラシーと戦時体制", "戦後改革・高度経済成長と現代"
+    ]],
+
+    ["whistory-field-ancient", "world-history", "古代文明と古典世界", [
+      "四大文明・オリエント・地中海世界", "古代インド・中国王朝とシルクロード"
+    ]],
+    ["whistory-field-medieval", "world-history", "中世ヨーロッパ・イスラーム・アジア帝国", [
+      "イスラーム世界と東西交流", "中世ヨーロッパと十字軍", "モンゴル帝国・明清・オスマン帝国"
+    ]],
+    ["whistory-field-early-modern", "world-history", "大航海時代・市民革命・産業革命", [
+      "大航海時代・ルネサンス・宗教改革", "絶対王政と欧米の市民革命", "産業革命と国民国家・帝国主義"
+    ]],
+    ["whistory-field-modern", "world-history", "両世界大戦・冷戦・現代世界", [
+      "第一次世界大戦と世界恐慌", "第二次世界大戦と国際連合", "冷戦・脱植民地化と現代の国際社会"
+    ]],
+
+    ["geo-field-nature", "geography", "地図・時差・地形・気候", [
+      "地図・時差・GISと防災", "世界の地形（プレート・大地形・小地形）", "世界の気候（ケッペン気候区分）"
+    ]],
+    ["geo-field-industry", "geography", "農林水産業・資源エネルギー・工業", [
+      "世界の農林水産業（ホイットルセー）", "資源・エネルギーと世界の工業立地"
+    ]],
+    ["geo-field-human", "geography", "人口・都市・生活文化・貿易", [
+      "人口・都市・村落と生活文化", "貿易・交通・地球環境問題"
+    ]],
+    ["geo-field-regional", "geography", "世界地誌・日本地誌", [
+      "アジア・ヨーロッパ・アメリカの地誌", "アフリカ・オセアニアの地誌", "日本の自然と各地域の特色"
     ]]
   ];
 
@@ -298,6 +433,50 @@
     {
       subject: "earth", course: "earth-basic",
       units: ["地球の内部・プレート・地震と火山", "地層の歴史と古生物", "大気の熱収支・気象・海洋", "太陽・恒星・宇宙の構造"]
+    },
+    {
+      subject: "english", course: "english-basic",
+      units: ["5文型（SV〜SVOC）", "時制と完了形", "受動態・助動詞", "不定詞と動名詞", "比較・最上級"]
+    },
+    {
+      subject: "english", course: "english-advanced",
+      units: ["分詞と分詞構文", "関係代名詞・関係副詞", "仮定法", "接続詞・前置詞・特殊構文"]
+    },
+    {
+      subject: "japanese", course: "japanese-modern",
+      units: ["高校現代文の定番小説", "現代文評論の読解と定番論考", "詩・短歌・俳句と表現技法"]
+    },
+    {
+      subject: "japanese", course: "japanese-classic",
+      units: ["用言の活用・助動詞", "敬語・和歌の修辞法", "奈良・平安の古典作品", "鎌倉・室町の古典作品", "江戸の古典作品"]
+    },
+    {
+      subject: "japanese", course: "japanese-kanbun",
+      units: ["返り点・再読文字・基本句法", "漢詩の形式と代表作"]
+    },
+    {
+      subject: "japanese-history", course: "jhistory-modern",
+      units: ["開国と幕末・明治維新", "立憲国家の形成と日清・日露戦争", "大正デモクラシーと戦時体制", "戦後改革・高度経済成長と現代"]
+    },
+    {
+      subject: "japanese-history", course: "jhistory-inquiry",
+      units: ["旧石器・縄文・弥生・古墳", "飛鳥・奈良の律令国家", "平安の摂関政治・院政と国風文化", "鎌倉幕府と武家社会", "室町幕府・戦国と東山文化", "織豊政権と桃山文化", "幕藩体制・鎖国と三大改革", "江戸の産業・元禄文化と化政文化"]
+    },
+    {
+      subject: "world-history", course: "whistory-modern",
+      units: ["絶対王政と欧米の市民革命", "産業革命と国民国家・帝国主義", "第一次世界大戦と世界恐慌", "第二次世界大戦と国際連合", "冷戦・脱植民地化と現代の国際社会"]
+    },
+    {
+      subject: "world-history", course: "whistory-inquiry",
+      units: ["四大文明・オリエント・地中海世界", "古代インド・中国王朝とシルクロード", "イスラーム世界と東西交流", "中世ヨーロッパと十字軍", "モンゴル帝国・明清・オスマン帝国", "大航海時代・ルネサンス・宗教改革"]
+    },
+    {
+      subject: "geography", course: "geo-basic",
+      units: ["地図・時差・GISと防災", "世界の地形（プレート・大地形・小地形）", "世界の気候（ケッペン気候区分）", "人口・都市・村落と生活文化", "貿易・交通・地球環境問題"]
+    },
+    {
+      subject: "geography", course: "geo-inquiry",
+      units: ["世界の農林水産業（ホイットルセー）", "資源・エネルギーと世界の工業立地", "アジア・ヨーロッパ・アメリカの地誌", "アフリカ・オセアニアの地誌", "日本の自然と各地域の特色"]
     }
   ];
 
@@ -321,6 +500,26 @@
     earth: {
       middle: { title: "文部科学省『中学校学習指導要領解説 理科編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
       high: { title: "文部科学省『高等学校学習指導要領解説 理科編・理数編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
+    },
+    english: {
+      middle: { title: "文部科学省『中学校学習指導要領解説 外国語編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
+      high: { title: "文部科学省『高等学校学習指導要領解説 外国語編・英語編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
+    },
+    japanese: {
+      middle: { title: "文部科学省『中学校学習指導要領解説 国語編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
+      high: { title: "文部科学省『高等学校学習指導要領解説 国語編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
+    },
+    "japanese-history": {
+      middle: { title: "文部科学省『中学校学習指導要領解説 社会編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
+      high: { title: "文部科学省『高等学校学習指導要領解説 地理歴史編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
+    },
+    "world-history": {
+      middle: { title: "文部科学省『中学校学習指導要領解説 社会編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
+      high: { title: "文部科学省『高等学校学習指導要領解説 地理歴史編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
+    },
+    geography: {
+      middle: { title: "文部科学省『中学校学習指導要領解説 社会編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
+      high: { title: "文部科学省『高等学校学習指導要領解説 地理歴史編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
     }
   };
 
@@ -343,6 +542,11 @@
     if (entry.subject === "chemistry") return "chemistry-course";
     if (entry.subject === "biology") return "biology-course";
     if (entry.subject === "earth") return "earth-basic";
+    if (entry.subject === "english") return "english-basic";
+    if (entry.subject === "japanese") return "japanese-modern";
+    if (entry.subject === "japanese-history") return "jhistory-inquiry";
+    if (entry.subject === "world-history") return "whistory-inquiry";
+    if (entry.subject === "geography") return "geo-basic";
     return "math-1";
   }
 

@@ -153,7 +153,7 @@ server.on("error", async (err) => {
     const ok = await checkExistingServer();
     if (ok) {
       const url = `http://${HOST}:${PORT}/`;
-      console.log(`数理学習帳ローカルサーバーはすでに起動しています: ${url}`);
+      console.log(`総合学習帳ローカルサーバーはすでに起動しています: ${url}`);
       openBrowser(url);
       process.exit(0);
     } else {
@@ -168,7 +168,7 @@ server.on("error", async (err) => {
 
 server.listen(PORT, HOST, () => {
   const url = `http://${HOST}:${PORT}/`;
-  console.log(`数理学習帳ローカルサーバーを起動しました: ${url}`);
+  console.log(`総合学習帳ローカルサーバーを起動しました: ${url}`);
   console.log("終了するには Ctrl+C を押してください。");
   openBrowser(url);
 });

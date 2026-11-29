@@ -12,12 +12,22 @@
     purple: "#e7aaf5",
     amber: "#ffd27d",
     red: "#ff8e8e",
+    teal: "#5eead4",
+    rose: "#fda4af",
+    orange: "#fdba74",
+    sky: "#93c5fd",
+    lime: "#bef264",
     transparent: "rgba(0,0,0,0)",
     "green-fill": "rgba(212, 249, 137, 0.22)",
     "blue-fill": "rgba(163, 186, 255, 0.22)",
     "purple-fill": "rgba(231, 170, 245, 0.22)",
     "amber-fill": "rgba(255, 210, 125, 0.22)",
-    "red-fill": "rgba(255, 142, 142, 0.22)"
+    "red-fill": "rgba(255, 142, 142, 0.22)",
+    "teal-fill": "rgba(94, 234, 212, 0.20)",
+    "rose-fill": "rgba(253, 164, 175, 0.20)",
+    "orange-fill": "rgba(253, 186, 116, 0.20)",
+    "sky-fill": "rgba(147, 197, 253, 0.20)",
+    "lime-fill": "rgba(190, 242, 100, 0.20)"
   };
 
   function resolveColor(name, fallback) {

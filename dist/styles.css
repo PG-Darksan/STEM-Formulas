@@ -23,6 +23,14 @@
   --earth-bg: rgba(255, 210, 125, 0.14);
   --english: #5eead4;
   --english-bg: rgba(94, 234, 212, 0.14);
+  --japanese: #fda4af;
+  --japanese-bg: rgba(253, 164, 175, 0.15);
+  --japanese-history: #fdba74;
+  --japanese-history-bg: rgba(253, 186, 116, 0.15);
+  --world-history: #93c5fd;
+  --world-history-bg: rgba(147, 197, 253, 0.15);
+  --geography: #bef264;
+  --geography-bg: rgba(190, 242, 100, 0.14);
 
   --accent: var(--math);
   --accent-bg: var(--math-bg);
@@ -60,7 +68,23 @@ body[data-subject="english"] {
   --accent: var(--english);
   --accent-bg: var(--english-bg);
 }
-body[data-subject="english"] .search-wrap {
+body[data-subject="japanese"] {
+  --accent: var(--japanese);
+  --accent-bg: var(--japanese-bg);
+}
+body[data-subject="japanese-history"] {
+  --accent: var(--japanese-history);
+  --accent-bg: var(--japanese-history-bg);
+}
+body[data-subject="world-history"] {
+  --accent: var(--world-history);
+  --accent-bg: var(--world-history-bg);
+}
+body[data-subject="geography"] {
+  --accent: var(--geography);
+  --accent-bg: var(--geography-bg);
+}
+body.is-vocab-view .search-wrap {
   display: none;
 }
 
@@ -160,8 +184,8 @@ button {
   padding: 12px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  overflow-y: auto;
+  gap: 8px;
+  overflow: hidden;
 }
 
 .brand-button {
@@ -211,6 +235,21 @@ button {
   display: flex;
   flex-direction: column;
   gap: 1.5px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+.side-nav-group-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--dim);
+  padding: 6px 10px 2px;
+}
+.side-nav-group-label:first-child {
+  padding-top: 0;
 }
 
 .side-nav-btn {
@@ -253,6 +292,10 @@ button {
 .dot-biology { background: var(--biology); }
 .dot-earth { background: var(--earth); }
 .dot-english { background: var(--english); }
+.dot-japanese { background: var(--japanese); }
+.dot-japanese-history { background: var(--japanese-history); }
+.dot-world-history { background: var(--world-history); }
+.dot-geography { background: var(--geography); }
 .side-nav-icon {
   width: 14px;
   text-align: center;
@@ -779,20 +822,21 @@ body.hide-promo-ads .mobile-promo-footer {
 /* ==================== Subject / Course / View Bars ==================== */
 .subject-bar {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
 }
 .subject-bar.has-all {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .subject-pill {
-  padding: 10px 10px;
+  padding: 9px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--muted);
   font-weight: 600;
+  font-size: 13.5px;
   text-align: center;
   transition: background 0.14s, color 0.14s, border-color 0.14s;
 }
@@ -813,6 +857,10 @@ body.hide-promo-ads .mobile-promo-footer {
 .subject-pill.subject-biology[aria-pressed="true"] { background: var(--biology); }
 .subject-pill.subject-earth[aria-pressed="true"] { background: var(--earth); }
 .subject-pill.subject-english[aria-pressed="true"] { background: var(--english); }
+.subject-pill.subject-japanese[aria-pressed="true"] { background: var(--japanese); }
+.subject-pill.subject-japanese-history[aria-pressed="true"] { background: var(--japanese-history); }
+.subject-pill.subject-world-history[aria-pressed="true"] { background: var(--world-history); }
+.subject-pill.subject-geography[aria-pressed="true"] { background: var(--geography); }
 
 /* ==================== 英語（入試英単語 統合フレーム） ==================== */
 .english-host {
@@ -1214,6 +1262,11 @@ body.hide-promo-ads .mobile-promo-footer {
 .item-card[data-item-subject="chemistry"] { --card-accent: var(--chemistry); }
 .item-card[data-item-subject="biology"] { --card-accent: var(--biology); }
 .item-card[data-item-subject="earth"] { --card-accent: var(--earth); }
+.item-card[data-item-subject="english"] { --card-accent: var(--english); }
+.item-card[data-item-subject="japanese"] { --card-accent: var(--japanese); }
+.item-card[data-item-subject="japanese-history"] { --card-accent: var(--japanese-history); }
+.item-card[data-item-subject="world-history"] { --card-accent: var(--world-history); }
+.item-card[data-item-subject="geography"] { --card-accent: var(--geography); }
 
 .card-top {
   display: flex;
@@ -1241,6 +1294,11 @@ body.hide-promo-ads .mobile-promo-footer {
 .badge-chemistry { background: var(--chemistry-bg); color: var(--chemistry); }
 .badge-biology { background: var(--biology-bg); color: var(--biology); }
 .badge-earth { background: var(--earth-bg); color: var(--earth); }
+.badge-english { background: var(--english-bg); color: var(--english); }
+.badge-japanese { background: var(--japanese-bg); color: var(--japanese); }
+.badge-japanese-history { background: var(--japanese-history-bg); color: var(--japanese-history); }
+.badge-world-history { background: var(--world-history-bg); color: var(--world-history); }
+.badge-geography { background: var(--geography-bg); color: var(--geography); }
 .badge-advanced { background: rgba(255, 210, 125, 0.16); color: var(--amber); }
 .badge-term { background: rgba(124, 227, 161, 0.14); color: var(--green); }
 
@@ -1302,6 +1360,286 @@ body.hide-promo-ads .mobile-promo-footer {
   justify-content: center;
   gap: 8px;
 }
+.card-formula-box.is-text-mode,
+.detail-formula-hero.is-text-mode {
+  align-items: flex-start;
+  justify-content: flex-start;
+  overflow-x: visible;
+}
+.formula-text-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+  font-weight: 600;
+}
+.formula-text-box.formula-text-large {
+  font-size: 15px;
+  gap: 8px;
+}
+.formula-text-line {
+  overflow-wrap: anywhere;
+}
+.formula-text-line:first-child {
+  color: var(--card-accent, var(--accent));
+}
+.syntax-tag {
+  display: inline-block;
+  color: var(--card-accent, var(--accent));
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+/* ==================== 古典文学史年表ビュー ==================== */
+.timeline-overview-card {
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.timeline-overview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.timeline-overview-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.timeline-era-flow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.era-flow-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--era-color, var(--japanese));
+  background: var(--bg-elev);
+  text-align: left;
+  transition: border-color 0.14s, background 0.14s, transform 0.12s;
+}
+.era-flow-chip:hover {
+  background: var(--card-hover);
+  transform: translateY(-1px);
+}
+.era-flow-chip.is-active {
+  background: rgba(253, 164, 175, 0.12);
+  border-color: var(--era-color, var(--japanese));
+}
+.era-flow-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--era-color, var(--text));
+}
+.era-flow-period {
+  font-size: 11px;
+  color: var(--dim);
+}
+.era-flow-aesthetic {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.timeline-era-banner {
+  padding: 12px 15px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--era-color, var(--japanese));
+  margin-bottom: 12px;
+}
+.timeline-era-banner-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.timeline-era-banner p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.timeline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 22px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.timeline-list::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--border-strong);
+}
+.timeline-era-divider {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+}
+.timeline-era-dot {
+  position: absolute;
+  left: -21px;
+  top: 13px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--era-color, var(--japanese));
+  border: 3px solid var(--bg);
+}
+.timeline-era-divider-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.timeline-era-divider-body strong {
+  font-size: 14.5px;
+  color: var(--era-color, var(--text));
+}
+.timeline-era-divider-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.timeline-item {
+  position: relative;
+}
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  top: 20px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2.5px solid var(--era-color, var(--japanese));
+}
+.timeline-card {
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--era-color, var(--japanese));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.timeline-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.timeline-card-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.timeline-year-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--era-color, var(--japanese));
+  color: #10131e;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.timeline-aesthetic-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(253, 164, 175, 0.14);
+  color: #fda4af;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.timeline-author {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.timeline-card-title {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.38;
+}
+.timeline-works-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.timeline-work-chip {
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: #0d101a;
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.timeline-card-summary {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.timeline-quote {
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: var(--radius-sm);
+  background: #0d101a;
+  border-left: 3px solid var(--era-color, var(--japanese));
+  font-size: 13.5px;
+  color: var(--text);
+  font-style: italic;
+}
+.timeline-features {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.timeline-diagram-figure {
+  max-width: 520px;
+}
+.timeline-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
 .card-summary {
   margin: 0;
   font-size: 13.5px;
@@ -2061,6 +2399,9 @@ body.hide-promo-ads .mobile-promo-footer {
     display: none;
   }
   .side-nav {
+    flex: 0 0 auto;
+    overflow: visible;
+    padding-right: 0;
     flex-direction: row;
     align-items: center;
     gap: 4px;
@@ -2207,15 +2548,30 @@ body.hide-promo-ads .mobile-promo-footer {
   }
 
   .subject-bar {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
   }
   .subject-bar.has-all {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .subject-pill {
-    padding: 9px 4px;
-    font-size: 13px;
+    padding: 8px 2px;
+    font-size: 12.5px;
+  }
+  .timeline-era-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .timeline-list {
+    padding-left: 16px;
+  }
+  .timeline-era-dot {
+    left: -15px;
+  }
+  .timeline-item::before {
+    left: -13px;
+  }
+  .timeline-card {
+    padding: 13px 13px;
   }
 
   /* 絞り込みバーは折りたたみ式にしてファーストビューを広く確保 */

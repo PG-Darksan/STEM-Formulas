@@ -253,7 +253,7 @@
 
     const intro = document.createElement("p");
     intro.className = "detail-summary";
-    intro.textContent = "非表示にした学年・科目の教材は、公式集・用語集・教科書目次・入試対策・関連リンクから除かれます。高校数学と高校理科（高1〜高3目安）の設定は互いに独立します。";
+    intro.textContent = "非表示にした学年・科目の教材は、公式・要点集・用語集・教科書目次・入試対策・関連リンクから除かれます。高校数学とその他高校科目（高1〜高3目安）の設定は互いに独立します。";
     container.appendChild(intro);
 
     function createGroup(title, items, isChecked, onToggle, onSetAll) {
@@ -309,7 +309,7 @@
     }
 
     createGroup(
-      "中学校（数学・中学理科4分野 共通）",
+      "中学校（全教科 共通）",
       [
         { id: "middle-1", label: "中1" },
         { id: "middle-2", label: "中2" },
@@ -325,7 +325,7 @@
     );
 
     createGroup(
-      "高校数学（科目別・理科と独立）",
+      "高校数学（科目別・他教科と独立）",
       C.allMathCourseIds.map((id) => ({ id, label: C.getCourseLabel(id) })),
       (id) => visMath.has(id),
       (id, checked) => updateVisibleMathCourses((s) => (checked ? s.add(id) : s.delete(id))),
@@ -337,11 +337,11 @@
     );
 
     createGroup(
-      "高校理科（物理・化学・生物・地学の履修学年目安）",
+      "高校 理科・英語・国語・歴史・地理（履修学年目安）",
       [
-        { id: "high-1", label: "高1（基礎中心）" },
-        { id: "high-2", label: "高2（専門前半）" },
-        { id: "high-3", label: "高3（専門後半）" }
+        { id: "high-1", label: "高1（基礎・総合中心）" },
+        { id: "high-2", label: "高2（専門・探究前半）" },
+        { id: "high-3", label: "高3（専門・探究後半）" }
       ],
       (id) => visGrades.has(id),
       (id, checked) => updateVisibleGrades((s) => (checked ? s.add(id) : s.delete(id))),
