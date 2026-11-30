@@ -167,7 +167,7 @@
       course: "info-1",
       unit: "コミュニケーションと情報デザイン",
       title: "2進数と16進数は4桁ずつ対応させる",
-      formula: tex`2^4 = 16 \implies \text{2進数 4桁} \leftrightarrow \text{16進数 1桁 } (0\text{–}9,\;\mathrm{A}\text{–}\mathrm{F})`,
+      formula: tex`2^4 = 16 \qquad \text{2進数 4桁} \leftrightarrow \text{16進数 1桁 } (0\text{–}9,\;\mathrm{A}\text{–}\mathrm{F})`,
       summary: "2進数の整数部を右（最下位）から4桁ずつ区切ると、各4桁の組（重み 8, 4, 2, 1）がそのまま16進数の1桁に対応する。",
       conditions: "最上位の組が4桁未満なら左側に 0 を補う。小数部も扱うときは小数点から右へ4桁ずつ区切り、不足分は右に 0 を補う。",
       steps: [
@@ -629,7 +629,7 @@
       course: "info-1",
       unit: "情報通信ネットワークとデータの活用",
       title: "相関係数を出す前に散布図を見る（非線形・外れ値・疑似相関）",
-      formula: tex`-1 \le r \le 1 \quad\text{（直線的な関連のみ測定：}r \approx 0\text{ でも曲線関係があり得る・相関}\neq\text{因果）}`,
+      formula: tex`-1 \le r \le 1 \qquad r \approx 0\text{ でも曲線関係あり・相関}\neq\text{因果}`,
       summary: "相関係数 r はあくまで「直線的な関連の向きと強さ」を測る指標にすぎないため、必ず散布図を描いて曲線関係・外れ値・群の混在・交絡因子（疑似相関）を確認する。",
       conditions: "どちらか一方の変数にばらつき（分散）がないときは分母が 0 となり定義できない。相関係数が高いだけでは因果関係は証明できない。",
       steps: [

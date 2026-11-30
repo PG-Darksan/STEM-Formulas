@@ -55,7 +55,7 @@
       course: "math-2",
       unit: "式と証明・複素数",
       title: "相反型四次方程式（x + 1/x の置換）",
-      formula: tex`ax^4 + bx^3 + cx^2 + bx + a = 0 \;\xrightarrow{\,t = x + \frac{1}{x}\,}\; a(t^2 - 2) + bt + c = 0`,
+      formula: tex`ax^4 + bx^3 + cx^2 + bx + a = 0 \qquad t = x + \frac{1}{x} \implies a(t^2 - 2) + bt + c = 0`,
       summary: "係数が左右対称な4次方程式（相反方程式）は、x ≠ 0 を確認して両辺を x² で割り、t = x + 1/x と置くことで2次方程式へ帰着できる。",
       conditions: "a ≠ 0 なので x = 0 は解ではない。t から実数 x に戻すには x² − tx + 1 = 0 の判別式 t² − 4 ≧ 0（すなわち |t| ≧ 2）を確認する。",
       steps: [
@@ -99,7 +99,7 @@
       course: "math-a",
       unit: "記数法・合同式",
       title: "末尾の桁と累乗の余りの周期（法10）",
-      formula: tex`a^n \bmod 10 \quad\text{（周期 } T \text{ で循環：指数を } T \text{ で割った余りで決定）}`,
+      formula: tex`a^n \bmod 10 \qquad \text{周期 } T \text{ で循環（指数を } T \text{ で割った余りで決定）}`,
       summary: "整数の1の位は10で割った余り（法10）で決まり、累乗 aⁿ の1の位は最大周期4で循環するため、指数を周期で整理すれば巨大な累乗でも即座に求まる。",
       conditions: "1の位が等しいことは数値全体が等しいことを意味しない。指数が周期 T で割り切れる（余り0）ときは、周期の最後（T番目）に対応させる。",
       steps: [
@@ -143,7 +143,7 @@
       course: "math-a",
       unit: "記数法・合同式",
       title: "中国剰余定理（連立合同式）",
-      formula: tex`x \equiv r_i \pmod{m_i} \;\;(i=1,\dots,k) \implies x \equiv \sum_{i=1}^{k} r_i M_i u_i \pmod{M} \quad \left(M = \prod m_i,\; M_i = \frac{M}{m_i},\; M_i u_i \equiv 1 \pmod{m_i}\right)`,
+      formula: tex`x \equiv r_i \pmod{m_i}\;\;(i=1,\dots,k) \qquad x \equiv \sum_{i=1}^{k} r_i M_i u_i \pmod{M} \qquad M = \prod m_i,\;\; M_i = \frac{M}{m_i},\;\; M_i u_i \equiv 1 \pmod{m_i}`,
       summary: "どの2つも互いに素な法 m₁, …, mₖ に対する連立合同式は、積 M = m₁…mₖ を法としてただ1つの解をもつ。",
       conditions: "法 m₁, …, mₖ ≧ 2 がどの2つを取っても互いに素であること。法が互いに素でない2式では、2つの余りの差が gcd(m₁, m₂) で割り切れることが解の存在条件で、解は lcm(m₁, m₂) を法としてただ1つ。",
       steps: [
@@ -278,7 +278,7 @@
       course: "math-1",
       unit: "図形の計量",
       title: "円に内接する四角形の対角線と外接円半径（パラメーシュヴァラの公式）",
-      formula: tex`AC^2 = \frac{(ac+bd)(ad+bc)}{ab+cd},\quad BD^2 = \frac{(ac+bd)(ab+cd)}{ad+bc},\quad R = \frac{\sqrt{(ab+cd)(ac+bd)(ad+bc)}}{4S}`,
+      formula: tex`AC^2 = \frac{(ac+bd)(ad+bc)}{ab+cd} \qquad BD^2 = \frac{(ac+bd)(ab+cd)}{ad+bc} \qquad R = \frac{\sqrt{(ab+cd)(ac+bd)(ad+bc)}}{4S}`,
       summary: "円に内接する凸四角形 ABCD の4辺 a, b, c, d から、2本の対角線の長さと外接円半径 R を直接求める公式。",
       conditions: "円に内接する凸四角形で辺の順は a = AB, b = BC, c = CD, d = DA。面積 S はブラーマグプタの公式 S = √{(s−a)(s−b)(s−c)(s−d)} で求められる。",
       steps: [
@@ -347,7 +347,7 @@
       course: "math-b",
       unit: "統計的な推測",
       title: "指示変数と期待値の線形性（目印の足し算）",
-      formula: tex`X = \sum_{k=1}^{n} I_k \;\;(I_k \in \{0, 1\}) \implies E(X) = \sum_{k=1}^{n} E(I_k) = \sum_{k=1}^{n} P(A_k)`,
+      formula: tex`X = \sum_{k=1}^{n} I_k \;\;(I_k \in \{0, 1\}) \qquad E(X) = \sum_{k=1}^{n} E(I_k) = \sum_{k=1}^{n} P(A_k)`,
       summary: "事象 Aₖ が起これば1、起こらなければ0をとる指示変数 Iₖ を導入すると、該当個数 X の期待値は独立性を仮定せず各確率の和で直ちに求められる。",
       conditions: "期待値の加法性 E(X+Y) = E(X)+E(Y) には独立性は不要。ただし分散の加法性 Var(X+Y) = Var(X)+Var(Y) には無相関（共分散0）の確認が必要。",
       steps: [
@@ -570,7 +570,7 @@
       course: "math-3",
       unit: "積分法・体積（数Ⅲ）",
       title: "変数を含む定積分の微分公式（ライプニッツの積分則）",
-      formula: tex`\frac{d}{dx}\int_{u(x)}^{v(x)} g(x, t)\,dt = g(x, v(x))v'(x) - g(x, u(x))u'(x) + \int_{u(x)}^{v(x)} \frac{\partial g}{\partial x}(x, t)\,dt`,
+      formula: tex`\frac{d}{dx}\int_{u(x)}^{v(x)} g(x, t)\,dt = g(x, v(x))v'(x) - g(x, u(x))u'(x) \qquad + \int_{u(x)}^{v(x)} \frac{\partial g}{\partial x}(x, t)\,dt`,
       summary: "被積分関数 g(x, t) の中にも微分変数 x が含まれ、かつ上下端も x の関数である定積分を一括で微分する一般公式。",
       conditions: "u(x), v(x) が微分可能で、g(x, t) と偏導関数 ∂g/∂x が積分を含む領域で連続であること。高校範囲では x を積分の外へくくり出して積の微分を使う手順と完全に一致する。",
       steps: [
@@ -749,7 +749,7 @@
       course: "chemistry-course",
       unit: "電池と電気分解",
       title: "ネルンストの式（濃度による電池起電力の変化）",
-      formula: tex`E = E^\circ - \frac{RT}{zF}\ln Q \;\approx\; E^\circ - \frac{0.05916\,\mathrm{V}}{z}\log_{10} Q \quad (25\,^\circ\mathrm{C})`,
+      formula: tex`E = E^\circ - \frac{RT}{zF}\ln Q \qquad E \approx E^\circ - \frac{0.05916\,\mathrm{V}}{z}\log_{10} Q \;\;(25\,^\circ\mathrm{C})`,
       summary: "標準状態以外の濃度・圧力条件にある電池の起電力 E を、標準起電力 E° と反応商 Q から算出する電気化学の基本式。",
       conditions: "平衡にある電極からなる可逆電池。z は書いた総反応式あたりに移動する電子数、F はファラデー定数（約 96485 C/mol）、Q は総反応の無次元反応商。",
       steps: [
