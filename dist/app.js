@@ -321,6 +321,7 @@
     if (state.view === "other-apps") return "#other-apps";
     if (state.view === "vocab") return "#english-vocab";
     if (state.view === "classics-timeline") return "#classics-timeline";
+    if (state.view === "kobun-vocab") return "#kobun-vocab";
     if (state.view === "colors") return "#colors";
     if (state.view === "half-reactions") return "#half-reactions";
     if (state.view === "textbook") {
@@ -385,6 +386,14 @@
     if (h === "classics-timeline") {
       state.detailId = null;
       state.view = "classics-timeline";
+      state.subject = "japanese";
+      state.course = "all";
+      state.savedOnly = false;
+      return;
+    }
+    if (h === "kobun-vocab") {
+      state.detailId = null;
+      state.view = "kobun-vocab";
       state.subject = "japanese";
       state.course = "all";
       state.savedOnly = false;
@@ -624,6 +633,7 @@
       english: countSubject("english"),
       japanese: countSubject("japanese"),
       "classics-timeline": classicCount,
+      "kobun-vocab": (globalThis.KobunVocabData || []).length,
       "social-middle": countSubject("social-middle"),
       "msocial-geo": countCourse("social-middle", "msocial-geo"),
       "msocial-hist": countCourse("social-middle", "msocial-hist"),
@@ -659,13 +669,15 @@
         active = !state.savedOnly && state.view === "vocab";
       } else if (nav === "classics-timeline") {
         active = !state.savedOnly && state.view === "classics-timeline";
+      } else if (nav === "kobun-vocab") {
+        active = !state.savedOnly && state.view === "kobun-vocab";
       } else if (SUB_COURSE_NAV_MAP[nav]) {
         const cfg = SUB_COURSE_NAV_MAP[nav];
         active = !state.savedOnly && state.subject === cfg.subject && state.course === cfg.course;
       } else if (nav === "english") {
         active = !state.savedOnly && state.subject === "english" && state.view !== "vocab";
       } else if (nav === "japanese") {
-        active = !state.savedOnly && state.subject === "japanese" && state.view !== "classics-timeline";
+        active = !state.savedOnly && state.subject === "japanese" && state.view !== "classics-timeline" && state.view !== "kobun-vocab";
       } else if (C.subjects[nav]) {
         active = !state.savedOnly && state.subject === nav && !isSubCourseActiveForSubject(nav, state.course);
       }
@@ -677,7 +689,7 @@
     updateBodySubjectAccent();
 
     const isVocab = state.view === "vocab";
-    const isTimeline = state.view === "classics-timeline";
+    const isTimeline = state.view === "classics-timeline" || state.view === "kobun-vocab";
     const isOtherApps = state.view === "other-apps";
     document.body.classList.toggle("is-vocab-view", isVocab);
     document.body.classList.toggle("is-other-apps-view", isOtherApps);
@@ -1872,6 +1884,13 @@
           openDetail
         });
       }
+    } else if (state.view === "kobun-vocab") {
+      const kvTotal = (globalThis.KobunVocabData || []).length;
+      statusEl.innerHTML = `国語｜<strong>古文単語 完全網羅一覧＆4択問題集</strong>（全 ${kvTotal} 語）`;
+      statusRight.innerHTML = "";
+      if (globalThis.KobunVocabView) {
+        globalThis.KobunVocabView.render(main);
+      }
     } else if (state.view === "colors") {
       statusEl.innerHTML = `化学｜<strong>無機化合物の色</strong>（全 ${globalThis.ColorStudy.allCards.length} 枚）`;
       statusRight.innerHTML = "";
@@ -1990,6 +2009,17 @@
           renderAll();
           return;
         }
+        if (nav === "kobun-vocab") {
+          state.savedOnly = false;
+          state.view = "kobun-vocab";
+          state.subject = "japanese";
+          state.course = "all";
+          state.field = "all";
+          state.unit = "all";
+          syncUrlToView(false);
+          renderAll();
+          return;
+        }
         state.savedOnly = false;
         if (SUB_COURSE_NAV_MAP[nav]) {
           state.subject = SUB_COURSE_NAV_MAP[nav].subject;
@@ -2005,6 +2035,7 @@
           state.view === "half-reactions" ||
           state.view === "vocab" ||
           state.view === "classics-timeline" ||
+          state.view === "kobun-vocab" ||
           state.view === "other-apps"
         ) {
           state.view = "formulas";
@@ -2035,6 +2066,7 @@
           state.view === "half-reactions" ||
           state.view === "vocab" ||
           state.view === "classics-timeline" ||
+          state.view === "kobun-vocab" ||
           state.view === "other-apps"
         ) {
           state.view = "formulas";
@@ -2055,7 +2087,7 @@
           state.subject = "chemistry";
         } else if (nextView === "vocab") {
           state.subject = "english";
-        } else if (nextView === "classics-timeline") {
+        } else if (nextView === "classics-timeline" || nextView === "kobun-vocab") {
           state.subject = "japanese";
         } else if ((nextView === "formulas" || nextView === "textbook") && state.subject === "all") {
           state.subject = "math";
@@ -2149,6 +2181,8 @@
         globalThis.AIStudy.openDialog({ range: "英語（大学入試）", presetTopic: "大学入試の英単語・熟語・群動詞" });
       } else if (state.view === "classics-timeline") {
         globalThis.AIStudy.openDialog({ range: "国語（古典文学史）", presetTopic: "古典作品の時代区分・特徴・美意識" });
+      } else if (state.view === "kobun-vocab") {
+        globalThis.AIStudy.openDialog({ range: "国語（古文単語）", presetTopic: "重要古文単語の語源・多義語・敬語" });
       } else if (state.view === "colors") {
         globalThis.AIStudy.openDialog({ range: "化学", presetTopic: "無機化合物の色" });
       } else if (state.view === "half-reactions") {

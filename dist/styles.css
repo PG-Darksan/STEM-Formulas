@@ -262,6 +262,29 @@ button {
   overflow-y: auto;
   padding-right: 2px;
   scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.sidebar:hover .side-nav,
+.side-nav:hover,
+.side-nav:focus-within {
+  scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
+}
+.side-nav::-webkit-scrollbar {
+  width: 5px;
+}
+.side-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+.side-nav::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+.sidebar:hover .side-nav::-webkit-scrollbar-thumb,
+.side-nav:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.24);
+}
+.side-nav::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.40);
 }
 .side-nav-group-label {
   font-size: 10.5px;
@@ -3368,4 +3391,440 @@ body.hide-promo-ads .mobile-promo-footer {
     padding: 5px 8px;
     font-size: 11.5px;
   }
+}
+
+/* ==================== 古文単語・4択問題集 ==================== */
+.kobun-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.kobun-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--japanese);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.kobun-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.kobun-title {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text);
+}
+.kobun-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.kobun-mode-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.kobun-mode-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+.kobun-mode-btn[aria-pressed="true"] {
+  background: var(--japanese);
+  color: #10131e;
+}
+.kobun-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.kobun-stat-pill {
+  font-size: 12.5px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.kobun-stat-pill strong {
+  color: var(--text);
+}
+.kobun-stat-pill.is-review strong {
+  color: var(--amber);
+}
+.kobun-progress-track {
+  flex: 1 1 180px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.kobun-progress-fill {
+  height: 100%;
+  background: var(--japanese);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.kobun-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.kobun-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.kobun-search {
+  flex: 1 1 240px;
+  background: #0d101a;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.kobun-search:focus {
+  outline: none;
+  border-color: var(--japanese);
+}
+.kobun-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kobun-chip {
+  appearance: none;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.kobun-chip:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.kobun-chip[aria-pressed="true"] {
+  background: var(--japanese-bg);
+  color: var(--japanese);
+  border-color: var(--japanese);
+}
+.kobun-result-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 0 2px;
+}
+.kobun-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+.kobun-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--japanese);
+  border-radius: var(--radius);
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kobun-card.is-known {
+  border-top-color: var(--green);
+}
+.kobun-card.is-review {
+  border-top-color: var(--amber);
+}
+.kobun-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kobun-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.kobun-card-actions {
+  display: flex;
+  gap: 4px;
+}
+.kv-mark-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.kv-mark-btn.is-active-known {
+  background: rgba(124, 227, 161, 0.2);
+  color: var(--green);
+  border-color: var(--green);
+}
+.kv-mark-btn.is-active-review {
+  background: rgba(255, 210, 125, 0.2);
+  color: var(--amber);
+  border-color: var(--amber);
+}
+.kobun-word-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kobun-word {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+}
+.kobun-kanji {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.kobun-meaning-box {
+  background: #0d101a;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-left: 3px solid var(--japanese);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--japanese);
+  line-height: 1.5;
+}
+.kobun-meaning-box.is-masked {
+  cursor: pointer;
+  text-align: center;
+  color: var(--muted);
+  border-left-color: var(--dim);
+}
+.kobun-mask-hint {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.kobun-core,
+.kobun-example {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.kobun-core strong,
+.kobun-example strong {
+  color: var(--text);
+}
+.kobun-quiz-setup,
+.kobun-quiz-card,
+.kobun-quiz-result {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 760px;
+}
+.kobun-quiz-heading {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+.kobun-setup-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kobun-setup-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.kobun-setup-start {
+  padding-top: 4px;
+}
+.kobun-quiz-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.kobun-quiz-meta #kv-quit-btn {
+  margin-left: auto;
+}
+.kobun-quiz-prompt-label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.kobun-quiz-prompt {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text);
+  background: #0d101a;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--japanese);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  line-height: 1.45;
+}
+.kobun-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kobun-choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 13px 15px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s;
+}
+.kobun-choice-btn:hover:not(:disabled) {
+  background: var(--japanese-bg);
+  border-color: var(--japanese);
+}
+.kobun-choice-btn.is-correct {
+  background: rgba(124, 227, 161, 0.16);
+  border-color: var(--green);
+  color: var(--green);
+}
+.kobun-choice-btn.is-wrong {
+  background: rgba(255, 142, 142, 0.16);
+  border-color: var(--red);
+  color: var(--red);
+}
+.kobun-choice-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.kobun-quiz-explain {
+  background: #0d101a;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.kobun-quiz-explain p {
+  margin: 0;
+}
+.kobun-quiz-explain.is-ok {
+  border-left: 4px solid var(--green);
+}
+.kobun-quiz-explain.is-ng {
+  border-left: 4px solid var(--red);
+}
+.kobun-explain-judge {
+  font-weight: 800;
+  font-size: 14.5px;
+  margin-bottom: 4px;
+}
+.kobun-quiz-explain.is-ok .kobun-explain-judge {
+  color: var(--green);
+}
+.kobun-quiz-explain.is-ng .kobun-explain-judge {
+  color: var(--red);
+}
+.kobun-explain-next {
+  margin-top: 8px;
+}
+.kobun-result-score {
+  font-size: 24px;
+  color: var(--japanese);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.kobun-result-score span {
+  font-size: 15px;
+  color: var(--muted);
+}
+.kobun-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.kobun-wrong-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.kobun-wrong-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+}
+.kobun-wrong-row strong {
+  color: var(--japanese);
+  min-width: 110px;
 }
