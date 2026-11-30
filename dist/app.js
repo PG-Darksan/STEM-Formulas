@@ -259,6 +259,7 @@
     search: "",
     detailId: null,
     openGroups: new Set(),
+    groupAutoSignature: null,
     pushedDetailDepth: 0,
     lastUndoAction: null,
     studyMask: false,
@@ -513,6 +514,7 @@
 
   function resetOpenGroups() {
     state.openGroups.clear();
+    state.groupAutoSignature = null;
   }
 
   // ==================== UI 更新 ====================
@@ -545,12 +547,16 @@
   const HIGH_ONLY_SUBJECTS = new Set(["japanese-history", "world-history", "geography", "civics", "info"]);
 
   function getStageVisibility(snapshot) {
-    const vg = snapshot.visibleGrades;
-    const vm = snapshot.visibleMathCourses;
-    const hasMiddle = vg.has("middle-1") || vg.has("middle-2") || vg.has("middle-3");
-    const hasHigh = vg.has("high-1") || vg.has("high-2") || vg.has("high-3") || vm.size > 0;
-    const mode = hasMiddle && hasHigh ? "all" : hasMiddle ? "middle" : hasHigh ? "high" : "none";
-    return { hasMiddle, hasHigh, mode };
+    return VS.getStageMode(snapshot);
+  }
+
+  // 初回のみ「中学生／高校生」選択カードを表示（すべて表示中で、まだ一度も選んでいない場合）
+  function updateStageChooser(snapshot) {
+    const chooser = document.getElementById("stage-chooser");
+    if (!chooser) return;
+    const listLikeView = state.view === "formulas" || state.view === "terms" || state.view === "textbook";
+    const { mode } = getStageVisibility(snapshot);
+    chooser.hidden = !(listLikeView && !state.savedOnly && mode === "all" && !VS.readStageChosen());
   }
 
   function applyStageVisibility(snapshot) {
@@ -656,6 +662,8 @@
       const el = document.querySelector(`[data-count-for="${k}"]`);
       if (el) el.textContent = String(v);
     }
+    const hiddenNavBtn = document.getElementById("open-hidden-btn");
+    if (hiddenNavBtn) hiddenNavBtn.dataset.empty = String(hiddenCount === 0);
 
     const isOtherApps = state.view === "other-apps";
     document.querySelectorAll("[data-nav]").forEach((btn) => {
@@ -738,7 +746,16 @@
         }
         return true;
       });
+      let prevLevel = null;
       for (const b of buttons) {
+        const level = b.id === "all" ? null : (b.isPair ? "high" : (C.courses[b.id] ? C.courses[b.id].level : null));
+        if (level && prevLevel && level !== prevLevel) {
+          const sep = document.createElement("span");
+          sep.className = "course-sep";
+          sep.setAttribute("aria-hidden", "true");
+          courseBar.appendChild(sep);
+        }
+        if (level) prevLevel = level;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "course-btn" + (b.isPair ? " is-pair" : "");
@@ -1065,6 +1082,31 @@
     statusRight.appendChild(btn);
   }
 
+  // スマホでは絞り込みパネルを開かなくても「学年別／分野別」を切り替えられるようにする
+  function appendStatusGroupingToggle(statusRight) {
+    if (!statusRight) return;
+    const active = getActiveGrouping();
+    const wrap = document.createElement("div");
+    wrap.className = "segmented status-grouping-toggle";
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", "並び分け");
+    for (const [val, label] of [["grade", "学年別"], ["field", "分野別"]]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "seg-btn";
+      b.textContent = label;
+      b.setAttribute("aria-pressed", String(active === val));
+      b.addEventListener("click", () => {
+        if (getActiveGrouping() === val) return;
+        VS.writeGrouping(val);
+        resetOpenGroups();
+        renderAll();
+      });
+      wrap.appendChild(b);
+    }
+    statusRight.appendChild(wrap);
+  }
+
   function renderCatalogView(main, snapshot) {
     const isTerms = state.view === "terms";
     const source = isTerms ? catalog.terms : catalog.formulas;
@@ -1087,6 +1129,7 @@
     if (isTerms && !state.savedOnly) {
       appendDesktopAllToggle(statusRight);
     }
+    appendStatusGroupingToggle(statusRight);
 
     if (state.savedOnly) {
       const backBtn = document.createElement("button");
@@ -1191,132 +1234,369 @@
     }
 
     const grouping = getActiveGrouping();
-    const groupsMap = new Map();
+    const stagesArr = buildCatalogHierarchy(items, grouping);
+    const allGroups = stagesArr.flatMap((st) => st.groups);
+    state.lastRenderedIds = allGroups.flatMap((g) => g.items.map((it) => it.id));
 
-    for (const item of items) {
-      let key, label, order, fieldId = null;
-      if (grouping === "grade") {
-        const crs = C.resolveCourse(item);
-        const subjPrefix = state.subject === "all" ? `${C.subjects[item.subject].label}・` : "";
-        key = `${item.subject}::${crs}`;
-        label = `${subjPrefix}${C.getCourseLabel(crs)}`;
-        const subjOrderMap = {
-          math: 0,
-          physics: 100,
-          chemistry: 200,
-          biology: 300,
-          earth: 400,
-          english: 500,
-          japanese: 600,
-          "social-middle": 650,
-          "japanese-history": 700,
-          "world-history": 800,
-          geography: 900,
-          civics: 1000,
-          info: 1100
-        };
-        order = (subjOrderMap[item.subject] ?? 500) + C.getCourseOrder(crs);
-      } else {
-        const f = C.resolveField(item);
-        fieldId = f ? f.id : `other-${item.subject}`;
-        const subjPrefix = state.subject === "all" ? `${C.subjects[item.subject].label}：` : "";
-        key = fieldId;
-        label = f ? `${subjPrefix}${f.name}` : `${subjPrefix}その他`;
-        order = f ? C.fields.findIndex((row) => row[0] === f.id) : 999;
-      }
-      if (!groupsMap.has(key)) {
-        groupsMap.set(key, { key, label, order, fieldId, items: [] });
-      }
-      groupsMap.get(key).items.push(item);
-    }
-
-    const groups = [...groupsMap.values()].sort((a, b) => a.order - b.order);
-    state.lastRenderedIds = groups.flatMap((g) => g.items.map((it) => it.id));
+    applyAutoOpenGroups(allGroups, items.length, grouping, stagesArr);
 
     const listEl = document.createElement("div");
     listEl.className = "group-list";
+    const showStageHeadings = stagesArr.length > 1;
 
-    for (const grp of groups) {
-      const isOpen = state.openGroups.has(grp.key);
-      const sec = document.createElement("section");
-      sec.className = "group-section";
-
-      const headRow = document.createElement("div");
-      headRow.className = "group-header-row";
-
-      const toggleBtn = document.createElement("button");
-      toggleBtn.type = "button";
-      toggleBtn.className = "group-toggle";
-      toggleBtn.dataset.groupKey = grp.key;
-      toggleBtn.setAttribute("aria-expanded", String(isOpen));
-
-      const left = document.createElement("span");
-      left.className = "group-title-left";
-      left.innerHTML = `<span class="group-chevron" aria-hidden="true">▸</span><span>${escapeHtml(grp.label)}</span>`;
-
-      const meta = document.createElement("span");
-      meta.className = "group-meta";
-      meta.innerHTML = `<span class="group-count-badge">${grp.items.length}件</span>`;
-
-      toggleBtn.append(left, meta);
-      headRow.appendChild(toggleBtn);
-
-      if (grp.fieldId && C.fieldById.has(grp.fieldId)) {
-        const hideFieldBtn = document.createElement("button");
-        hideFieldBtn.type = "button";
-        hideFieldBtn.className = "group-hide-btn";
-        hideFieldBtn.textContent = "分野を隠す";
-        hideFieldBtn.addEventListener("click", () => {
-          VS.updateHidden((h) => h.fields.add(grp.fieldId));
-          showUndoToast(`分野「${grp.label}」を非表示にしました。`, () => {
-            VS.updateHidden((h) => h.fields.delete(grp.fieldId));
-            renderAll();
-          });
-          renderAll();
-        });
-        headRow.appendChild(hideFieldBtn);
+    for (const stage of stagesArr) {
+      if (showStageHeadings) {
+        const stageHead = document.createElement("h2");
+        stageHead.className = `stage-heading stage-heading-${stage.id}`;
+        stageHead.innerHTML = `<span class="stage-heading-label">${escapeHtml(stage.label)}</span><span class="stage-heading-sub">${escapeHtml(stage.sub)}</span><span class="stage-heading-count">${stage.count}件</span>`;
+        listEl.appendChild(stageHead);
       }
-
-      sec.appendChild(headRow);
-
-      const panel = document.createElement("div");
-      panel.className = "group-panel";
-      panel.hidden = !isOpen;
-
-      function populateCards() {
-        panel.innerHTML = "";
-        const grid = document.createElement("div");
-        const hasMiddleMathPlain = snapshot.plainMath && grp.items.some((x) => x.subject === "math" && x.level === "middle");
-        grid.className = "cards-grid" + (hasMiddleMathPlain ? " plain-math-active" : "");
-        for (const item of grp.items) {
-          grid.appendChild(createItemCard(item, snapshot));
-        }
-        panel.appendChild(grid);
+      for (const grp of stage.groups) {
+        listEl.appendChild(createGroupSection(grp, snapshot));
       }
-
-      if (isOpen) {
-        populateCards();
-      }
-
-      toggleBtn.addEventListener("click", () => {
-        const nowOpen = !state.openGroups.has(grp.key);
-        if (nowOpen) {
-          state.openGroups.add(grp.key);
-          populateCards();
-          panel.hidden = false;
-        } else {
-          state.openGroups.delete(grp.key);
-          panel.hidden = true;
-          panel.innerHTML = "";
-        }
-        toggleBtn.setAttribute("aria-expanded", String(nowOpen));
-      });
-
-      sec.appendChild(panel);
-      listEl.appendChild(sec);
     }
 
     main.appendChild(listEl);
+  }
+
+  // ==================== 一覧の階層：学校段階（中学／高校）→ 学年・科目 or 大分野 → 単元 → 公式カード ====================
+  const SUBJECT_ORDER = {
+    math: 0,
+    physics: 100,
+    chemistry: 200,
+    biology: 300,
+    earth: 400,
+    english: 500,
+    japanese: 600,
+    "social-middle": 650,
+    "japanese-history": 700,
+    "world-history": 800,
+    geography: 900,
+    civics: 1000,
+    info: 1100
+  };
+  // この件数以上で単元が2つ以上ある場合は「単元（大分野）」の段を挟む
+  const SUBGROUP_MIN_ITEMS = 8;
+
+  function getStageOfItem(item) {
+    const meta = C.courses[C.resolveCourse(item)];
+    return meta && meta.level === "middle" ? "middle" : "high";
+  }
+
+  // 教科書目次（章・小単元）の並び順を項目と単元の並びに使う
+  let textbookRankCache = null;
+  function getTextbookRanks() {
+    if (textbookRankCache) return textbookRankCache;
+    const itemRank = new Map(); // `${course}::${id}` -> 章・小単元の通し順
+    catalog.chapters.forEach((ch, ci) => {
+      ch.subunits.forEach((su, si) => {
+        for (const id of su.ids) {
+          const k = `${ch.course}::${id}`;
+          const rank = ci * 100 + si;
+          if (!itemRank.has(k) || itemRank.get(k) > rank) itemRank.set(k, rank);
+        }
+      });
+    });
+    textbookRankCache = { itemRank, unitRank: new Map() };
+    return textbookRankCache;
+  }
+
+  function getItemTextbookRank(item) {
+    const r = getTextbookRanks().itemRank.get(`${C.resolveCourse(item)}::${item.id}`);
+    return r === undefined ? Number.MAX_SAFE_INTEGER : r;
+  }
+
+  // 単元の並び：入試単元表（高校科目）→ 教科書目次 → 分野定義 の順で決める
+  function getUnitRank(subject, course, unit) {
+    const cache = getTextbookRanks().unitRank;
+    const key = `${subject}::${course}::${unit}`;
+    if (cache.has(key)) return cache.get(key);
+    let rank = Number.MAX_SAFE_INTEGER;
+    const syl = C.examSyllabus.find((s) => s.subject === subject && s.course === course);
+    const sylIdx = syl ? syl.units.indexOf(unit) : -1;
+    if (sylIdx >= 0) {
+      rank = sylIdx;
+    } else {
+      let best = Number.MAX_SAFE_INTEGER;
+      for (const entry of [...catalog.formulas, ...catalog.terms]) {
+        if (entry.subject !== subject || C.resolveCourse(entry) !== course || C.resolveUnit(entry) !== unit) continue;
+        best = Math.min(best, getItemTextbookRank(entry));
+      }
+      if (best !== Number.MAX_SAFE_INTEGER) {
+        rank = 1000 + best;
+      } else {
+        let fIdx = 0;
+        for (const [, subj, , units] of C.fields) {
+          if (subj !== subject) continue;
+          const uIdx = units.indexOf(unit);
+          if (uIdx >= 0) {
+            rank = 10000000 + fIdx * 100 + uIdx;
+            break;
+          }
+          fIdx++;
+        }
+      }
+    }
+    cache.set(key, rank);
+    return rank;
+  }
+
+  function buildCatalogHierarchy(items, grouping) {
+    const multiSubject = state.subject === "all";
+    const stageMap = new Map();
+
+    for (const item of items) {
+      const stageId = getStageOfItem(item);
+      if (!stageMap.has(stageId)) {
+        stageMap.set(stageId, {
+          id: stageId,
+          label: stageId === "middle" ? "中学" : "高校",
+          sub: stageId === "middle" ? "中1〜中3" : "高1〜高3・大学入試",
+          order: stageId === "middle" ? 0 : 1,
+          count: 0,
+          groupMap: new Map()
+        });
+      }
+      const stage = stageMap.get(stageId);
+      stage.count++;
+
+      const crs = C.resolveCourse(item);
+      const unit = C.resolveUnit(item) || "その他";
+      const subjLabel = C.subjects[item.subject] ? C.subjects[item.subject].label : item.subject;
+      let gKey, gLabel, gOrder;
+      let fieldId = null;
+      let sKey, sLabel, sTag, sOrder;
+
+      if (grouping === "grade") {
+        gKey = `${stageId}|${item.subject}::${crs}`;
+        gLabel = `${multiSubject ? `${subjLabel}・` : ""}${C.getCourseLabel(crs)}`;
+        gOrder = (SUBJECT_ORDER[item.subject] ?? 500) + C.getCourseOrder(crs);
+        sKey = unit;
+        sLabel = unit;
+        sTag = "";
+        sOrder = getUnitRank(item.subject, crs, unit);
+      } else {
+        const f = C.resolveField(item);
+        fieldId = f ? f.id : null;
+        gKey = `${stageId}|${f ? f.id : `other-${item.subject}`}`;
+        gLabel = `${multiSubject ? `${subjLabel}：` : ""}${f ? f.name : "その他"}`;
+        gOrder = f ? C.fields.findIndex((row) => row[0] === f.id) : 5000 + (SUBJECT_ORDER[item.subject] ?? 500);
+        sKey = `${crs}::${unit}`;
+        sLabel = unit;
+        sTag = C.getCourseLabel(crs);
+        sOrder = C.getCourseOrder(crs) * 100000000 + getUnitRank(item.subject, crs, unit);
+      }
+
+      if (!stage.groupMap.has(gKey)) {
+        stage.groupMap.set(gKey, { key: gKey, label: gLabel, order: gOrder, fieldId, items: [], subMap: new Map() });
+      }
+      const grp = stage.groupMap.get(gKey);
+      grp.items.push(item);
+      if (!grp.subMap.has(sKey)) {
+        grp.subMap.set(sKey, { key: sKey, label: sLabel, tag: sTag, order: sOrder, items: [] });
+      }
+      grp.subMap.get(sKey).items.push(item);
+    }
+
+    const byTextbook = (a, b) => getItemTextbookRank(a) - getItemTextbookRank(b);
+    const stages = [...stageMap.values()].sort((a, b) => a.order - b.order);
+    for (const stage of stages) {
+      stage.groups = [...stage.groupMap.values()].sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, "ja"));
+      for (const grp of stage.groups) {
+        grp.subs = [...grp.subMap.values()].sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, "ja"));
+        for (const sub of grp.subs) sub.items.sort(byTextbook);
+        grp.useSub = grp.items.length >= SUBGROUP_MIN_ITEMS && grp.subs.length >= 2;
+        // 一覧・前後移動の並びも「単元順 → 教科書順」にそろえる
+        grp.items = grp.subs.flatMap((sub) => sub.items);
+      }
+    }
+    return stages;
+  }
+
+  function subGroupStateKey(grp, sub) {
+    return `${grp.key}>>${sub.key}`;
+  }
+
+  // 絞り込み条件が変わったときだけ、見やすい初期の開閉状態を決める（以後は利用者の開閉を尊重）
+  function applyAutoOpenGroups(allGroups, total, grouping, stagesArr) {
+    const signature = JSON.stringify([
+      state.view, state.subject, state.course, state.field, state.unit,
+      state.search.trim(), state.savedOnly, grouping, stagesArr.map((st) => st.id).join(",")
+    ]);
+    if (state.groupAutoSignature === signature) return;
+    state.groupAutoSignature = signature;
+
+    const searching = Boolean(state.search.trim());
+    const openAll = (withSubs) => {
+      for (const g of allGroups) {
+        state.openGroups.add(g.key);
+        if (withSubs) for (const sub of g.subs) state.openGroups.add(subGroupStateKey(g, sub));
+      }
+    };
+
+    if (total <= 12 || (searching && total <= 40)) {
+      openAll(true);
+    } else if (searching && total <= 90) {
+      openAll(false);
+    } else if (allGroups.length === 1) {
+      const g = allGroups[0];
+      state.openGroups.add(g.key);
+      if (g.subs.length === 1) state.openGroups.add(subGroupStateKey(g, g.subs[0]));
+    } else if (allGroups.length <= 3 && allGroups.every((g) => g.useSub)) {
+      // 「Ⅱ・B」や中学（中1〜中3）など少数の科目だけのときは、単元の見出しまで最初から見せる
+      openAll(false);
+    }
+  }
+
+  function createCardsGrid(items, snapshot) {
+    const grid = document.createElement("div");
+    const hasMiddleMathPlain = snapshot.plainMath && items.some((x) => x.subject === "math" && x.level === "middle");
+    grid.className = "cards-grid" + (hasMiddleMathPlain ? " plain-math-active" : "");
+    for (const item of items) {
+      grid.appendChild(createItemCard(item, snapshot));
+    }
+    return grid;
+  }
+
+  function createSubGroupSection(grp, sub, snapshot) {
+    const stateKey = subGroupStateKey(grp, sub);
+    const isOpen = state.openGroups.has(stateKey);
+
+    const sec = document.createElement("section");
+    sec.className = "subgroup-section";
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "subgroup-toggle";
+    toggleBtn.setAttribute("aria-expanded", String(isOpen));
+
+    const preview = sub.items.slice(0, 4).map((it) => it.title).join("・") + (sub.items.length > 4 ? " ほか" : "");
+    toggleBtn.innerHTML = `
+      <span class="subgroup-main">
+        <span class="group-chevron" aria-hidden="true">▸</span>
+        <span class="subgroup-text">
+          <span class="subgroup-label-row">
+            <span class="subgroup-label">${escapeHtml(sub.label)}</span>
+            ${sub.tag ? `<span class="subgroup-tag">${escapeHtml(sub.tag)}</span>` : ""}
+          </span>
+          <span class="subgroup-preview">${escapeHtml(preview)}</span>
+        </span>
+      </span>
+      <span class="group-count-badge">${sub.items.length}件</span>
+    `;
+
+    const panel = document.createElement("div");
+    panel.className = "subgroup-panel";
+    panel.hidden = !isOpen;
+    if (isOpen) panel.appendChild(createCardsGrid(sub.items, snapshot));
+
+    toggleBtn.addEventListener("click", () => {
+      const nowOpen = !state.openGroups.has(stateKey);
+      if (nowOpen) {
+        state.openGroups.add(stateKey);
+        panel.innerHTML = "";
+        panel.appendChild(createCardsGrid(sub.items, snapshot));
+        panel.hidden = false;
+        scheduleFitFormulas(panel);
+      } else {
+        state.openGroups.delete(stateKey);
+        panel.hidden = true;
+        panel.innerHTML = "";
+      }
+      toggleBtn.setAttribute("aria-expanded", String(nowOpen));
+    });
+
+    sec.append(toggleBtn, panel);
+    return sec;
+  }
+
+  function createGroupSection(grp, snapshot) {
+    const isOpen = state.openGroups.has(grp.key);
+    const sec = document.createElement("section");
+    sec.className = "group-section";
+
+    const headRow = document.createElement("div");
+    headRow.className = "group-header-row";
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "group-toggle";
+    toggleBtn.dataset.groupKey = grp.key;
+    toggleBtn.setAttribute("aria-expanded", String(isOpen));
+
+    const left = document.createElement("span");
+    left.className = "group-title-left";
+    // 見出しの下に含まれる単元（大分野）を一行で示し、開く前に中身が分かるようにする
+    const unitNames = [];
+    for (const sub of grp.subs) {
+      if (!unitNames.includes(sub.label)) unitNames.push(sub.label);
+    }
+    const unitsLine = unitNames.length >= 2
+      ? `<span class="group-units-line">${grp.useSub ? `<span class="group-units-count">${grp.subs.length}単元</span>` : ""}${escapeHtml(unitNames.join(" / "))}</span>`
+      : "";
+    left.innerHTML = `<span class="group-chevron" aria-hidden="true">▸</span><span class="group-title-text"><span class="group-label-text">${escapeHtml(grp.label)}</span>${unitsLine}</span>`;
+
+    const meta = document.createElement("span");
+    meta.className = "group-meta";
+    meta.innerHTML = `<span class="group-count-badge">${grp.items.length}件</span>`;
+
+    toggleBtn.append(left, meta);
+    headRow.appendChild(toggleBtn);
+
+    if (grp.fieldId && C.fieldById.has(grp.fieldId)) {
+      const hideFieldBtn = document.createElement("button");
+      hideFieldBtn.type = "button";
+      hideFieldBtn.className = "group-hide-btn";
+      hideFieldBtn.innerHTML = `<span class="hide-on-phone">分野を</span>隠す`;
+      hideFieldBtn.setAttribute("aria-label", `分野「${grp.label}」を隠す`);
+      hideFieldBtn.addEventListener("click", () => {
+        VS.updateHidden((h) => h.fields.add(grp.fieldId));
+        showUndoToast(`分野「${grp.label}」を非表示にしました。`, () => {
+          VS.updateHidden((h) => h.fields.delete(grp.fieldId));
+          renderAll();
+        });
+        renderAll();
+      });
+      headRow.appendChild(hideFieldBtn);
+    }
+
+    sec.appendChild(headRow);
+
+    const panel = document.createElement("div");
+    panel.className = "group-panel" + (grp.useSub ? " has-subgroups" : "");
+    panel.hidden = !isOpen;
+
+    function populate() {
+      panel.innerHTML = "";
+      if (grp.useSub) {
+        const subList = document.createElement("div");
+        subList.className = "subgroup-list";
+        for (const sub of grp.subs) subList.appendChild(createSubGroupSection(grp, sub, snapshot));
+        panel.appendChild(subList);
+      } else {
+        panel.appendChild(createCardsGrid(grp.items, snapshot));
+      }
+    }
+
+    if (isOpen) populate();
+
+    toggleBtn.addEventListener("click", () => {
+      const nowOpen = !state.openGroups.has(grp.key);
+      if (nowOpen) {
+        state.openGroups.add(grp.key);
+        populate();
+        panel.hidden = false;
+        scheduleFitFormulas(panel);
+      } else {
+        state.openGroups.delete(grp.key);
+        panel.hidden = true;
+        panel.innerHTML = "";
+      }
+      toggleBtn.setAttribute("aria-expanded", String(nowOpen));
+    });
+
+    sec.appendChild(panel);
+    return sec;
   }
 
   // ==================== 教科書目次レンダリング ====================
@@ -1392,9 +1672,22 @@
     }
 
     const orderedCourses = [...byCourse.keys()].sort((a, b) => C.getCourseOrder(a) - C.getCourseOrder(b));
+    const courseLevel = (cid) => (C.courses[cid] && C.courses[cid].level === "middle" ? "middle" : "high");
+    const showStageHeadings = new Set(orderedCourses.map(courseLevel)).size > 1;
+    let lastLevel = null;
 
     for (const courseId of orderedCourses) {
       const chapters = byCourse.get(courseId);
+      const level = courseLevel(courseId);
+      if (showStageHeadings && level !== lastLevel) {
+        const stageHead = document.createElement("h2");
+        stageHead.className = `stage-heading stage-heading-${level}`;
+        stageHead.innerHTML = level === "middle"
+          ? `<span class="stage-heading-label">中学</span><span class="stage-heading-sub">中1〜中3</span>`
+          : `<span class="stage-heading-label">高校</span><span class="stage-heading-sub">高1〜高3・大学入試</span>`;
+        main.appendChild(stageHead);
+      }
+      lastLevel = level;
       const sec = document.createElement("section");
       sec.className = "textbook-course-block";
 
@@ -1490,6 +1783,14 @@
     const prevBtn = document.getElementById("detail-prev-btn");
     const nextBtn = document.getElementById("detail-next-btn");
 
+    if (!state.detailId || !catalog.byId.has(state.detailId)) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+
+    const item = catalog.byId.get(state.detailId);
+
+    // 一覧の並び順で前後の項目へ移動（一覧に無い項目を直接開いた場合は無効）
     if (prevBtn && nextBtn) {
       const idx = state.lastRenderedIds.indexOf(item.id);
       const hasPrev = idx > 0;
@@ -1503,13 +1804,6 @@
         if (hasNext) openDetail(state.lastRenderedIds[idx + 1], { replaceHistory: true });
       };
     }
-
-    if (!state.detailId || !catalog.byId.has(state.detailId)) {
-      if (dialog.open) dialog.close();
-      return;
-    }
-
-    const item = catalog.byId.get(state.detailId);
     const snapshot = VS.getSnapshot();
     const presented = globalThis.PlainMath
       ? globalThis.PlainMath.present(item, snapshot.plainMath)
@@ -1922,6 +2216,7 @@
     updateSidebarCounts(snapshot);
     renderTopBars(snapshot);
     renderFilterBar(snapshot);
+    updateStageChooser(snapshot);
 
     const main = document.getElementById("main-content");
     const statusEl = document.getElementById("result-status");
@@ -2018,11 +2313,8 @@
           state.field = "all";
           state.unit = unitName;
           state.savedOnly = false;
-          // 入試単元表から特定単元へ移った場合は対象分野／科目を自動で開く
-          const grpKey = getActiveGrouping() === "grade"
-            ? `${subject}::${course}`
-            : (C.resolveField({ subject, unit: unitName })?.id || `other-${subject}`);
-          state.openGroups = new Set([grpKey]);
+          // 入試単元表から特定単元へ移った場合は、絞り込み結果の科目・単元が自動で開く
+          resetOpenGroups();
           syncUrlToView(false);
           renderAll();
         }
@@ -2262,7 +2554,11 @@
     // 表示する学年・科目ダイアログ
     function openVisibilityDialog() {
       const dlg = document.getElementById("visibility-dialog");
-      VS.renderVisibilityDialog(document.getElementById("visibility-dialog-body"), () => renderAll());
+      VS.renderVisibilityDialog(document.getElementById("visibility-dialog-body"), () => {
+        VS.markStageChosen();
+        resetOpenGroups();
+        renderAll();
+      });
       if (!dlg.open) dlg.showModal();
     }
     document.getElementById("side-visibility-btn").addEventListener("click", openVisibilityDialog);
@@ -2362,37 +2658,17 @@
       }
     });
 
-    // 左サイドバー上部「すべて / 中学 / 高校」クイック切替
+    // 「中学 / 高校 / すべて」切替（PC：左サイドバー上部、スマホ：検索欄の下）と初回の選択カード
+    function switchStage(mode) {
+      VS.setStageMode(mode);
+      resetOpenGroups();
+      renderAll();
+    }
     document.querySelectorAll(".stage-btn[data-stage-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mode = btn.dataset.stageMode;
-        if (mode === "all") {
-          VS.updateVisibleGrades((set) => {
-            C.allGradeIds.forEach((g) => set.add(g));
-          });
-          VS.updateVisibleMathCourses((set) => {
-            C.allMathCourseIds.forEach((c) => set.add(c));
-          });
-        } else if (mode === "middle") {
-          VS.updateVisibleGrades((set) => {
-            set.clear();
-            ["middle-1", "middle-2", "middle-3"].forEach((g) => set.add(g));
-          });
-          VS.updateVisibleMathCourses((set) => {
-            set.clear();
-          });
-        } else if (mode === "high") {
-          VS.updateVisibleGrades((set) => {
-            set.clear();
-            ["high-1", "high-2", "high-3"].forEach((g) => set.add(g));
-          });
-          VS.updateVisibleMathCourses((set) => {
-            C.allMathCourseIds.forEach((c) => set.add(c));
-          });
-        }
-        resetOpenGroups();
-        renderAll();
-      });
+      btn.addEventListener("click", () => switchStage(btn.dataset.stageMode));
+    });
+    document.querySelectorAll("[data-stage-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => switchStage(btn.dataset.stageChoice));
     });
 
     // 暗記シートトグル

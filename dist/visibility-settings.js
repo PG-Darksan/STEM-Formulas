@@ -9,7 +9,8 @@
     grouping: PREFIX + "grouping.v1",
     plainMath: PREFIX + "plain-math.v1",
     practiceSolved: PREFIX + "practice-solved.v1",
-    colorRecall: PREFIX + "color-recall.v1"
+    colorRecall: PREFIX + "color-recall.v1",
+    stageChosen: PREFIX + "stage-chosen.v1"
   };
 
   let storageRestricted = false;
@@ -162,6 +163,66 @@
 
   function writePlainMath(enabled) {
     safeSet(KEYS.plainMath, enabled ? "true" : "false");
+  }
+
+  // 「中学／高校／すべて」を利用者が一度でも明示的に選んだか（初回の選択カード表示に使用）
+  function readStageChosen() {
+    return safeGet(KEYS.stageChosen) === "true";
+  }
+
+  function markStageChosen() {
+    if (!readStageChosen()) safeSet(KEYS.stageChosen, "true");
+  }
+
+  // 学校段階の表示モード（"middle" | "high" | "all" | "custom" | "none"）
+  function getStageMode(snapshot) {
+    const C = globalThis.FormulaCurriculum;
+    const vg = snapshot ? snapshot.visibleGrades : readVisibleGrades();
+    const vm = snapshot ? snapshot.visibleMathCourses : readVisibleMathCourses();
+    const middleIds = ["middle-1", "middle-2", "middle-3"];
+    const highIds = ["high-1", "high-2", "high-3"];
+    const middleCount = middleIds.filter((g) => vg.has(g)).length;
+    const highCount = highIds.filter((g) => vg.has(g)).length;
+    const mathCount = C.allMathCourseIds.filter((c) => vm.has(c)).length;
+    const hasMiddle = middleCount > 0;
+    const hasHigh = highCount > 0 || mathCount > 0;
+    let mode = "none";
+    if (hasMiddle && hasHigh) {
+      const everything = middleCount === middleIds.length && highCount === highIds.length && mathCount === C.allMathCourseIds.length;
+      mode = everything ? "all" : "custom";
+    } else if (hasMiddle) {
+      mode = "middle";
+    } else if (hasHigh) {
+      mode = "high";
+    }
+    return { mode, hasMiddle, hasHigh };
+  }
+
+  function setStageMode(mode) {
+    const C = globalThis.FormulaCurriculum;
+    if (mode === "middle") {
+      updateVisibleGrades((set) => {
+        set.clear();
+        ["middle-1", "middle-2", "middle-3"].forEach((g) => set.add(g));
+      });
+      updateVisibleMathCourses((set) => set.clear());
+    } else if (mode === "high") {
+      updateVisibleGrades((set) => {
+        set.clear();
+        ["high-1", "high-2", "high-3"].forEach((g) => set.add(g));
+      });
+      updateVisibleMathCourses((set) => {
+        C.allMathCourseIds.forEach((c) => set.add(c));
+      });
+    } else {
+      updateVisibleGrades((set) => {
+        C.allGradeIds.forEach((g) => set.add(g));
+      });
+      updateVisibleMathCourses((set) => {
+        C.allMathCourseIds.forEach((c) => set.add(c));
+      });
+    }
+    markStageChosen();
   }
 
   function readPracticeSolved() {
@@ -476,7 +537,8 @@
       grouping: readGrouping(),
       plainMath: readPlainMath(),
       practiceSolved: [...readPracticeSolved()],
-      colorRecall: readColorRecall()
+      colorRecall: readColorRecall(),
+      stageChosen: readStageChosen()
     };
   }
 
@@ -521,6 +583,9 @@
         }
         safeSet(KEYS.colorRecall, JSON.stringify(clean));
       }
+      if (data.stageChosen === true) {
+        safeSet(KEYS.stageChosen, "true");
+      }
     } finally {
       suppressSyncNotify = false;
     }
@@ -545,6 +610,10 @@
     setPracticeSolved,
     readColorRecall,
     setColorRecall,
+    readStageChosen,
+    markStageChosen,
+    getStageMode,
+    setStageMode,
     isEntryAllowedByGradeCourse,
     isEntryVisible,
     getSnapshot,

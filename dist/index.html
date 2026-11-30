@@ -7,7 +7,7 @@
   <meta name="description" content="中学から大学入試までの数学・物理・化学・生物・地学・英語（5文型など文法＋英単語11,009語）・国語（教科書作品要点・古典文学史年表・文法）・中学社会（地理・歴史・公民）・日本史・世界史・地理・公民（公共・政治経済・倫理）・情報（情報Ⅰ）を、教科書目次・図解・解説・例題で学ぶ総合学習アプリ。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-weight='800' font-family='sans-serif' fill='%23d4f989'%3E%E5%AD%A6%3C/text%3E%3Ccircle cx='51' cy='15' r='4.5' fill='%235eead4'/%3E%3Ccircle cx='51' cy='27' r='4' fill='%23fda4af'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=16">
+  <link rel="stylesheet" href="./styles.css?v=17">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
@@ -126,7 +126,7 @@
   <script defer src="./diagram.js?v=12"></script>
   <script defer src="./area-previews.js"></script>
   <script defer src="./plain-math.js?v=5"></script>
-  <script defer src="./visibility-settings.js?v=12"></script>
+  <script defer src="./visibility-settings.js?v=13"></script>
   <script defer src="./ai-study.js"></script>
   <script defer src="./study-plan.js?v=12"></script>
   <script defer src="./color-study.js"></script>
@@ -138,7 +138,7 @@
   <script defer src="./cloud-account.js?v=11"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=16"></script>
+  <script defer src="./app.js?v=17"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -157,9 +157,9 @@
       </div>
 
       <div class="side-stage-switch" id="side-stage-switch" role="group" aria-label="表示する学校区分">
-        <button type="button" class="stage-btn" data-stage-mode="all" aria-pressed="true">すべて</button>
         <button type="button" class="stage-btn" data-stage-mode="middle" aria-pressed="false">中学</button>
         <button type="button" class="stage-btn" data-stage-mode="high" aria-pressed="false">高校</button>
+        <button type="button" class="stage-btn" data-stage-mode="all" aria-pressed="true">すべて</button>
       </div>
 
       <nav class="side-nav" id="side-nav" aria-label="科目メニュー">
@@ -373,13 +373,20 @@
               type="search"
               id="global-search"
               class="search-input"
-              placeholder="公式・文法・作品・歴史・地理・公民・用語を検索"
+              placeholder="公式・用語・作品・歴史などを検索"
               autocomplete="off"
               spellcheck="false"
             >
             <button type="button" class="search-clear" id="search-clear-btn" aria-label="検索語を消去" hidden>×</button>
             <kbd class="search-kbd" id="search-kbd" aria-hidden="true">Ctrl+K</kbd>
           </div>
+        </div>
+
+        <!-- 中学／高校の切替（モバイル・タブレット専用：PC版は左サイドバー上部で切替） -->
+        <div class="stage-switch-main" id="stage-switch-main" role="group" aria-label="表示する学校段階（中学・高校）">
+          <button type="button" class="stage-btn" data-stage-mode="middle" aria-pressed="false">中学</button>
+          <button type="button" class="stage-btn" data-stage-mode="high" aria-pressed="false">高校</button>
+          <button type="button" class="stage-btn" data-stage-mode="all" aria-pressed="true">すべて</button>
         </div>
 
         <!-- 教科ボタン（モバイル・タブレット専用：PC版は左サイドバーで切替） -->
@@ -482,6 +489,19 @@
       <!-- ストレージ制限通知 -->
       <div class="storage-banner" id="storage-banner" role="alert" hidden></div>
 
+      <!-- 初回のみ：中学生／高校生の選択（選ぶと関係のない学年が一覧から消える） -->
+      <section class="stage-chooser" id="stage-chooser" aria-labelledby="stage-chooser-title" hidden>
+        <div class="stage-chooser-text">
+          <h2 class="stage-chooser-title" id="stage-chooser-title">中学・高校、どちらの内容を表示しますか？</h2>
+          <p class="stage-chooser-desc">選ぶと関係のない学年が一覧から消えて、すっきり見やすくなります。あとから「中学／高校／すべて」ボタンでいつでも切り替えられます。</p>
+        </div>
+        <div class="stage-chooser-actions">
+          <button type="button" class="btn stage-choice-btn" data-stage-choice="middle">中学生</button>
+          <button type="button" class="btn stage-choice-btn is-primary" data-stage-choice="high">高校生・受験生</button>
+          <button type="button" class="btn btn-ghost stage-choice-btn" data-stage-choice="all">両方見る</button>
+        </div>
+      </section>
+
       <!-- 本文コンテンツ -->
       <main id="main-content" class="main-content" tabindex="-1"></main>
 
@@ -549,7 +569,7 @@
           </div>
           <button type="button" class="btn btn-sm btn-toggle" id="detail-plain-toggle" aria-pressed="true" hidden>やさしい表記</button>
           <button type="button" class="btn btn-sm btn-ghost" id="detail-save-btn" aria-pressed="false">☆ 保存</button>
-          <button type="button" class="btn btn-sm btn-ai" id="detail-ai-btn">この項目をAIに質問</button>
+          <button type="button" class="btn btn-sm btn-ai" id="detail-ai-btn"><span class="hide-on-phone">この項目を</span>AIに質問</button>
           <button type="button" class="btn btn-sm btn-ghost" id="detail-hide-btn">非表示</button>
           <button type="button" class="btn btn-sm btn-close" id="detail-close-btn" aria-label="閉じる">閉じる</button>
         </div>
