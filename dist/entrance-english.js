@@ -136,10 +136,10 @@
       unit: "分詞と分詞構文",
       difficulty: "advanced",
       title: "付帯状況の with・受動/完了/独立分詞構文の識別と和訳",
-      question: "次の (1)〜(3) の括弧内の動詞を最も適切な分詞（句）の形にし、(4) の英文を自然な日本語に訳しなさい。(1) ( Compare ) with last year's sales, our profit has increased by twenty percent. (2) ( Not / receive ) any reply from him for two weeks, she decided to call him directly.（主節より前の理由） (3) She listened to the piano concert with her eyes ( close ) and a gentle smile on her face. (4) All things considered, this plan seems to be the most realistic solution to the problem.",
+      question: "次の (1)〜(3) の括弧内の動詞を最も適切な分詞（句）の形にし、(4) の英文を自然な日本語に訳しなさい。(1) ( Compare ) with last year's profit, our profit has increased by twenty percent. (2) ( Not / receive ) any reply from him for two weeks, she decided to call him directly.（主節より前の理由） (3) She listened to the piano concert with her eyes ( close ) and a gentle smile on her face. (4) All things considered, this plan seems to be the most realistic solution to the problem.",
       steps: [
         {
-          text: "(1) カンマの後ろの主節の主語 our profit（私たちの利益）は「昨年の売上と比較される（受動）」側なので、Being を省略した過去分詞 Compared で始める（受動分詞構文）。"
+          text: "(1) カンマの後ろの主節の主語 our profit（私たちの利益）は「昨年の利益と比較される（受動）」側なので、Being を省略した過去分詞 Compared で始める（受動分詞構文）。"
         },
         {
           text: "(2) 「返事を受け取らなかった」のは決断した過去（decided）より前の出来事であり、かつ否定なので、完了分詞構文の直前に Not を置いた『Not having received』にする。"
@@ -164,7 +164,7 @@
       question: "次の (1)〜(5) の空所に最も適切な 1 語を補いなさい。(1) This is the very café (  ) I first met my mentor ten years ago. (2) This is the café (  ) my mentor recommended to me last week. (3) The company has fifty employees, most of (  ) work remotely. (4) What matters is not (  ) you say, but how you act. (5) (  ) busy you may be, you should never neglect your health.",
       steps: [
         {
-          text: "(1) 後ろの節「I first met my mentor ten years ago」は SVO が完全に揃っている（in the café が必要）ので、場所の関係副詞 where を入れる。"
+          text: "(1) I first met my mentor ten years ago は主語・動詞・目的語がそろっている。先行詞 the café は出会った場所なので、関係副詞 where を入れる。"
         },
         {
           text: "(2) 後ろの節「my mentor recommended □ to me」は他動詞 recommended の目的語が欠けた不完全な文なので、関係代名詞 which（または that）を入れる。"
@@ -189,7 +189,7 @@
       unit: "仮定法",
       difficulty: "advanced",
       title: "混合仮定法・if の省略倒置・without / but for と否定語倒置の総合演習",
-      question: "次の (1)〜(3) の指示にしたがって英文を書きかえ、(4) の括弧内の語を適切な形にしなさい。(1) If it had not been for your timely advice, I would have made a fatal mistake.（If を省略し 4 語以内の倒置表現に書きかえよ） (2) Without clean water, no living creature could survive on Earth.（If it ... で始まる文に書きかえよ） (3) I didn't realize how precious my family was until I started living alone.（Not until ... を文頭に出して倒置文に書きかえよ） (4) If she ( follow ) the doctor's advice last month, she ( be ) healthy enough to join the trip today.",
+      question: "次の (1)〜(3) の指示にしたがって英文を書きかえ、(4) の括弧内の語を適切な形にしなさい。(1) If it had not been for your timely advice, I would have made a fatal mistake.（条件節の冒頭を If を使わず倒置して書きかえよ） (2) Without clean water, no living creature could survive on Earth.（If it ... で始まる文に書きかえよ） (3) I didn't realize how precious my family was until I started living alone.（Not until ... を文頭に出して倒置文に書きかえよ） (4) If she ( follow ) the doctor's advice last month, she ( be ) healthy enough to join the trip today.",
       steps: [
         {
           text: "(1) 仮定法過去完了の If 節に助動詞 had があるので、If を消して Had を文頭へ出す『Had it not been for』に倒置する（Hadn't it ... にしないこと！）。"

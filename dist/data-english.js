@@ -83,7 +83,7 @@
         }
       ],
       example: {
-        question: "空所に適切な語を入れなさい（不要なら×）。(1) He gave me (  ) useful advice. (2) She waited for (  ) hour at (  ) station we met yesterday.",
+        question: "空所に適切な語を入れなさい（不要なら×）。(1) He gave me (  ) useful advice. (2) She waited for (  ) hour at (  ) station where we met yesterday.",
         answer: "(1) ×（または some：advice は不可算名詞なので a / an はつけられない） (2) an, the（hour は h を発音せず母音始まりなので an、昨日会った駅と特定されているので the）"
       },
       keywords: "名詞 可算名詞 不可算名詞 複数形 代名詞 格変化 主格 所有格 目的格 所有代名詞 冠詞 a an the",
@@ -156,7 +156,7 @@
       course: "middle-2",
       unit: "受動態・助動詞",
       title: "基本助動詞（can / may / must / should）",
-      formula: "【語順ルール】S + 助動詞 + 動詞の原形（三単現の-sは不要・助動詞の連続も不可） ／ can（可能・許可・〜のはずがない）≒ be able to ／ may（許可・推量「かもしれない」） ／ must（義務「〜ねばならない」≒ have to ／ 強い推量「〜にちがいない」） ／ should（助言・義務「〜すべきだ」）",
+      formula: "【語順ルール】S + 助動詞 + 動詞の原形（三単現の-sは不要・助動詞の連続も不可） ／ can（能力・可能性・許可。能力の用法では be able to に近い） ／ cannot [can't]（推量「〜のはずがない」） ／ may（許可・推量「かもしれない」） ／ must（義務「〜ねばならない」≒ have to ／ 強い推量「〜にちがいない」） ／ should（助言・義務「〜すべきだ」）",
       formulaMode: "text",
       summary: "助動詞は動詞の原形の前に置いて、『できる・かもしれない・しなければならない・すべきだ』という話し手の判断や気持ちを添える語です。否定文では意味が大きくズレる組み合わせ（must not vs don't have to）が最頻出です。",
       conditions: "助動詞を 2 つ連続させることはできないため、will と can を合わせるときは will be able to、will と must は will have to に言い換えます。また must not は『〜してはいけない（禁止）』、don't have to は『〜する必要はない（不必要）』と意味がまったく異なります！",
@@ -281,7 +281,7 @@
           text: "等位接続詞（and / but / or）は左右に『同じ文法構造（名詞と名詞、VとV、SVとSV）』を並べる（平行構造）。命令文 + and 〜 は「〜しなさい、そうすれば…」、命令文 + or 〜 は「〜しなさい、さもないと…」。"
         },
         {
-          text: "従位接続詞の後ろは必ず『S + V（節）』が続く。because（〜なので）vs because of（+名詞）、while（〜する間に）vs during（+名詞）、although（〜だけれども）vs despite / in spite of（+名詞）のように、接続詞と前置詞を混同しない。"
+          text: "従位接続詞は通常、主語と動詞のある節を導く。although tired や while walking のように主語などを明示しない形もある。because（〜なので）vs because of（+名詞）、while（〜する間に）vs during（+名詞）、although（〜だけれども）vs despite / in spite of（+名詞）のように、接続詞と前置詞を混同しない。"
         },
         {
           text: "相関接続詞のペアもセットで覚える：both A and B（AもBも）、either A or B（AかBか）、neither A nor B（AもBも〜ない）、not only A but also B（AだけでなくBも）。"
@@ -361,10 +361,10 @@
       course: "middle-3",
       unit: "関係代名詞・関係副詞",
       title: "関係代名詞（who / which / that）の主格・目的格・所有格",
-      formula: "【構造】先行詞（名詞） + 関係代名詞 + 不完全な文（主語または目的語が 1 つ欠けている） ／ 【先行詞＝人】主格 who (that) ／ 目的格 whom・who (that・省略可) ／ 所有格 whose ／ 【先行詞＝モノ・動物】主格 which (that) ／ 目的格 which (that・省略可) ／ 所有格 whose",
+      formula: "【構造】先行詞（名詞） + 関係代名詞 + 関係節（関係詞が主語・目的語・所有などの役割を担う） ／ 【先行詞＝人】主格 who (that) ／ 目的格 whom・who (that・省略可) ／ 所有格 whose ／ 【先行詞＝モノ・動物】主格 which (that) ／ 目的格 which (that・省略可) ／ 所有格 whose",
       formulaMode: "text",
-      summary: "関係代名詞は『接続詞＋代名詞』の 2 役を兼ね、後ろの文をまるごと大きな形容詞にして直前の名詞（先行詞）を詳しく説明します。関係代名詞節の中には、先行詞が抜けた『穴（主語または目的語の欠落）』が必ず 1 つあります。",
-      conditions: "目的格の関係代名詞は省略できるため、『名詞 + S + V』が突然並んだら間に目的格の that / which / who が省略されている（接触節）と見抜くのが読解のコツです！ただし主格の関係代名詞は原則省略できません。",
+      summary: "関係代名詞は節を導いて先行詞を説明し、節内では主語、目的語、補語などに相当する。whose は名詞の前に置き、先行詞との所有・所属などの関係を表す。",
+      conditions: "制限用法で目的語に相当する関係代名詞は、前置詞の直後などを除き省略できる。This is the book I bought. の I bought には目的語にあたる位置がある。the fact she left の she left は fact の内容を示す節であり、動詞 left の目的語を補う必要はない。",
       steps: [
         {
           text: "ステップ 1（先行詞を確認）：直前の名詞が「人」か「人以外（モノ・動物）」かを見る。所有格（〜の）は人でもモノでも whose を使う（whose + 名詞の形）。"
@@ -653,19 +653,19 @@
       course: "english-basic",
       unit: "時制と完了形",
       title: "時制の一致と時・条件の副詞節（現在形で未来を表す）",
-      formula: "【時制の一致】主節が過去形 → 従属節も過去・過去完了へ 1 つずらす（例外：不変の真理・現在の習慣・歴史的事実・仮定法） ／ 【時・条件の副詞節】when / if / until / before / as soon as などの副詞節では『未来のことも現在形（未来完了は現在完了）』 ／ 【名詞節の when / if は未来形 will OK！】",
+      formula: "【時制の一致】過去の発言を間接話法で伝えるときは、従属節の時制を通常後ろにずらす。／【時・条件の副詞節】未来の時・条件は通常、現在形や現在完了形で表す。／【間接疑問】when（いつ〜するか）や if（〜かどうか）の節では、未来を表す will も使える。",
       formulaMode: "text",
-      summary: "英文の時制で最大のひっかけが 2 つあります。1 つは主節が過去のときに that節内も過去へずらす『時制の一致』、もう 1 つは『時・条件を表す副詞節の中では will を使わず現在形で代用する』という大原則です。",
-      conditions: "『if＝もし〜なら（副詞節）』は will 不可ですが、『if＝〜かどうか（名詞節：know / ask / wonder の目的語）』では普通に will を使います！同様に『when＝〜するとき（副詞節）』は will 不可、『when＝いつ〜するか（名詞節）』は will OK です。ここが高校入試・大学入試の最頻出ポイントです！",
+      summary: "過去の発言を報告するときは発言時点と報告時点の関係を見て時制を選ぶ。when・if の節では、その節が時や条件を説明しているか、間接疑問を表しているかを確認する。",
+      conditions: "時や条件の副詞節で未来の出来事を述べるときは、通常、現在形を使う。if が意志や協力の意思を表す節を導く場合などには will が使われる。know・ask・wonder などに続く間接疑問でも will が使える。",
       steps: [
         {
-          text: "時制の一致：He says that he is busy. → 主節を過去にすると He said that he was busy.。元が過去形・現在完了なら過去完了（had + p.p.）、will / can / may は would / could / might に変える。"
+          text: "発言時点のこととして報告すると、He says that he is busy. は通常 He said that he was busy. となる。元の過去形や現在完了は過去完了に、will・can・may は would・could・might に移ることがある。"
         },
         {
-          text: "時制の一致を受けない 4 例外を覚える：①不変の真理（The teacher told us that the earth goes around the sun.）、②歴史的事実（World War II ended in 1945.）、③現在も続く習慣、④仮定法。"
+          text: "今も成り立つ事実や習慣を述べる場合は、現在形を保てる。年代が明らかな歴史的事実を過去形で表した場合や、反実仮想の場合にも、元の形を保つことがある。"
         },
         {
-          text: "when / if を見たら『名詞節か副詞節か』を判定する：動詞の目的語 O になっていて「いつ〜するか／〜かどうか」と訳せれば名詞節なので will を使う。文全体にかかる「〜するとき／もし〜なら」なら副詞節なので現在形（または現在完了）を使う！"
+          text: "when・if の節が動詞の内容として「いつ〜するか」「〜かどうか」を表すなら間接疑問であり、will を使える。主節が成り立つ時や条件を「〜するとき」「もし〜なら」と示すなら副詞節で、通常は現在形か現在完了形を使う。"
         }
       ],
       example: {
@@ -713,8 +713,8 @@
       title: "助動詞 + have + 過去分詞（過去への推量・後悔）",
       formula: "【過去の推量】must have p.p.（〜したにちがいない） ／ cannot have p.p.（〜したはずがない） ／ may [might] have p.p.（〜したかもしれない） ／ 【過去への後悔・非難】should [ought to] have p.p.（〜すべきだったのに［しなかった］） ／ should not have p.p.（〜すべきではなかったのに［してしまった］） ／ needn't have p.p.（〜する必要はなかったのに［してしまった］）",
       formulaMode: "text",
-      summary: "助動詞の後ろは原形しか置けないため、『過去の出来事に対する今の推量・後悔』を表すときは『助動詞 + have + 過去分詞』の形を使います。確信度の高低（must ＞ may ＞ cannot）と『後悔（should have p.p.）』の 2 軸で整理しましょう。",
-      conditions: "must have p.p.（〜したにちがいない）の反対は must not have p.p. ではなく『cannot [couldn't] have p.p.（〜したはずがない）』です！また didn't need to do（〜する必要がなく、実際しなかった）と needn't have p.p.（〜する必要はなかったのに、わざわざしてしまった）の違いにも要注意です。",
+      summary: "助動詞の後ろは原形しか置けないため、『過去の出来事に対する今の推量・後悔』を表すときは『助動詞 + have + 過去分詞』の形を使います。推量の意味（must＝強い肯定、may・might＝可能性、cannot＝強い否定）と『後悔（should have p.p.）』の 2 軸で整理しましょう。",
+      conditions: "過去の出来事を強く否定する推量の基本形は cannot [couldn't] have p.p.（〜したはずがない）。また didn't need to do（〜する必要がなかった。実際にしたかどうかは文脈で判断する）と needn't have p.p.（〜する必要はなかったのに、わざわざしてしまった）の違いにも要注意です。",
       steps: [
         {
           text: "過去への推量 3 段階をセットで覚える：確信（〜したにちがいない）＝ must have p.p.、可能性（〜したかもしれない）＝ may / might / could have p.p.、強い否定（〜したはずがない）＝ cannot / couldn't have p.p.。"
@@ -977,10 +977,10 @@
       formula: "【関係代名詞 what】＝ the thing(s) which / that（先行詞を内部に含み『名詞節』をつくる：「〜すること・〜するもの」） ／ 【前置詞 + 関係代名詞】in / on / at / for / with + whom（人）/ which（モノ）＋ 完全な文（前置詞の直後に that は不可！省略も不可！）",
       formulaMode: "text",
       summary: "関係代名詞 what は先行詞を自分の中に飲み込んでいるため、前に名詞を置かず『what + 不完全な文』全体が名詞節（S / O / C）として働きます。一方『前置詞 + which / whom』は前置詞を関係代名詞の前へ移動させた形で、後ろに完全な文が続きます。",
-      conditions: "that と what の見分けは大学入試の最頻出！名詞節をつくる接続詞 that の後ろは『完全な文』、関係代名詞 what の後ろは『主語か目的語が 1 つ欠けた不完全な文』です。また『前置詞 + that』は原則不可（in that「〜という点において」のみ例外的な接続詞）なので必ず which / whom にします。",
+      conditions: "接続詞 that は節の内容を導く。関係代名詞 what は節内で主語・目的語・補語などに相当する。前置詞を関係代名詞の直前に置くときは which や whom を使う。in that（〜という点で）は接続詞としての用法。",
       steps: [
         {
-          text: "関係代名詞 what の見分け方：①直前に先行詞となる名詞がない、②後ろの文に主語または目的語の『穴』がある、③全体が「〜すること・〜するもの」という名詞のかたまり（S/O/C/前置詞の目的語）になっている。"
+          text: "関係代名詞 what の見分け方：①直前に先行詞となる名詞がない、②後ろの文に主語・目的語・補語などに当たる『空所』がある、③全体が「〜すること・〜するもの」という名詞のかたまり（S/O/C/前置詞の目的語）になっている。"
         },
         {
           text: "what の重要慣用表現をセットで覚える：what is called / what we call（いわゆる）、what S is（現在の S の姿・人柄）vs what S used to be（かつての S）、what is more（さらにその上）、what is worse（さらに悪いことに）、A is to B what C is to D（A の B に対する関係は C の D に対する関係と同じだ）。"
@@ -1015,7 +1015,7 @@
           text: "『, which』が前の文全体（または一部）を先行詞にとる用法に慣れる：He passed the exam, which surprised us all.（彼はその試験に合格したが、そのことは私たち全員を驚かせた）。動詞は単数扱いになる。"
         },
         {
-          text: "複合関係詞（whoever / whatever / whichever / whenever / wherever / however）の 2 用法を見分ける：主節の S・O に入っていれば『名詞節』（Whoever comes is welcome.＝来る人はだれでも）、カンマで切れて主節全体にかかれば『譲歩の副詞節』（Whatever happens, don't give up.＝何が起ころうとも）。ただし however は『however + 形容詞/副詞 + S + V』の語順に注意！"
+          text: "whoever・whatever・whichever が主節で主語や目的語になる場合は「〜する人／ものは誰でも／何でも」と訳せる。主節全体に譲歩を添える場合は「たとえ誰が／何が〜しても」となる。whenever・wherever は時・場所、however は程度・方法にも使う。例：whenever you need help（助けが必要なときはいつでも）。"
         }
       ],
       example: {

@@ -35,6 +35,8 @@
   --social-middle-bg: rgba(103, 232, 249, 0.14);
   --civics: #ff9e80;
   --civics-bg: rgba(255, 158, 128, 0.15);
+  --info: #a78bfa;
+  --info-bg: rgba(167, 139, 250, 0.16);
 
   --accent: var(--math);
   --accent-bg: var(--math-bg);
@@ -95,6 +97,10 @@ body[data-subject="geography"] {
 body[data-subject="civics"] {
   --accent: var(--civics);
   --accent-bg: var(--civics-bg);
+}
+body[data-subject="info"] {
+  --accent: var(--info);
+  --accent-bg: var(--info-bg);
 }
 body.is-vocab-view .search-wrap {
   display: none;
@@ -314,6 +320,7 @@ button {
 .dot-world-history { background: var(--world-history); }
 .dot-geography { background: var(--geography); }
 .dot-civics { background: var(--civics); }
+.dot-info { background: var(--info); }
 .side-nav-icon {
   width: 14px;
   text-align: center;
@@ -926,6 +933,7 @@ body.hide-promo-ads .mobile-promo-footer {
 .subject-pill.subject-world-history[aria-pressed="true"] { background: var(--world-history); }
 .subject-pill.subject-geography[aria-pressed="true"] { background: var(--geography); }
 .subject-pill.subject-civics[aria-pressed="true"] { background: var(--civics); }
+.subject-pill.subject-info[aria-pressed="true"] { background: var(--info); }
 
 .desktop-all-subjects-btn[aria-pressed="true"] {
   background: var(--accent-bg);
@@ -1340,6 +1348,7 @@ body.hide-promo-ads .mobile-promo-footer {
 .item-card[data-item-subject="world-history"] { --card-accent: var(--world-history); }
 .item-card[data-item-subject="geography"] { --card-accent: var(--geography); }
 .item-card[data-item-subject="civics"] { --card-accent: var(--civics); }
+.item-card[data-item-subject="info"] { --card-accent: var(--info); }
 
 .card-top {
   display: flex;
@@ -1374,6 +1383,7 @@ body.hide-promo-ads .mobile-promo-footer {
 .badge-world-history { background: var(--world-history-bg); color: var(--world-history); }
 .badge-geography { background: var(--geography-bg); color: var(--geography); }
 .badge-civics { background: var(--civics-bg); color: var(--civics); }
+.badge-info { background: var(--info-bg); color: var(--info); }
 .badge-advanced { background: rgba(255, 210, 125, 0.16); color: var(--amber); }
 .badge-term { background: rgba(124, 227, 161, 0.14); color: var(--green); }
 

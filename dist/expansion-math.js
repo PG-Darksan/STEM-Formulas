@@ -25,7 +25,7 @@
         math: "\\frac{D}{4} = \\left(\\sum_{k=1}^n a_k b_k\\right)^2 - \\left(\\sum_{k=1}^n a_k^2\\right)\\left(\\sum_{k=1}^n b_k^2\\right) \\le 0"
       },
       {
-        text: "移項すれば不等式が示される。等号成立は f(t) = 0 となる実数 t が存在するとき、すなわちすべての k で bₖ = t aₖ のときである。",
+        text: "移項すれば不等式が示される。∑aₖ² > 0 の場合、等号成立は f(t) = 0 となる実数 t が存在するとき、すなわちすべての k で bₖ = t aₖ のときである。",
         math: "\\left(\\sum_{k=1}^n a_k^2\\right)\\left(\\sum_{k=1}^n b_k^2\\right) \\ge \\left(\\sum_{k=1}^n a_k b_k\\right)^2"
       }
     ],

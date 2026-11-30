@@ -12,7 +12,8 @@
     "japanese-history": { id: "japanese-history", label: "日本史", accent: "#fdba74", defaultGrouping: "field" },
     "world-history": { id: "world-history", label: "世界史", accent: "#93c5fd", defaultGrouping: "field" },
     geography: { id: "geography", label: "地理", accent: "#bef264", defaultGrouping: "field" },
-    civics: { id: "civics", label: "公民", accent: "#ff9e80", defaultGrouping: "field" }
+    civics: { id: "civics", label: "公民", accent: "#ff9e80", defaultGrouping: "field" },
+    info: { id: "info", label: "情報", accent: "#a78bfa", defaultGrouping: "field" }
   };
 
   const courses = {
@@ -48,7 +49,8 @@
     "geo-inquiry": { id: "geo-inquiry", label: "地理探究", level: "high", subject: "geography", order: 5 },
     "civics-public": { id: "civics-public", label: "公共", level: "high", subject: "civics", order: 4 },
     "civics-seikei": { id: "civics-seikei", label: "政治・経済", level: "high", subject: "civics", order: 5 },
-    "civics-ethics": { id: "civics-ethics", label: "倫理", level: "high", subject: "civics", order: 6 }
+    "civics-ethics": { id: "civics-ethics", label: "倫理", level: "high", subject: "civics", order: 6 },
+    "info-1": { id: "info-1", label: "情報Ⅰ", level: "high", subject: "info", order: 4 }
   };
 
   const coursePairs = {
@@ -147,6 +149,10 @@
       { id: "civics-public", label: "公共" },
       { id: "civics-seikei", label: "政治・経済" },
       { id: "civics-ethics", label: "倫理" }
+    ],
+    info: [
+      { id: "all", label: "すべて" },
+      { id: "info-1", label: "情報Ⅰ" }
     ]
   };
 
@@ -183,7 +189,8 @@
     "geo-inquiry": "high-2",
     "civics-public": "high-1",
     "civics-seikei": "high-2",
-    "civics-ethics": "high-2"
+    "civics-ethics": "high-2",
+    "info-1": "high-1"
   };
 
   const courseYearOverrides = {
@@ -405,6 +412,19 @@
     ["civics-field-ethics", "civics", "倫理（青年期・源流思想・西洋/日本思想・現代倫理）", [
       "青年期の課題と自己形成・心理学", "源流思想（ギリシア哲学・四大宗教・中国思想）",
       "西洋近現代思想（社会契約・カント・功利主義・実存）", "日本の思想と現代の倫理課題（生命・環境・情報）"
+    ]],
+
+    ["info-field-society", "info", "情報Ⅰ：情報社会の問題解決", [
+      "情報社会の問題解決"
+    ]],
+    ["info-field-design", "info", "情報Ⅰ：コミュニケーションと情報デザイン", [
+      "コミュニケーションと情報デザイン"
+    ]],
+    ["info-field-programming", "info", "情報Ⅰ：コンピュータとプログラミング", [
+      "コンピュータとプログラミング"
+    ]],
+    ["info-field-network-data", "info", "情報Ⅰ：情報通信ネットワークとデータの活用", [
+      "情報通信ネットワークとデータの活用"
     ]]
   ];
 
@@ -559,6 +579,15 @@
     {
       subject: "civics", course: "civics-ethics",
       units: ["青年期の課題と自己形成・心理学", "源流思想（ギリシア哲学・四大宗教・中国思想）", "西洋近現代思想（社会契約・カント・功利主義・実存）", "日本の思想と現代の倫理課題（生命・環境・情報）"]
+    },
+    {
+      subject: "info", course: "info-1",
+      units: [
+        "情報社会の問題解決",
+        "コミュニケーションと情報デザイン",
+        "コンピュータとプログラミング",
+        "情報通信ネットワークとデータの活用"
+      ]
     }
   ];
 
@@ -610,6 +639,10 @@
     civics: {
       middle: { title: "文部科学省『中学校学習指導要領解説 社会編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
       high: { title: "文部科学省『高等学校学習指導要領解説 公民編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
+    },
+    info: {
+      middle: { title: "文部科学省『高等学校学習指導要領解説 情報編』", url: "https://www.mext.go.jp/a_menu/shotou/zyouhou/detail/mext_01831.html" },
+      high: { title: "文部科学省『高等学校学習指導要領解説 情報編』", url: "https://www.mext.go.jp/a_menu/shotou/zyouhou/detail/mext_01831.html" }
     }
   };
 
@@ -639,6 +672,7 @@
     if (entry.subject === "world-history") return "whistory-inquiry";
     if (entry.subject === "geography") return "geo-basic";
     if (entry.subject === "civics") return "civics-public";
+    if (entry.subject === "info") return "info-1";
     return "math-1";
   }
 

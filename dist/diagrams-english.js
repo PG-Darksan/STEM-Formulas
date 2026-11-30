@@ -825,7 +825,7 @@
 
     // 23. 時制の一致と時・条件の副詞節
     "eng-basic-tense-agreement": {
-      caption: "時・条件の「副詞節」では未来も現在形にするが、know 等の目的語になる「名詞節」の when / if では will が使える！",
+      caption: "未来の時・条件を表す副詞節は通常現在形。到着時刻などを尋ねる間接疑問では will を使える。",
       shapes: [
         // 上段：時制の一致
         ["rect", 20, 16, 440, 70, "blue", "blue-fill"],

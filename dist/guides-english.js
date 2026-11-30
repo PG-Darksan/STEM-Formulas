@@ -203,9 +203,9 @@
         {
           title: "節の働き（名詞節か副詞節か）の2秒チェック法",
           steps: [
-            { text: "ステップ1：when / if のかたまりを取り除いたとき、残りの主節が文として成立するか見る。残りが I don't know [  ]. のように目的語 O が欠けて不完全なら、そのかたまりは『名詞節』！" },
-            { text: "ステップ2：名詞節（「〜かどうか」「いつ〜するか」）なら、未来の出来事は素直に『will + 原形』を使う。例：Ask him when he will arrive." },
-            { text: "ステップ3：かたまりを消しても主節が完全（We will start ...）なら、そのかたまりは『時・条件の副詞節』（〜するとき／もし〜なら）。未来のことでも絶対に will を入れず『現在形（完了なら現在完了）』にする！" }
+            { text: "節と周囲の動詞の関係を見る。I don't know when he will arrive. では到着時刻が know の内容になり、when 節は間接疑問である。" },
+            { text: "間接疑問では、話し手が未来を明示するために will + 原形を使える。例：Ask him when he will arrive." },
+            { text: "We will start when he arrives. では when 節が開始の時を示す副詞節になり、未来の話でも arrives を使う。" }
           ]
         }
       ],

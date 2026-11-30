@@ -152,7 +152,7 @@ V_2 = 6.0 \times \frac{1.0\times 10^5}{2.0\times 10^5} \times \frac{400}{300} = 
           math: tex`\frac{P V}{T} = n R \implies P V = n R T`
         },
         {
-          text: "標準状態（0 ℃ = 273.15 K、1.013×10⁵ Pa）の 1 mol の体積 22.4 L を代入すると R の値が求まる。",
+          text: "0 ℃（273.15 K）・1 atm（101.325 kPa）での理想気体1 molの体積の近似値22.4 L を代入すると R の値が求まる。",
           math: tex`R = \frac{1.013\times 10^5 \times 22.4}{1 \times 273.15} \approx 8.31\times 10^3\;\mathrm{Pa\cdot L/(mol\cdot K)}`
         },
         {
@@ -180,7 +180,7 @@ w &= n M = 0.50 \times 32 = 16\;\mathrm{g}
       title: "気体の密度と分子量の関係",
       formula: tex`M = \frac{w R T}{P V} = \frac{d R T}{P} \qquad \left(d = \frac{w}{V}\right)`,
       summary: "理想気体の状態方程式を密度 d = w/V を用いて変形し、任意の温度・圧力における気体の密度から分子量 M を求める式。",
-      conditions: "d は気体の密度 [g/L]、M はモル質量（分子量）[g/mol]、P は圧力 [Pa]、T は絶対温度 [K]、R = 8.31×10³ Pa·L/(mol·K)。同温・同圧では密度 d は分子量 M に比例し、標準状態では M = 22.4 d となる。",
+      conditions: "d は気体の密度 [g/L]、M はモル質量（分子量）[g/mol]、P は圧力 [Pa]、T は絶対温度 [K]、R = 8.31×10³ Pa·L/(mol·K)。理想気体では同温・同圧で密度 d がモル質量 M に比例する。0 ℃・1 atmでは、M [g/mol] の数値は d [g/L] の約22.4倍。",
       steps: [
         {
           text: "状態方程式 PV = (w/M)RT を M について解く。",
@@ -661,10 +661,10 @@ Q &= 100 \times 4.2 \times 6.7 = 2814\;\mathrm{J} = 2.814\;\mathrm{kJ} \\
       title: "電池の起電力と標準電極電位",
       formula: tex`E_{\text{電池}} = E_{\text{正極}} - E_{\text{負極}}`,
       summary: "正極（還元側）と負極（酸化側）それぞれの電極電位の差から、電池の起電力 E_電池 を求める式。",
-      conditions: "電極電位 E はすべて還元半反応に対する電位（標準水素電極 2H⁺ + 2e⁻ ⇌ H₂ を 0.00 V 基準とする標準電極電位 E°）で表す。E° が大きい方が正極（電子を受け取る）、小さい方が負極（電子を放出する）となり、電池反応が自発的に進むとき E_電池 > 0。半反応を定数倍しても電位 E は定数倍しない。",
+      conditions: "電極電位は還元半反応に対して表す。標準状態では標準水素電極を基準とした E° を比較する。任意の組成では、その条件での還元電位 E を比較する（第8部のネルンストの式）。還元電位が高い側が放電時の正極となる。半反応を定数倍しても電位を定数倍しない。",
       steps: [
         {
-          text: "2つの半電池の標準電極電位（還元電位）E° を比較し、値が大きい方を正極、小さい方を負極と判定する。",
+          text: "標準状態なら2つの標準還元電位 E° を比較する。標準状態以外なら、それぞれの組成での還元電位 E を比較する。大きい方が放電時の正極となる。",
           math: tex`E^{\circ}_{\text{正極}} > E^{\circ}_{\text{負極}}`
         },
         {
@@ -692,7 +692,7 @@ Q &= 100 \times 4.2 \times 6.7 = 2814\;\mathrm{J} = 2.814\;\mathrm{kJ} \\
       title: "電気量と電池の電気的仕事",
       formula: tex`Q = I t = n_{\mathrm{e^-}}\,F, \qquad W = Q E = n_{\mathrm{e^-}}\,F E`,
       summary: "電池を流れる電子の物質量 n_{e⁻} から電気量 Q と、電池が外部回路に対して行う電気的仕事（電力量）W を求める式。",
-      conditions: "Q は電気量 [C]、I は電流 [A]、t は時間 [s]、F = 9.65×10⁴ C/mol はファラデー定数（電子 1 mol あたりの電気量）、E は起電力（電圧）[V]、W は電気的仕事 [J]。燃料電池や鉛蓄電池の出力エネルギーと消費物質量の換算に用いる。",
+      conditions: "Q [C] は流れた電気量、I [A] は電流、t [s] は経過時間、F ≈ 9.65 × 10⁴ C/mol はファラデー定数。V は放電中の端子電圧、E は可逆起電力で、いずれも単位は V。電流・端子電圧が時間で変わるときは Q = ∫ I dt、W = ∫ VI dt。",
       steps: [
         {
           text: "負極または正極の半反応式から、消費・生成した物質量と移動した電子の物質量 n_{e⁻} の比を確認する。",
@@ -703,18 +703,18 @@ Q &= 100 \times 4.2 \times 6.7 = 2814\;\mathrm{J} = 2.814\;\mathrm{kJ} \\
           math: tex`Q = n_{\mathrm{e^-}}\,F = I t`
         },
         {
-          text: "電気量 Q に電圧 E [V] を掛けると、電池が取り出せる電気的仕事 W [J] が得られる。",
+          text: "端子電圧 V が一定なら、外部回路に対する電気的仕事は QV。可逆起電力 E が一定なら、可逆極限で取り出せる最大仕事は QE。",
           math: tex`W = Q E = n_{\mathrm{e^-}}\,F E`
         }
       ],
       example: {
-        question: "起電力 1.20 V の水素–酸素燃料電池で水素 H₂ が 0.50 mol 消費された。流れた電気量 Q と理論上の電気的仕事 W を求めよ（F = 9.65×10⁴ C/mol）。",
+        question: "水素–酸素燃料電池の可逆起電力を1.20 Vで一定とみなす。水素 H₂ が0.50 mol消費されたとき、流れた電気量 Q と可逆極限で取り出せる最大電気的仕事 W_max を求めよ（F = 9.65×10⁴ C/mol）。",
         math: tex`\begin{aligned}
 n_{\mathrm{e^-}} &= 2 \times 0.50 = 1.0\;\mathrm{mol} \\
 Q &= 1.0 \times 9.65\times 10^4 = 9.65\times 10^4\;\mathrm{C} \\
 W &= 9.65\times 10^4 \times 1.20 = 1.158\times 10^5\;\mathrm{J} \approx 1.2\times 10^2\;\mathrm{kJ}
 \end{aligned}`,
-        answer: "Q = 9.7×10⁴ C、W = 1.2×10² kJ"
+        answer: "Q = 9.7×10⁴ C、W_max = 1.2×10² kJ"
       },
       keywords: "電気量 ファラデー定数 電気的仕事 電力量 燃料電池 鉛蓄電池 電子の物質量"
     },
@@ -764,7 +764,7 @@ V(\mathrm{O_2}) &= \frac{0.0200}{4} \times 22.4 = 0.112\;\mathrm{L}
       title: "平均の反応速度と化学量論係数",
       formula: tex`v = -\frac{1}{a}\frac{\Delta [\mathrm{A}]}{\Delta t} = -\frac{1}{b}\frac{\Delta [\mathrm{B}]}{\Delta t} = \frac{1}{c}\frac{\Delta [\mathrm{C}]}{\Delta t} = \frac{1}{d}\frac{\Delta [\mathrm{D}]}{\Delta t}`,
       summary: "一定時間 Δt の間の濃度変化から平均の反応速度を求め、化学反応式の係数比を使って各物質の分解速度・生成速度を換算する式。",
-      conditions: "化学反応 aA + bB → cC + dD について成立。反応物は時間とともに減少するため Δ[A] < 0 となり、負号を付けて正の分解速度とする。各物質の速度の比は化学反応式の係数比 a : b : c : d に等しい。",
+      conditions: "化学反応 aA + bB → cC + dD が一定体積で起こり、式に示した化学量論比で反応するときに成立。中間体や副生成物の蓄積によって反応式からのずれが生じる場合は、各物質の速度を個別に扱う。反応物は時間とともに減少するため Δ[A] < 0 となり、負号を付けて正の分解速度とする。各物質の速度の比は化学反応式の係数比 a : b : c : d に等しい。",
       steps: [
         {
           text: "反応物 A の平均分解速度は濃度減少量 -Δ[A] を経過時間 Δt で割って求める。",
@@ -780,7 +780,7 @@ V(\mathrm{O_2}) &= \frac{0.0200}{4} \times 22.4 = 0.112\;\mathrm{L}
         }
       ],
       example: {
-        question: "反応 2H₂O₂ → 2H₂O + O₂ において、0 s から 20 s の間に [H₂O₂] が 0.80 mol/L から 0.50 mol/L に減少した。この間の H₂O₂ の平均分解速度と O₂ の平均生成速度を求めよ。",
+        question: "反応 2H₂O₂ → 2H₂O + O₂ において、0 s から 20 s の間に [H₂O₂] が 0.80 mol/L から 0.50 mol/L に減少した。この間の H₂O₂ の平均分解速度と O₂ の平均生成速度を求めよ。 反応液の体積は一定とし、O₂ の生成速度は反応液の単位体積あたりの生成量を時間で割って表す。",
         math: tex`\begin{aligned}
 v(\mathrm{H_2O_2}) &= -\frac{0.50 - 0.80}{20 - 0} = \frac{0.30}{20} = 1.5\times 10^{-2}\;\mathrm{mol/(L\cdot s)} \\
 v(\mathrm{O_2}) &= \frac{1}{2}\,v(\mathrm{H_2O_2}) = 7.5\times 10^{-3}\;\mathrm{mol/(L\cdot s)}

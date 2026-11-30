@@ -281,8 +281,8 @@ q_{\mathrm{FC}}(\mathrm{N}) &= 5 - 0 - 4 = +1, \qquad q_{\mathrm{FC}}(\mathrm{H}
       unit: "物質量と溶液・量的関係",
       title: "物質量（mol）と粒子数・アボガドロ定数",
       formula: tex`n = \frac{N}{N_{\mathrm{A}}}, \qquad N = n N_{\mathrm{A}} \qquad \left(N_{\mathrm{A}} = 6.02 \times 10^{23}\,\mathrm{/mol}\right)`,
-      summary: "原子・分子・イオンなどの微細な粒子を 6.02×10²³ 個のまとまりで 1 mol と数える単位が物質量である。粒子数 N をアボガドロ定数 N_A で割ると物質量 n [mol] が求まる。",
-      conditions: "n は物質量 [mol]、N は粒子の個数、N_A = 6.02×10²³ /mol（問題により 6.0×10²³ /mol）。分子 1 mol 中の原子数は、1 分子あたりの構成原子数をさらに掛けて求める。",
+      summary: "1 mol は指定した粒子を正確に 6.022 140 76 × 10²³ 個含む物質量。粒子数 N をアボガドロ定数 N_A で割ると物質量 n が求まる。",
+      conditions: "n は物質量 [mol]、N は粒子の個数、N_A = 6.022 140 76 × 10²³ mol⁻¹ は正確な定義値。設問の指定に応じて 6.02 × 10²³ mol⁻¹ などの近似値を用いる。分子中に含まれる原子の個数には、1分子あたりの原子数を掛ける。",
       steps: [
         {
           text: "数えている対象が「分子そのもの」か「含まれる原子やイオン」かを明確に区別する。"
@@ -345,23 +345,23 @@ M(\mathrm{H_2SO_4}) &= 1.0 \times 2 + 32 + 16 \times 4 = 98\,\mathrm{g/mol}, \qq
       unit: "物質量と溶液・量的関係",
       title: "標準状態における気体のモル体積",
       formula: tex`n = \frac{V}{V_{\mathrm{m}}}, \qquad V = 22.4\,n \quad \left(0^\circ\mathrm{C},\ 1.013 \times 10^5\,\mathrm{Pa}\text{ で } V_{\mathrm{m}} = 22.4\,\mathrm{L/mol}\right)`,
-      summary: "アボガドロの法則より、同温・同圧では同体積の気体に同じ数の分子が含まれる。標準状態（0 ℃、1.013×10⁵ Pa）では、気体の種類によらず 1 mol の体積は 22.4 L になる。",
-      conditions: "気体にのみ適用できる（液体・固体には使えない）。V は標準状態での気体の体積 [L]、n は物質量 [mol]。標準状態の密度は d = M / 22.4 [g/L] となる。",
+      summary: "同じ温度・圧力では、同じ体積の理想気体に同じ数の粒子が含まれる。0 ℃・1 atm（101.325 kPa）での理想気体のモル体積は約22.4 L/mol。IUPACの気体の標準条件（0 ℃・100 kPa）では約22.71 L/mol。",
+      conditions: "V は体積 [L]、n は物質量 [mol]、M はモル質量 [g/mol]。この項目の22.4 L/molと密度 d ≈ M/22.4 [g/L] は0 ℃・1 atmを用いるときの理想気体モデルでの値。実在気体では近似になる。",
       steps: [
         {
-          text: "対象が気体であり、標準状態（0 ℃, 1.013×10⁵ Pa）であることを確認する。"
+          text: "気体を理想気体として扱い、温度・圧力が0 ℃・1 atm（101.325 kPa）であることを確認する。"
         },
         {
           text: "体積 V [L] を 22.4 L/mol で割って物質量 n [mol] に換算し、逆に n に 22.4 を掛けて体積を求める。",
           math: tex`n = \frac{V}{22.4}, \qquad V = 22.4\,n`
         },
         {
-          text: "標準状態の気体の密度 d [g/L] とモル質量 M [g/mol] の関係も、1 mol の質量と体積から直ちに導ける。",
+          text: "0 ℃・1 atmでの理想気体の密度 d [g/L] とモル質量 M [g/mol] の関係も、1 mol の質量と体積から直ちに導ける。",
           math: tex`d = \frac{M}{22.4}\,\mathrm{g/L} \iff M = 22.4\,d`
         }
       ],
       example: {
-        question: "標準状態で 5.6 L の二酸化炭素（CO₂）の物質量と質量を求めよ。（原子量：C = 12, O = 16）",
+        question: "0 ℃・1 atmで理想気体として扱えるとき、 5.6 L の二酸化炭素（CO₂）の物質量と質量を求めよ。（原子量：C = 12, O = 16）",
         math: tex`n = \frac{5.6}{22.4} = 0.25\,\mathrm{mol}, \qquad w = 0.25 \times (12 + 16 \times 2) = 0.25 \times 44 = 11\,\mathrm{g}`,
         answer: "物質量は 0.25 mol、質量は 11 g。"
       },
@@ -479,7 +479,7 @@ M(\mathrm{H_2SO_4}) &= 1.0 \times 2 + 32 + 16 \times 4 = 98\,\mathrm{g/mol}, \qq
         }
       ],
       example: {
-        question: "プロパン（C₃H₈）11.0 g を完全燃焼させるとき、必要な酸素（O₂）の標準状態での体積 [L] と、生成する二酸化炭素（CO₂）の質量 [g] を求めよ。（原子量：H = 1.0, C = 12.0, O = 16.0）",
+        question: "プロパン（C₃H₈）11.0 g を完全燃焼させるとき、必要な酸素（O₂）の0 ℃・1 atmで理想気体とみなしたときの体積 [L] と、生成する二酸化炭素（CO₂）の質量 [g] を求めよ。（原子量：H = 1.0, C = 12.0, O = 16.0）",
         math: tex`\begin{aligned}
 &\mathrm{C_3H_8} + 5\mathrm{O_2} \longrightarrow 3\mathrm{CO_2} + 4\mathrm{H_2O} \\
 &n(\mathrm{C_3H_8}) = \frac{11.0}{44.0} = 0.250\,\mathrm{mol} \\
@@ -564,22 +564,22 @@ M_{\text{組成式}} &= 12 + 2.0 + 16 = 30, \qquad k = \frac{60}{30} = 2 \implie
       title: "水素イオン濃度と pH・水のイオン積",
       formula: tex`[\mathrm{H^+}] = 1.0 \times 10^{-\mathrm{pH}}\,\mathrm{mol/L}, \qquad \mathrm{pH} = -\log_{10}[\mathrm{H^+}], \qquad [\mathrm{H^+}][\mathrm{OH^-}] = 1.0 \times 10^{-14}\,\mathrm{(mol/L)^2}\ (25^\circ\mathrm{C})`,
       summary: "水溶液の酸性・塩基性の強さを表す指標が pH である。25 ℃ では pH < 7 で酸性、pH = 7 で中性、pH > 7 で塩基性となり、pH が 1 小さくなると [H⁺] は 10 倍になる。",
-      conditions: "25 ℃ における水のイオン積 Kw = [H⁺][OH⁻] = 1.0×10⁻¹⁴ (mol/L)²。強酸（HCl, HNO₃, H₂SO₄）や強塩基（NaOH, KOH, Ba(OH)₂）の電離度は α ≈ 1、弱酸・弱塩基では [H⁺] = a c α（価数 a、電離度 α）。",
+      conditions: "pH は水素イオンの活量 a(H⁺) で定義し、濃度を用いる式は希薄水溶液での近似。硫酸の第1段階はほぼ完全に電離するが、第2段階の電離は濃度に依存する。硫酸の完全電離を仮定する問題では 1 mol あたり H⁺ 2 mol と数える。一価の弱酸・弱塩基では水の自己電離を無視できるとき、それぞれ [H⁺] ≈ cα、[OH⁻] ≈ cα（c は初濃度、α は電離度）。",
       steps: [
         {
-          text: "酸のモル濃度 c [mol/L]、価数 a、電離度 α から水素イオン濃度 [H⁺] = a c α を求める（強酸は α = 1）。"
+          text: "水の自己電離を無視できるとき、1価の弱酸では [H⁺] ≈ cα。1分子が a 個の H⁺ を完全に放出するという設問の仮定があれば [H⁺] ≈ ac と計算できる。段階的な電離を扱うときは各段階の平衡を考える。"
         },
         {
-          text: "塩基の場合は [OH⁻] = b c α を求めてから、25 ℃ の水のイオン積を使って [H⁺] に換算する。",
+          text: "同様に、1価の弱塩基では [OH⁻] ≈ cα。1式量につき b 個の OH⁻ を完全に放出する塩基であれば [OH⁻] ≈ bc。25 ℃では水のイオン積を使って [H⁺] に換算できる。",
           math: tex`[\mathrm{H^+}] = \frac{1.0 \times 10^{-14}}{[\mathrm{OH^-}]}`
         },
         {
-          text: "[H⁺] を 10^{-pH} の形に表し、指数の符号を反転させて pH を求める。",
+          text: "希薄水溶液では水素イオンの活量を [H⁺] / (1 mol/L) で近似し、その常用対数の符号を反転して pH を求める。",
           math: tex`\mathrm{pH} = -\log_{10}[\mathrm{H^+}]`
         }
       ],
       example: {
-        question: "25 ℃ で (1) 0.0050 mol/L の希硫酸（電離度 1 とする）、(2) 0.010 mol/L の水酸化ナトリウム水溶液（電離度 1）の pH をそれぞれ求めよ。",
+        question: "25 ℃で、(1) 0.0050 mol/L の希硫酸（2段階とも完全に電離すると仮定）、(2) 0.010 mol/L の水酸化ナトリウム水溶液（完全に電離）の pH を求めよ。水の自己電離を無視し、活量は濃度から近似する。",
         math: tex`\begin{aligned}
 \text{(1)}\ & [\mathrm{H^+}] = 2 \times 0.0050 = 1.0 \times 10^{-2}\,\mathrm{mol/L} \implies \mathrm{pH} = 2 \\
 \text{(2)}\ & [\mathrm{OH^-}] = 1.0 \times 10^{-2}\,\mathrm{mol/L} \implies [\mathrm{H^+}] = \frac{1.0 \times 10^{-14}}{1.0 \times 10^{-2}} = 1.0 \times 10^{-12}\,\mathrm{mol/L} \implies \mathrm{pH} = 12

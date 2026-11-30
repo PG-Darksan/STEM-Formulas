@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>総合学習帳 — 中学〜大学入試 全12教科（数学・理科・英語・国語・中学社会・日本史・世界史・地理・公民）</title>
-  <meta name="description" content="中学から大学入試までの数学・物理・化学・生物・地学・英語（5文型など文法＋英単語11,009語）・国語（教科書作品要点・古典文学史年表・文法）・中学社会（地理・歴史・公民）・日本史・世界史・地理・公民（公共・政治経済・倫理）を、教科書目次・図解・解説・例題で学ぶ総合学習アプリ。">
+  <title>総合学習帳 — 中学〜大学入試 全13教科（数学・理科・英語・国語・中学社会・日本史・世界史・地理・公民・情報Ⅰ）</title>
+  <meta name="description" content="中学から大学入試までの数学・物理・化学・生物・地学・英語（5文型など文法＋英単語11,009語）・国語（教科書作品要点・古典文学史年表・文法）・中学社会（地理・歴史・公民）・日本史・世界史・地理・公民（公共・政治経済・倫理）・情報（情報Ⅰ）を、教科書目次・図解・解説・例題で学ぶ総合学習アプリ。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-weight='800' font-family='sans-serif' fill='%23d4f989'%3E%E5%AD%A6%3C/text%3E%3Ccircle cx='51' cy='15' r='4.5' fill='%235eead4'/%3E%3Ccircle cx='51' cy='27' r='4' fill='%23fda4af'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=12">
+  <link rel="stylesheet" href="./styles.css?v=13">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
 
   <!-- 2. カリキュラム分類と基本教材 -->
-  <script defer src="./curriculum.js?v=12"></script>
+  <script defer src="./curriculum.js?v=13"></script>
   <script defer src="./data-math.js"></script>
   <script defer src="./data-physics.js"></script>
   <script defer src="./data-chemistry.js"></script>
@@ -26,8 +26,10 @@
   <script defer src="./data-jhistory.js?v=12"></script>
   <script defer src="./data-whistory.js?v=12"></script>
   <script defer src="./data-geography.js?v=12"></script>
-  <script defer src="./data-social-hs-backfill.js?v=12"></script>
-  <script defer src="./data-civics.js?v=12"></script>
+  <script defer src="./data-social-hs-backfill.js?v=13"></script>
+  <script defer src="./data-civics.js?v=13"></script>
+  <script defer src="./data-supplement.js?v=13"></script>
+  <script defer src="./data-info.js?v=13"></script>
 
   <!-- 3. 解説・別解・図・用語 -->
   <script defer src="./guides-math.js"></script>
@@ -56,6 +58,8 @@
   <script defer src="./diagrams-msocial-civics.js?v=12"></script>
   <script defer src="./diagrams-social-hs-backfill.js?v=12"></script>
   <script defer src="./diagrams-civics.js?v=12"></script>
+  <script defer src="./diagrams-supplement.js?v=13"></script>
+  <script defer src="./diagrams-info.js?v=13"></script>
   <script defer src="./terms-math.js"></script>
   <script defer src="./terms-physics.js"></script>
   <script defer src="./terms-chemistry.js"></script>
@@ -69,6 +73,7 @@
   <script defer src="./terms-whistory.js?v=12"></script>
   <script defer src="./terms-geography.js?v=12"></script>
   <script defer src="./terms-civics.js?v=12"></script>
+  <script defer src="./terms-info.js?v=13"></script>
 
   <!-- 4. 数学の増補・三角関数・面積 -->
   <script defer src="./expansion-geometry.js"></script>
@@ -89,6 +94,7 @@
   <script defer src="./entrance-whistory.js?v=12"></script>
   <script defer src="./entrance-geography.js?v=12"></script>
   <script defer src="./entrance-civics.js?v=12"></script>
+  <script defer src="./entrance-info.js?v=13"></script>
   <script defer src="./entrance-methods.js"></script>
   <script defer src="./foundations-physics.js?v=5"></script>
   <script defer src="./foundations-chemistry.js?v=5"></script>
@@ -114,6 +120,7 @@
   <script defer src="./textbook-index-geography.js?v=12"></script>
   <script defer src="./textbook-index-social-hs-backfill.js?v=12"></script>
   <script defer src="./textbook-index-civics.js?v=12"></script>
+  <script defer src="./textbook-index-info.js?v=13"></script>
 
   <!-- 7. 描画・学習ツール・設定 -->
   <script defer src="./diagram.js?v=12"></script>
@@ -129,7 +136,7 @@
   <script defer src="./cloud-account.js?v=11"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=12"></script>
+  <script defer src="./app.js?v=13"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -274,6 +281,13 @@
           <span class="side-nav-count" data-count-for="civics-ethics">0</span>
         </button>
 
+        <span class="side-nav-group-label side-nav-subject">情報（高校）</span>
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="info" aria-pressed="false">
+          <span class="side-nav-dot dot-info" aria-hidden="true"></span>
+          <span class="side-nav-label">情報（情報Ⅰ）</span>
+          <span class="side-nav-count" data-count-for="info">0</span>
+        </button>
+
         <hr class="side-nav-sep">
 
         <button type="button" class="side-nav-btn side-nav-utility" data-nav="saved" aria-pressed="false" aria-label="保存済み">
@@ -370,6 +384,7 @@
           <button type="button" class="subject-pill subject-world-history" data-subject-btn="world-history" aria-pressed="false">世界史</button>
           <button type="button" class="subject-pill subject-geography" data-subject-btn="geography" aria-pressed="false">地理</button>
           <button type="button" class="subject-pill subject-civics" data-subject-btn="civics" aria-pressed="false">公民</button>
+          <button type="button" class="subject-pill subject-info" data-subject-btn="info" aria-pressed="false">情報Ⅰ</button>
         </div>
 
         <!-- 科目・学年ボタン -->

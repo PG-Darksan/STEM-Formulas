@@ -683,7 +683,7 @@
               math: tex`I(a) = \frac{I_0}{a^2} \qquad \left(\text{例：距離 } 2\,\mathrm{AU}\text{ なら }\frac{I_0}{4},\quad 0.5\,\mathrm{AU}\text{ なら } 4 I_0\right)`
             },
             {
-              text: "太陽の核融合による質量減少速度 Δm / Δt は、光度 L [J/s] を光速の 2 乗 c² で割って求める。",
+              text: "太陽の電磁放射に対応する質量減少速度 Δm / Δt は L/c² で求める。核融合で放出されるエネルギーにはニュートリノが運ぶ分もある。",
               math: tex`\frac{\Delta m}{\Delta t} = \frac{L}{c^2} \approx \frac{3.87 \times 10^{26}}{(3.00 \times 10^8)^2} \approx 4.3 \times 10^9\,\mathrm{kg/s}`
             }
           ]
@@ -740,7 +740,7 @@
               math: tex`t_0 = \frac{1}{H_0} = \frac{1\,\mathrm{Mpc}}{H_0\,[\mathrm{km/s}]} = \frac{3.09 \times 10^{19}\,\mathrm{km}}{H_0\,[\mathrm{km/s}] \times 3.15 \times 10^7\,\mathrm{s/\text{年}}} \approx \frac{9.8 \times 10^{11}}{H_0}\,\text{年}`
             },
             {
-              text: "検算公式として「t₀ ≈ 9800 億年 ÷ H₀」を知っておくと、H₀ = 70 なら 9800 ÷ 70 = 140 億年、H₀ = 67 なら約 146 億年と暗算で桁を確かめられる！"
+              text: "検算公式として「t_H ≈ 9800 億年 ÷ H₀」を知っておくと、H₀ = 70 なら 9800 ÷ 70 = 140 億年、H₀ = 67 なら約 146 億年と暗算で桁を確かめられる！"
             }
           ]
         },

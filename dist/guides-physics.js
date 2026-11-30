@@ -617,7 +617,7 @@
               math: "C_V\\frac{P\\,dV + V\\,dP}{R} + P\\,dV = 0 \\implies C_V V\\,dP + (C_V + R)P\\,dV = 0"
             },
             {
-              text: "C_V + R = C_P、γ = C_P/C_V で割って積分するとポアソンの法則が得られる。",
+              text: "C_V + R = C_P と γ = C_P/C_V を用い、γ を一定として積分するとポアソンの法則が得られる。",
               math: "\\frac{dP}{P} + \\gamma\\frac{dV}{V} = 0 \\implies \\ln P + \\gamma\\ln V = \\text{一定} \\implies P V^\\gamma = \\text{一定}"
             }
           ]

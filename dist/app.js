@@ -526,6 +526,7 @@
       "civics-public": countCourse("civics", "civics-public"),
       "civics-seikei": countCourse("civics", "civics-seikei"),
       "civics-ethics": countCourse("civics", "civics-ethics"),
+      info: countSubject("info"),
       saved: savedCount,
       hidden: hiddenCount
     };
@@ -625,6 +626,7 @@
       else if (state.subject === "japanese-history" || state.subject === "world-history") formulasTab.textContent = "時代・要点まとめ";
       else if (state.subject === "geography") formulasTab.textContent = "地理要点まとめ";
       else if (state.subject === "civics") formulasTab.textContent = "公民要点まとめ";
+      else if (state.subject === "info") formulasTab.textContent = "情報Ⅰ要点・公式";
       else formulasTab.textContent = "公式集";
     }
 
@@ -985,7 +987,8 @@
           "japanese-history": 700,
           "world-history": 800,
           geography: 900,
-          civics: 1000
+          civics: 1000,
+          info: 1100
         };
         order = (subjOrderMap[item.subject] ?? 500) + C.getCourseOrder(crs);
       } else {
