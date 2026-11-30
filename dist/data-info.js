@@ -210,7 +210,7 @@
       course: "info-1",
       unit: "コミュニケーションと情報デザイン",
       title: "画像の非圧縮データ量（画素数 × 色深度）",
-      formula: tex`\text{データ量}\,[\mathrm{B}] = \frac{\text{横画素数} \times \text{縦画素数} \times \text{1画素のbit数}}{8}`,
+      formula: tex`\text{データ量}\,[\mathrm{B}] = \frac{\text{横画素} \times \text{縦画素} \times \text{色深度}\,[\mathrm{bit}]}{8}`,
       summary: "非圧縮ラスター画像の画素データ量は「総画素数 × 1画素あたりのビット数」で決まる。フルカラー（RGB各8 bit = 24 bit）なら1画素あたりちょうど 3 B。",
       conditions: "ヘッダーや行末パディングを除いた純粋な画素データ量。縦横の画素数をともに2倍にし色深度が同じなら、総画素数とデータ量は 2 × 2 = 4 倍になる。",
       steps: [
@@ -232,7 +232,7 @@
       course: "info-1",
       unit: "コミュニケーションと情報デザイン",
       title: "音声の非圧縮 PCM データ量（標本化・量子化・チャンネル）",
-      formula: tex`\text{データ量}\,[\mathrm{B}] = \frac{\text{標本化周波数}\,[\mathrm{Hz}] \times \text{量子化bit数} \times \text{チャンネル数} \times \text{秒数}}{8}`,
+      formula: tex`\text{データ量}\,[\mathrm{B}] = \frac{\text{標本化}\,[\mathrm{Hz}] \times \text{量子化}\,[\mathrm{bit}] \times \text{ch} \times \text{秒}}{8}`,
       summary: "非圧縮 PCM 音声のデータ量は、まず1秒あたりの容量（ビットレート ÷ 8）を求めてから再生秒数を掛けると計算ミスを防げる。",
       conditions: "標本化（サンプリング）は一定時間ごとに振幅を取り出す操作、量子化は振幅を離散段階へ割り当てる操作。モノラルは1ch、ステレオは2ch。ヘッダー等は除く。",
       steps: [

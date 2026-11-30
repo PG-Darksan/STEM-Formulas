@@ -7,7 +7,7 @@
   <meta name="description" content="中学から大学入試までの数学・物理・化学・生物・地学・英語（5文型など文法＋英単語11,009語）・国語（教科書作品要点・古典文学史年表・文法）・中学社会（地理・歴史・公民）・日本史・世界史・地理・公民（公共・政治経済・倫理）・情報（情報Ⅰ）を、教科書目次・図解・解説・例題で学ぶ総合学習アプリ。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-weight='800' font-family='sans-serif' fill='%23d4f989'%3E%E5%AD%A6%3C/text%3E%3Ccircle cx='51' cy='15' r='4.5' fill='%235eead4'/%3E%3Ccircle cx='51' cy='27' r='4' fill='%23fda4af'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=13">
+  <link rel="stylesheet" href="./styles.css?v=14">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
@@ -136,7 +136,7 @@
   <script defer src="./cloud-account.js?v=11"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=13"></script>
+  <script defer src="./app.js?v=14"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -154,6 +154,12 @@
         </button>
       </div>
 
+      <div class="side-stage-switch" id="side-stage-switch" role="group" aria-label="表示する学校区分">
+        <button type="button" class="stage-btn" data-stage-mode="all" aria-pressed="true">すべて</button>
+        <button type="button" class="stage-btn" data-stage-mode="middle" aria-pressed="false">中学</button>
+        <button type="button" class="stage-btn" data-stage-mode="high" aria-pressed="false">高校</button>
+      </div>
+
       <nav class="side-nav" id="side-nav" aria-label="科目メニュー">
         <span class="side-nav-group-label side-nav-subject">理数（数学・理科）</span>
         <button type="button" class="side-nav-btn side-nav-subject" data-nav="math" aria-pressed="true">
@@ -166,7 +172,7 @@
           <span class="side-nav-label">物理</span>
           <span class="side-nav-count" data-count-for="physics">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="physics-basic" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="physics-basic" data-level-scope="high" aria-pressed="false">
           <span class="side-nav-dot dot-physics" aria-hidden="true"></span>
           <span class="side-nav-label">物理基礎</span>
           <span class="side-nav-count" data-count-for="physics-basic">0</span>
@@ -176,7 +182,7 @@
           <span class="side-nav-label">化学</span>
           <span class="side-nav-count" data-count-for="chemistry">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="chemistry-basic" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="chemistry-basic" data-level-scope="high" aria-pressed="false">
           <span class="side-nav-dot dot-chemistry" aria-hidden="true"></span>
           <span class="side-nav-label">化学基礎</span>
           <span class="side-nav-count" data-count-for="chemistry-basic">0</span>
@@ -186,7 +192,7 @@
           <span class="side-nav-label">生物</span>
           <span class="side-nav-count" data-count-for="biology">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="biology-basic" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="biology-basic" data-level-scope="high" aria-pressed="false">
           <span class="side-nav-dot dot-biology" aria-hidden="true"></span>
           <span class="side-nav-label">生物基礎</span>
           <span class="side-nav-count" data-count-for="biology-basic">0</span>
@@ -196,7 +202,7 @@
           <span class="side-nav-label">地学</span>
           <span class="side-nav-count" data-count-for="earth">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="earth-basic" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="earth-basic" data-level-scope="high" aria-pressed="false">
           <span class="side-nav-dot dot-earth" aria-hidden="true"></span>
           <span class="side-nav-label">地学基礎</span>
           <span class="side-nav-count" data-count-for="earth-basic">0</span>
@@ -224,65 +230,65 @@
           <span class="side-nav-count" data-count-for="classics-timeline">12</span>
         </button>
 
-        <span class="side-nav-group-label side-nav-subject">社会（中学・高校）</span>
-        <button type="button" class="side-nav-btn side-nav-subject" data-nav="social-middle" aria-pressed="false">
+        <span class="side-nav-group-label side-nav-subject" id="side-nav-social-label">社会（中学・高校）</span>
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="social-middle" data-level-scope="middle" aria-pressed="false">
           <span class="side-nav-dot dot-social-middle" aria-hidden="true"></span>
           <span class="side-nav-label">中学社会</span>
           <span class="side-nav-count" data-count-for="social-middle">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="msocial-geo" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="msocial-geo" data-level-scope="middle" aria-pressed="false">
           <span class="side-nav-dot dot-social-middle" aria-hidden="true"></span>
           <span class="side-nav-label">中学地理</span>
           <span class="side-nav-count" data-count-for="msocial-geo">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="msocial-hist" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="msocial-hist" data-level-scope="middle" aria-pressed="false">
           <span class="side-nav-dot dot-social-middle" aria-hidden="true"></span>
           <span class="side-nav-label">中学歴史</span>
           <span class="side-nav-count" data-count-for="msocial-hist">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="msocial-civics" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="msocial-civics" data-level-scope="middle" aria-pressed="false">
           <span class="side-nav-dot dot-social-middle" aria-hidden="true"></span>
           <span class="side-nav-label">中学公民</span>
           <span class="side-nav-count" data-count-for="msocial-civics">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-subject" data-nav="japanese-history" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="japanese-history" data-level-scope="high" aria-pressed="false">
           <span class="side-nav-dot dot-japanese-history" aria-hidden="true"></span>
           <span class="side-nav-label">日本史（高校）</span>
           <span class="side-nav-count" data-count-for="japanese-history">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-subject" data-nav="world-history" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="world-history" data-level-scope="high" aria-pressed="false">
           <span class="side-nav-dot dot-world-history" aria-hidden="true"></span>
           <span class="side-nav-label">世界史（高校）</span>
           <span class="side-nav-count" data-count-for="world-history">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-subject" data-nav="geography" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="geography" data-level-scope="high" aria-pressed="false">
           <span class="side-nav-dot dot-geography" aria-hidden="true"></span>
           <span class="side-nav-label">地理（高校）</span>
           <span class="side-nav-count" data-count-for="geography">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-subject" data-nav="civics" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="civics" data-level-scope="high" aria-pressed="false">
           <span class="side-nav-dot dot-civics" aria-hidden="true"></span>
           <span class="side-nav-label">公民（高校）</span>
           <span class="side-nav-count" data-count-for="civics">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="civics-public" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="civics-public" data-level-scope="high" aria-pressed="false">
           <span class="side-nav-dot dot-civics" aria-hidden="true"></span>
           <span class="side-nav-label">公共</span>
           <span class="side-nav-count" data-count-for="civics-public">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="civics-seikei" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="civics-seikei" data-level-scope="high" aria-pressed="false">
           <span class="side-nav-dot dot-civics" aria-hidden="true"></span>
           <span class="side-nav-label">政治・経済</span>
           <span class="side-nav-count" data-count-for="civics-seikei">0</span>
         </button>
-        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="civics-ethics" aria-pressed="false">
+        <button type="button" class="side-nav-btn side-nav-sub side-nav-subject" data-nav="civics-ethics" data-level-scope="high" aria-pressed="false">
           <span class="side-nav-dot dot-civics" aria-hidden="true"></span>
           <span class="side-nav-label">倫理</span>
           <span class="side-nav-count" data-count-for="civics-ethics">0</span>
         </button>
 
-        <span class="side-nav-group-label side-nav-subject">情報（高校）</span>
-        <button type="button" class="side-nav-btn side-nav-subject" data-nav="info" aria-pressed="false">
+        <span class="side-nav-group-label side-nav-subject" data-level-scope="high">情報（高校）</span>
+        <button type="button" class="side-nav-btn side-nav-subject" data-nav="info" data-level-scope="high" aria-pressed="false">
           <span class="side-nav-dot dot-info" aria-hidden="true"></span>
           <span class="side-nav-label">情報（情報Ⅰ）</span>
           <span class="side-nav-count" data-count-for="info">0</span>
@@ -379,12 +385,12 @@
           <button type="button" class="subject-pill subject-earth" data-subject-btn="earth" aria-pressed="false">地学</button>
           <button type="button" class="subject-pill subject-english" data-subject-btn="english" aria-pressed="false">英語</button>
           <button type="button" class="subject-pill subject-japanese" data-subject-btn="japanese" aria-pressed="false">国語</button>
-          <button type="button" class="subject-pill subject-social-middle" data-subject-btn="social-middle" aria-pressed="false">中学社会</button>
-          <button type="button" class="subject-pill subject-japanese-history" data-subject-btn="japanese-history" aria-pressed="false">日本史</button>
-          <button type="button" class="subject-pill subject-world-history" data-subject-btn="world-history" aria-pressed="false">世界史</button>
-          <button type="button" class="subject-pill subject-geography" data-subject-btn="geography" aria-pressed="false">地理</button>
-          <button type="button" class="subject-pill subject-civics" data-subject-btn="civics" aria-pressed="false">公民</button>
-          <button type="button" class="subject-pill subject-info" data-subject-btn="info" aria-pressed="false">情報Ⅰ</button>
+          <button type="button" class="subject-pill subject-social-middle" data-subject-btn="social-middle" data-level-scope="middle" aria-pressed="false">中学社会</button>
+          <button type="button" class="subject-pill subject-japanese-history" data-subject-btn="japanese-history" data-level-scope="high" aria-pressed="false">日本史</button>
+          <button type="button" class="subject-pill subject-world-history" data-subject-btn="world-history" data-level-scope="high" aria-pressed="false">世界史</button>
+          <button type="button" class="subject-pill subject-geography" data-subject-btn="geography" data-level-scope="high" aria-pressed="false">地理</button>
+          <button type="button" class="subject-pill subject-civics" data-subject-btn="civics" data-level-scope="high" aria-pressed="false">公民</button>
+          <button type="button" class="subject-pill subject-info" data-subject-btn="info" data-level-scope="high" aria-pressed="false">情報Ⅰ</button>
         </div>
 
         <!-- 科目・学年ボタン -->

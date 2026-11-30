@@ -112,6 +112,45 @@
     return renderMathRaw(tex, false);
   }
 
+  let fitFormulaRaf = 0;
+  function fitFormulaBoxes(root) {
+    const scope = root || document;
+    const boxes = scope.querySelectorAll(
+      ".card-formula-box:not(.is-text-mode), .detail-formula-hero:not(.is-text-mode), .step-math.formula-scroll"
+    );
+    for (const box of boxes) {
+      const style = getComputedStyle(box);
+      const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+      const availW = box.clientWidth - padX;
+      if (availW <= 40) continue;
+      const lines = box.querySelectorAll(".formula-line");
+      for (const line of lines) {
+        const katexEl = line.querySelector(".katex");
+        if (!katexEl) continue;
+        katexEl.style.fontSize = "";
+        const naturalW = katexEl.scrollWidth;
+        if (naturalW > availW + 1) {
+          let ratio = (availW / naturalW) * 0.96;
+          ratio = Math.max(0.46, Math.min(1, ratio));
+          katexEl.style.fontSize = `${ratio.toFixed(3)}em`;
+          const afterW = katexEl.scrollWidth;
+          if (afterW > availW + 1) {
+            const ratio2 = Math.max(0.42, ratio * (availW / afterW) * 0.97);
+            katexEl.style.fontSize = `${ratio2.toFixed(3)}em`;
+          }
+        }
+      }
+    }
+  }
+
+  function scheduleFitFormulas(root) {
+    if (fitFormulaRaf) cancelAnimationFrame(fitFormulaRaf);
+    fitFormulaRaf = requestAnimationFrame(() => {
+      fitFormulaRaf = 0;
+      fitFormulaBoxes(root || document);
+    });
+  }
+
   function renderPlainFormulaHtml(plainText, large) {
     const lines = String(plainText || "")
       .split(/\s*／\s*/)
@@ -491,6 +530,76 @@
     return false;
   }
 
+  const MIDDLE_ONLY_SUBJECTS = new Set(["social-middle"]);
+  const HIGH_ONLY_SUBJECTS = new Set(["japanese-history", "world-history", "geography", "civics", "info"]);
+
+  function getStageVisibility(snapshot) {
+    const vg = snapshot.visibleGrades;
+    const vm = snapshot.visibleMathCourses;
+    const hasMiddle = vg.has("middle-1") || vg.has("middle-2") || vg.has("middle-3");
+    const hasHigh = vg.has("high-1") || vg.has("high-2") || vg.has("high-3") || vm.size > 0;
+    const mode = hasMiddle && hasHigh ? "all" : hasMiddle ? "middle" : hasHigh ? "high" : "none";
+    return { hasMiddle, hasHigh, mode };
+  }
+
+  function applyStageVisibility(snapshot) {
+    const { hasMiddle, hasHigh, mode } = getStageVisibility(snapshot);
+
+    // 左サイドバー上部「すべて / 中学 / 高校」ボタンの状態同期
+    document.querySelectorAll(".stage-btn[data-stage-mode]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.stageMode === mode));
+    });
+
+    // 左サイドバー・モバイル上部バーの中学専用／高校専用項目を非表示に連動
+    document.querySelectorAll('[data-level-scope="middle"]').forEach((el) => {
+      el.hidden = !hasMiddle;
+    });
+    document.querySelectorAll('[data-level-scope="high"]').forEach((el) => {
+      el.hidden = !hasHigh;
+    });
+
+    // 社会グループ見出しも表示区分に合わせて自動調整
+    const socialLabel = document.getElementById("side-nav-social-label");
+    if (socialLabel) {
+      if (hasMiddle && hasHigh) {
+        socialLabel.hidden = false;
+        socialLabel.textContent = "社会（中学・高校）";
+      } else if (hasMiddle) {
+        socialLabel.hidden = false;
+        socialLabel.textContent = "社会（中学）";
+      } else if (hasHigh) {
+        socialLabel.hidden = false;
+        socialLabel.textContent = "社会（高校）";
+      } else {
+        socialLabel.hidden = true;
+      }
+    }
+
+    // 現在選択中の教科・科目が非表示側になった場合は安全に切替
+    if (!hasMiddle && MIDDLE_ONLY_SUBJECTS.has(state.subject)) {
+      state.subject = "math";
+      state.course = "all";
+      state.field = "all";
+      state.unit = "all";
+    } else if (!hasHigh && HIGH_ONLY_SUBJECTS.has(state.subject)) {
+      state.subject = "math";
+      state.course = "all";
+      state.field = "all";
+      state.unit = "all";
+    }
+    if (state.course !== "all") {
+      const pair = C.coursePairs[state.course];
+      const crsMeta = C.courses[state.course];
+      if (pair && !hasHigh) {
+        state.course = "all";
+      } else if (crsMeta && crsMeta.level === "middle" && !hasMiddle) {
+        state.course = "all";
+      } else if (crsMeta && crsMeta.level === "high" && !hasHigh) {
+        state.course = "all";
+      }
+    }
+  }
+
   function updateSidebarCounts(snapshot) {
     const allItems = [...catalog.formulas, ...catalog.terms];
     const countSubject = (subj) => allItems.filter((x) => x.subject === subj && VS.isEntryVisible(x, snapshot)).length;
@@ -564,7 +673,7 @@
     });
   }
 
-  function renderTopBars() {
+  function renderTopBars(snapshot) {
     updateBodySubjectAccent();
 
     const isVocab = state.view === "vocab";
@@ -593,7 +702,28 @@
     const hideCourseBar = isVocab || isTimeline || isOtherApps || state.view === "colors" || state.view === "half-reactions" || state.subject === "all";
     courseBar.hidden = hideCourseBar;
     if (!hideCourseBar) {
-      const buttons = C.subjectCourseButtons[state.subject] || [];
+      const stageVis = snapshot ? getStageVisibility(snapshot) : { hasMiddle: true, hasHigh: true };
+      const buttons = (C.subjectCourseButtons[state.subject] || []).filter((b) => {
+        if (b.id === "all") return true;
+        if (b.isPair) {
+          if (!stageVis.hasHigh) return false;
+          const pair = C.coursePairs[b.id];
+          return !snapshot || !pair || pair.courses.some((cid) => snapshot.visibleMathCourses.has(cid));
+        }
+        const meta = C.courses[b.id];
+        if (!meta) return true;
+        if (meta.level === "middle") {
+          if (!stageVis.hasMiddle) return false;
+          if (snapshot && meta.gradeId) return snapshot.visibleGrades.has(meta.gradeId);
+          return true;
+        }
+        if (meta.level === "high") {
+          if (!stageVis.hasHigh) return false;
+          if (snapshot && state.subject === "math") return snapshot.visibleMathCourses.has(b.id);
+          return true;
+        }
+        return true;
+      });
       for (const b of buttons) {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1660,6 +1790,7 @@
       dialog.showModal();
     }
     body.scrollTop = 0;
+    scheduleFitFormulas(dialog);
   }
 
   // ==================== 全体再描画 ====================
@@ -1675,8 +1806,9 @@
       }
     }
 
+    applyStageVisibility(snapshot);
     updateSidebarCounts(snapshot);
-    renderTopBars();
+    renderTopBars(snapshot);
     renderFilterBar(snapshot);
 
     const main = document.getElementById("main-content");
@@ -1781,6 +1913,7 @@
     if (state.detailId) {
       renderDetailDialog();
     }
+    scheduleFitFormulas(main);
   }
 
   function openOtherAppsView() {
@@ -2094,6 +2227,50 @@
         renderAll();
       }
     });
+
+    // 左サイドバー上部「すべて / 中学 / 高校」クイック切替
+    document.querySelectorAll(".stage-btn[data-stage-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.stageMode;
+        if (mode === "all") {
+          VS.updateVisibleGrades((set) => {
+            C.allGradeIds.forEach((g) => set.add(g));
+          });
+          VS.updateVisibleMathCourses((set) => {
+            C.allMathCourseIds.forEach((c) => set.add(c));
+          });
+        } else if (mode === "middle") {
+          VS.updateVisibleGrades((set) => {
+            set.clear();
+            ["middle-1", "middle-2", "middle-3"].forEach((g) => set.add(g));
+          });
+          VS.updateVisibleMathCourses((set) => {
+            set.clear();
+          });
+        } else if (mode === "high") {
+          VS.updateVisibleGrades((set) => {
+            set.clear();
+            ["high-1", "high-2", "high-3"].forEach((g) => set.add(g));
+          });
+          VS.updateVisibleMathCourses((set) => {
+            C.allMathCourseIds.forEach((c) => set.add(c));
+          });
+        }
+        resetOpenGroups();
+        renderAll();
+      });
+    });
+
+    // リサイズ・フォント読み込み・アコーディオン開閉時に公式幅を再フィット
+    let resizeFitTimer = 0;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeFitTimer);
+      resizeFitTimer = setTimeout(() => scheduleFitFormulas(), 100);
+    });
+    document.addEventListener("toggle", () => scheduleFitFormulas(), true);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => scheduleFitFormulas());
+    }
 
     // キーボードショートカット（Ctrl+K / ⌘K）
     const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || "");
