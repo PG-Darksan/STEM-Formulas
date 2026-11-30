@@ -3828,3 +3828,95 @@ body.hide-promo-ads .mobile-promo-footer {
   color: var(--japanese);
   min-width: 110px;
 }
+.kobun-kbd-hint {
+  font-size: 11.5px;
+  color: var(--dim);
+}
+
+/* ==================== 暗記シートモード（全教科） ==================== */
+body.is-study-mask .card-formula-box:not(.is-revealed) {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+body.is-study-mask .card-formula-box:not(.is-revealed) > * {
+  filter: blur(8px);
+  opacity: 0.16;
+  transition: filter 0.16s ease, opacity 0.16s ease;
+}
+body.is-study-mask .card-formula-box:not(.is-revealed)::after {
+  content: "タップして公式・要点を確認";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(13, 16, 26, 0.45);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+body.is-study-mask .card-formula-box.is-revealed {
+  cursor: pointer;
+}
+
+/* ==================== 詳細モーダル前後ナビ ==================== */
+.detail-nav-group {
+  display: inline-flex;
+  gap: 4px;
+  margin-right: 4px;
+}
+.detail-nav-group .btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ==================== トップへ戻るボタン ==================== */
+.back-to-top-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  z-index: 45;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: rgba(18, 22, 36, 0.92);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.back-to-top-btn:hover {
+  transform: translateY(-2px);
+  background: var(--accent);
+  color: #10131e;
+  border-color: var(--accent);
+}
+
+/* ==================== 検索0件時の他教科横断提案 ==================== */
+.cross-search-suggestions {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.cross-search-label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cross-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}

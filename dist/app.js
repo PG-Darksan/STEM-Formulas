@@ -261,6 +261,8 @@
     openGroups: new Set(),
     pushedDetailDepth: 0,
     lastUndoAction: null,
+    studyMask: false,
+    lastRenderedIds: [],
     prevStudyState: { view: "formulas", subject: "math", course: "all" }
   };
 
@@ -773,10 +775,18 @@
     }
 
     document.querySelectorAll(".view-tab[data-view]").forEach((btn) => {
-      const isActive = btn.dataset.view === state.view;
+      const v = btn.dataset.view;
+      // 教科専用タブは該当教科のときだけ上部バーへ表示し、タブバーをすっきり保つ（左サイドバーからはいつでも直接アクセス可）
+      let showTab = true;
+      if (v === "vocab") showTab = state.subject === "english" || state.view === "vocab";
+      else if (v === "classics-timeline" || v === "kobun-vocab") showTab = state.subject === "japanese" || state.view === "classics-timeline" || state.view === "kobun-vocab";
+      else if (v === "colors" || v === "half-reactions") showTab = state.subject === "chemistry" || state.view === "colors" || state.view === "half-reactions";
+      btn.hidden = !showTab;
+
+      const isActive = v === state.view;
       btn.setAttribute("aria-selected", String(isActive));
       btn.setAttribute("aria-pressed", String(isActive));
-      if (isActive && window.innerWidth <= 720) {
+      if (isActive && showTab && window.innerWidth <= 720) {
         btn.scrollIntoView({ inline: "nearest", block: "nearest" });
       }
     });
@@ -876,6 +886,14 @@
     // やさしい表記トグル
     const plainBtn = document.getElementById("plain-math-toggle");
     plainBtn.setAttribute("aria-pressed", String(snapshot.plainMath));
+
+    // 暗記シートトグル
+    const maskBtn = document.getElementById("study-mask-toggle");
+    if (maskBtn) {
+      maskBtn.hidden = state.view !== "formulas";
+      maskBtn.setAttribute("aria-pressed", String(state.studyMask));
+    }
+    document.body.classList.toggle("is-study-mask", state.studyMask && state.view === "formulas");
 
     // モバイル絞り込みバッジ更新
     const mobBadge = document.getElementById("mobile-filter-badge");
@@ -981,6 +999,11 @@
       } else {
         fBox.innerHTML = renderFormulaBlock(item.formula);
       }
+      fBox.addEventListener("click", (e) => {
+        if (!state.studyMask) return;
+        e.stopPropagation();
+        fBox.classList.toggle("is-revealed");
+      });
       openBtn.appendChild(fBox);
     }
 
@@ -1089,6 +1112,65 @@
       empty.appendChild(p);
 
       if (state.search || state.field !== "all" || state.unit !== "all" || state.savedOnly) {
+        // 検索語があるのに現在の教科で0件だった場合、他教科や古文単語からヒット候補を案内
+        if (state.search.trim() && state.subject !== "all") {
+          const tokens = normalizeSearch(state.search).trim().split(/\s+/).filter(Boolean);
+          const matchTokens = (hay) => tokens.every((t) => hay.includes(t));
+          const otherHitsBySubj = new Map();
+          const poolAll = state.view === "terms" ? catalog.terms : catalog.formulas;
+          for (const entry of poolAll) {
+            if (entry.subject === state.subject || !VS.isEntryVisible(entry, snapshot)) continue;
+            const hay = normalizeSearch(`${entry.title} ${entry.summary || ""} ${entry.definition || ""} ${entry.keywords || ""} ${entry.unit || ""}`);
+            if (matchTokens(hay)) {
+              otherHitsBySubj.set(entry.subject, (otherHitsBySubj.get(entry.subject) || 0) + 1);
+            }
+          }
+          const kvHits = (globalThis.KobunVocabData || []).filter((w) =>
+            matchTokens(normalizeSearch(`${w.word} ${w.kanji} ${w.meanings} ${w.core}`))
+          ).length;
+
+          if (otherHitsBySubj.size > 0 || kvHits > 0) {
+            const sugBox = document.createElement("div");
+            sugBox.className = "cross-search-suggestions";
+            const label = document.createElement("div");
+            label.className = "cross-search-label";
+            label.textContent = "他の教科・教材に一致する項目があります：";
+            sugBox.appendChild(label);
+            const row = document.createElement("div");
+            row.className = "cross-search-row";
+            for (const [subjId, cnt] of otherHitsBySubj.entries()) {
+              const sb = document.createElement("button");
+              sb.type = "button";
+              sb.className = "btn btn-sm btn-primary";
+              sb.textContent = `${C.subjects[subjId].label} で見る（${cnt}件）`;
+              sb.addEventListener("click", () => {
+                state.subject = subjId;
+                state.course = "all";
+                state.field = "all";
+                state.unit = "all";
+                resetOpenGroups();
+                renderAll();
+              });
+              row.appendChild(sb);
+            }
+            if (kvHits > 0) {
+              const kb = document.createElement("button");
+              kb.type = "button";
+              kb.className = "btn btn-sm btn-primary";
+              kb.textContent = `古文単語で見る（${kvHits}語）`;
+              kb.addEventListener("click", () => {
+                state.subject = "japanese";
+                state.view = "kobun-vocab";
+                syncUrlToView(false);
+                renderAll();
+              });
+              row.appendChild(kb);
+            }
+            sugBox.appendChild(row);
+            empty.appendChild(sugBox);
+          }
+        }
+
         const clearBtn = document.createElement("button");
         clearBtn.type = "button";
         clearBtn.className = "btn btn-sm btn-accent";
@@ -1103,6 +1185,7 @@
         });
         empty.appendChild(clearBtn);
       }
+      state.lastRenderedIds = [];
       main.appendChild(empty);
       return;
     }
@@ -1148,6 +1231,7 @@
     }
 
     const groups = [...groupsMap.values()].sort((a, b) => a.order - b.order);
+    state.lastRenderedIds = groups.flatMap((g) => g.items.map((it) => it.id));
 
     const listEl = document.createElement("div");
     listEl.className = "group-list";
@@ -1403,6 +1487,22 @@
     const saveBtn = document.getElementById("detail-save-btn");
     const aiBtn = document.getElementById("detail-ai-btn");
     const hideBtn = document.getElementById("detail-hide-btn");
+    const prevBtn = document.getElementById("detail-prev-btn");
+    const nextBtn = document.getElementById("detail-next-btn");
+
+    if (prevBtn && nextBtn) {
+      const idx = state.lastRenderedIds.indexOf(item.id);
+      const hasPrev = idx > 0;
+      const hasNext = idx >= 0 && idx < state.lastRenderedIds.length - 1;
+      prevBtn.disabled = !hasPrev;
+      nextBtn.disabled = !hasNext;
+      prevBtn.onclick = () => {
+        if (hasPrev) openDetail(state.lastRenderedIds[idx - 1], { replaceHistory: true });
+      };
+      nextBtn.onclick = () => {
+        if (hasNext) openDetail(state.lastRenderedIds[idx + 1], { replaceHistory: true });
+      };
+    }
 
     if (!state.detailId || !catalog.byId.has(state.detailId)) {
       if (dialog.open) dialog.close();
@@ -2295,6 +2395,30 @@
       });
     });
 
+    // 暗記シートトグル
+    const studyMaskBtn = document.getElementById("study-mask-toggle");
+    if (studyMaskBtn) {
+      studyMaskBtn.addEventListener("click", () => {
+        state.studyMask = !state.studyMask;
+        studyMaskBtn.setAttribute("aria-pressed", String(state.studyMask));
+        document.body.classList.toggle("is-study-mask", state.studyMask && state.view === "formulas");
+        document.querySelectorAll(".card-formula-box.is-revealed").forEach((el) => el.classList.remove("is-revealed"));
+      });
+    }
+
+    // トップへ戻るフローティングボタン
+    const backToTopBtn = document.getElementById("back-to-top-btn");
+    if (backToTopBtn) {
+      const syncBackToTop = () => {
+        backToTopBtn.hidden = window.scrollY < 360;
+      };
+      window.addEventListener("scroll", syncBackToTop, { passive: true });
+      backToTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      syncBackToTop();
+    }
+
     // リサイズ・フォント読み込み・アコーディオン開閉時に公式幅を再フィット
     let resizeFitTimer = 0;
     window.addEventListener("resize", () => {
@@ -2329,6 +2453,29 @@
     });
 
     window.addEventListener("keydown", (e) => {
+      // 詳細モーダルが開いているときのキーボード操作（←/→で前後移動、Sで保存）
+      const detailDlg = document.getElementById("detail-dialog");
+      if (detailDlg && detailDlg.open && state.detailId) {
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+          if (e.key === "ArrowLeft") {
+            const pb = document.getElementById("detail-prev-btn");
+            if (pb && !pb.disabled) { e.preventDefault(); pb.click(); }
+            return;
+          }
+          if (e.key === "ArrowRight") {
+            const nb = document.getElementById("detail-next-btn");
+            if (nb && !nb.disabled) { e.preventDefault(); nb.click(); }
+            return;
+          }
+          if (e.key.toLowerCase() === "s" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            const sb = document.getElementById("detail-save-btn");
+            if (sb && !sb.hidden) { e.preventDefault(); sb.click(); }
+            return;
+          }
+        }
+      }
+
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         const anyDialogOpen = Boolean(document.querySelector("dialog[open]"));
         if (anyDialogOpen || state.view === "vocab" || state.view === "other-apps") return;

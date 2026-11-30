@@ -488,6 +488,7 @@
         <span>第 ${uiState.quizIndex + 1} 問 / ${totalQ} 問</span>
         <span class="badge badge-japanese">${escapeHtml(q.target.pos)}</span>
         <span class="badge ${q.target.rank === "最重要" ? "badge-advanced" : ""}">${escapeHtml(q.target.rank)}</span>
+        <span class="kobun-kbd-hint">キー操作: 1〜4で選択 / Enterで次へ</span>
         <button type="button" class="btn btn-ghost btn-sm" id="kv-quit-btn">終了</button>
       </div>
       <div class="kobun-quiz-prompt-label">${q.direction === "ja2mod" ? "この古語の意味として最も適切なものを選べ" : "この意味を表す古語として最も適切なものを選べ"}</div>
@@ -556,6 +557,31 @@
 
     wrap.appendChild(card);
   }
+
+  // クイズ中のキーボード操作（1〜4キーで解答、Enter/Spaceで次の問題へ）
+  window.addEventListener("keydown", (e) => {
+    if (!uiState.quizActive || uiState.quizFinished) return;
+    if (document.querySelector("dialog[open]")) return;
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    const main = document.getElementById("main-content");
+    if (!main || !main.querySelector(".kobun-quiz-card")) return;
+
+    if (uiState.quizSelected === null && /^[1-4]$/.test(e.key)) {
+      const idx = Number(e.key) - 1;
+      const btn = main.querySelectorAll(".kobun-choice-btn")[idx];
+      if (btn && !btn.disabled) {
+        e.preventDefault();
+        btn.click();
+      }
+    } else if (uiState.quizSelected !== null && (e.key === "Enter" || e.key === " ")) {
+      const nextBtn = main.querySelector("#kv-next-btn");
+      if (nextBtn) {
+        e.preventDefault();
+        nextBtn.click();
+      }
+    }
+  });
 
   globalThis.KobunVocabView = {
     render,

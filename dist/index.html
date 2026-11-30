@@ -7,7 +7,7 @@
   <meta name="description" content="中学から大学入試までの数学・物理・化学・生物・地学・英語（5文型など文法＋英単語11,009語）・国語（教科書作品要点・古典文学史年表・文法）・中学社会（地理・歴史・公民）・日本史・世界史・地理・公民（公共・政治経済・倫理）・情報（情報Ⅰ）を、教科書目次・図解・解説・例題で学ぶ総合学習アプリ。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-weight='800' font-family='sans-serif' fill='%23d4f989'%3E%E5%AD%A6%3C/text%3E%3Ccircle cx='51' cy='15' r='4.5' fill='%235eead4'/%3E%3Ccircle cx='51' cy='27' r='4' fill='%23fda4af'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=15">
+  <link rel="stylesheet" href="./styles.css?v=16">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
@@ -133,12 +133,12 @@
   <script defer src="./half-reactions.js"></script>
   <script defer src="./classics-timeline.js?v=11"></script>
   <script defer src="./data-kobun-vocab.js?v=15"></script>
-  <script defer src="./kobun-vocab.js?v=15"></script>
+  <script defer src="./kobun-vocab.js?v=16"></script>
   <script defer src="./other-apps.js?v=12"></script>
   <script defer src="./cloud-account.js?v=11"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=15"></script>
+  <script defer src="./app.js?v=16"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -458,6 +458,10 @@
               やさしい表記
             </button>
 
+            <button type="button" class="btn btn-toggle" id="study-mask-toggle" aria-pressed="false" title="公式・要点を隠して赤シートのように暗記テスト">
+              暗記シート
+            </button>
+
             <button type="button" class="btn btn-ghost btn-sm" id="filter-visibility-btn">
               表示する学年・科目
             </button>
@@ -523,6 +527,9 @@
     </div>
   </div>
 
+  <!-- トップへ戻るボタン -->
+  <button type="button" class="back-to-top-btn" id="back-to-top-btn" aria-label="ページの先頭へ戻る" title="ページの先頭へ戻る" hidden>↑</button>
+
   <!-- 元に戻すトースト -->
   <div class="toast" id="undo-toast" role="status" aria-live="polite" hidden>
     <span id="undo-toast-text"></span>
@@ -536,6 +543,10 @@
       <header class="dialog-header">
         <div class="detail-badges" id="detail-badges"></div>
         <div class="detail-header-actions">
+          <div class="detail-nav-group" role="group" aria-label="前後の項目へ移動">
+            <button type="button" class="btn btn-sm btn-ghost" id="detail-prev-btn" title="前の項目 (←キー)">← 前</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="detail-next-btn" title="次の項目 (→キー)">次 →</button>
+          </div>
           <button type="button" class="btn btn-sm btn-toggle" id="detail-plain-toggle" aria-pressed="true" hidden>やさしい表記</button>
           <button type="button" class="btn btn-sm btn-ghost" id="detail-save-btn" aria-pressed="false">☆ 保存</button>
           <button type="button" class="btn btn-sm btn-ai" id="detail-ai-btn">この項目をAIに質問</button>
