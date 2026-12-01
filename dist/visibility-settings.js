@@ -15,7 +15,6 @@
   };
 
   let storageRestricted = false;
-  let suppressSyncNotify = false;
   const memStore = new Map();
 
   function safeGet(key) {
@@ -30,21 +29,13 @@
 
   function safeSet(key, value) {
     memStore.set(key, value);
-    let ok = true;
     try {
       window.localStorage.setItem(key, value);
+      return true;
     } catch {
       storageRestricted = true;
-      ok = false;
+      return false;
     }
-    if (
-      !suppressSyncNotify &&
-      globalThis.CloudAccount &&
-      typeof globalThis.CloudAccount.notifyLocalChange === "function"
-    ) {
-      globalThis.CloudAccount.notifyLocalChange(key);
-    }
-    return ok;
   }
 
   function parseJson(raw, fallback) {
@@ -113,13 +104,7 @@
     }
     // 初回のみ旧形式から移行して保存（以後は学年の切替に左右されない）
     const migrated = hiddenCoursesFromLegacyMath(parseJson(safeGet(KEYS.visibleMathCourses), null), readVisibleGrades());
-    const prevSuppress = suppressSyncNotify;
-    suppressSyncNotify = true;
-    try {
-      safeSet(KEYS.hiddenCourses, JSON.stringify(migrated));
-    } finally {
-      suppressSyncNotify = prevSuppress;
-    }
+    safeSet(KEYS.hiddenCourses, JSON.stringify(migrated));
     return new Set(migrated);
   }
 
@@ -542,78 +527,6 @@
     }
   }
 
-  function exportProgressState() {
-    const hidden = readHidden();
-    return {
-      saved: [...readSavedSet()],
-      visibleGrades: [...readVisibleGrades()],
-      hiddenCourses: [...readHiddenCourses()],
-      visibleMathCourses: [...readVisibleMathCourses()], // 旧版向け
-      hidden: {
-        taxonomy: 2,
-        fields: [...hidden.fields],
-        items: [...hidden.items]
-      },
-      grouping: readGrouping(),
-      plainMath: readPlainMath(),
-      practiceSolved: [...readPracticeSolved()],
-      colorRecall: readColorRecall(),
-      stageChosen: readStageChosen()
-    };
-  }
-
-  function importProgressState(data) {
-    if (!data || typeof data !== "object") return;
-    const C = globalThis.FormulaCurriculum;
-    suppressSyncNotify = true;
-    try {
-      if (Array.isArray(data.saved)) {
-        safeSet(KEYS.saved, JSON.stringify([...new Set(data.saved.filter((x) => typeof x === "string"))]));
-      }
-      if (Array.isArray(data.visibleGrades) && C) {
-        const grades = data.visibleGrades.filter((g) => C.allGradeIds.includes(g));
-        safeSet(KEYS.visibleGrades, JSON.stringify([...new Set(grades)]));
-      }
-      if (Array.isArray(data.hiddenCourses) && C) {
-        const courses = data.hiddenCourses.filter((c) => C.allHighCourseIds.includes(c));
-        safeSet(KEYS.hiddenCourses, JSON.stringify([...new Set(courses)]));
-      } else if (Array.isArray(data.visibleMathCourses) && C) {
-        // 旧版のデータ：高校数学の表示設定だけを科目の非表示設定へ移す
-        safeSet(KEYS.hiddenCourses, JSON.stringify(hiddenCoursesFromLegacyMath(data.visibleMathCourses, readVisibleGrades())));
-      }
-      if (data.hidden && typeof data.hidden === "object") {
-        const fields = Array.isArray(data.hidden.fields)
-          ? [...new Set(data.hidden.fields.filter((x) => typeof x === "string"))]
-          : [];
-        const items = Array.isArray(data.hidden.items)
-          ? [...new Set(data.hidden.items.filter((x) => typeof x === "string"))]
-          : [];
-        safeSet(KEYS.hidden, JSON.stringify({ taxonomy: 2, fields, items }));
-      }
-      if (data.grouping === "grade" || data.grouping === "field") {
-        safeSet(KEYS.grouping, data.grouping);
-      }
-      if (typeof data.plainMath === "boolean") {
-        safeSet(KEYS.plainMath, data.plainMath ? "true" : "false");
-      }
-      if (Array.isArray(data.practiceSolved)) {
-        safeSet(KEYS.practiceSolved, JSON.stringify([...new Set(data.practiceSolved.filter((x) => typeof x === "string"))]));
-      }
-      if (data.colorRecall && typeof data.colorRecall === "object" && !Array.isArray(data.colorRecall)) {
-        const clean = {};
-        for (const [k, v] of Object.entries(data.colorRecall)) {
-          if (v === "known" || v === "again") clean[k] = v;
-        }
-        safeSet(KEYS.colorRecall, JSON.stringify(clean));
-      }
-      if (data.stageChosen === true) {
-        safeSet(KEYS.stageChosen, "true");
-      }
-    } finally {
-      suppressSyncNotify = false;
-    }
-  }
-
   globalThis.VisibilitySettings = {
     KEYS,
     isStorageRestricted: () => storageRestricted,
@@ -641,8 +554,6 @@
     isEntryAllowedByGradeCourse,
     isEntryVisible,
     getSnapshot,
-    exportProgressState,
-    importProgressState,
     renderVisibilityDialog,
     renderHiddenDialog
   };

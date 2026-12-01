@@ -34,9 +34,50 @@
     "coral-fill": "rgba(255, 158, 128, 0.20)"
   };
 
+  // ライトモード用の配色（同じ色名を白地で読める濃さに置き換える）
+  const LIGHT_COLORS = {
+    text: "#1e293b",
+    muted: "#475569",
+    dim: "#8a94a6",
+    green: "#4d7c0f",
+    blue: "#3451b2",
+    purple: "#a21caf",
+    amber: "#b45309",
+    red: "#dc2626",
+    teal: "#0f766e",
+    rose: "#be123c",
+    orange: "#c2410c",
+    sky: "#0369a1",
+    lime: "#4d7c0f",
+    cyan: "#0e7490",
+    coral: "#d9480f",
+    transparent: "rgba(0,0,0,0)",
+    "green-fill": "rgba(101, 163, 13, 0.18)",
+    "blue-fill": "rgba(52, 81, 178, 0.14)",
+    "purple-fill": "rgba(162, 28, 175, 0.13)",
+    "amber-fill": "rgba(217, 119, 6, 0.16)",
+    "red-fill": "rgba(220, 38, 38, 0.13)",
+    "teal-fill": "rgba(15, 118, 110, 0.14)",
+    "rose-fill": "rgba(190, 18, 60, 0.12)",
+    "orange-fill": "rgba(194, 65, 12, 0.13)",
+    "sky-fill": "rgba(3, 105, 161, 0.13)",
+    "lime-fill": "rgba(101, 163, 13, 0.16)",
+    "cyan-fill": "rgba(14, 116, 144, 0.13)",
+    "coral-fill": "rgba(217, 72, 15, 0.13)"
+  };
+  const THEMES = {
+    dark: { colors: COLORS, background: "#10131e", grid: "rgba(255, 255, 255, 0.035)" },
+    light: { colors: LIGHT_COLORS, background: "#ffffff", grid: "rgba(15, 23, 42, 0.05)" }
+  };
+  let activeColors = COLORS;
+
+  function currentTheme() {
+    return document.documentElement.dataset.theme === "light" ? THEMES.light : THEMES.dark;
+  }
+
   function resolveColor(name, fallback) {
     if (!name) return fallback;
-    if (Object.prototype.hasOwnProperty.call(COLORS, name)) return COLORS[name];
+    if (Object.prototype.hasOwnProperty.call(activeColors, name)) return activeColors[name];
     return name;
   }
 
@@ -62,14 +103,18 @@
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const theme = currentTheme();
+    activeColors = theme.colors;
+    const COLORS = theme.colors; // この関数内の既定色（text など）もテーマに合わせる
+
     ctx.save();
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
-    ctx.fillStyle = "#10131e";
+    ctx.fillStyle = theme.background;
     ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
     // Subtle grid backdrop for spatial reference
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
+    ctx.strokeStyle = theme.grid;
     ctx.lineWidth = 1;
     for (let x = 40; x < LOGICAL_WIDTH; x += 40) {
       ctx.beginPath();

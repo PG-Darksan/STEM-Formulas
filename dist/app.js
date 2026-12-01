@@ -279,7 +279,7 @@
     if (!englishFrameLoaded) {
       englishFrameLoaded = true;
       // 学習モードでは枠を画面の高さに合わせ、枠内スクロール＋操作ボタンの画面下固定にする
-      frame.src = "./english/index.html?embedded=1&layout=viewport";
+      frame.src = "./english/index.html?embedded=1&layout=viewport&v=4";
     } else if (frame.contentWindow) {
       try {
         frame.contentWindow.postMessage({ type: "eijuku-ping-height" }, "*");
@@ -2820,10 +2820,6 @@
         if (frame && Number.isFinite(h) && h > 0) {
           frame.style.height = `${Math.max(540, Math.min(20000, Math.ceil(h)))}px`;
         }
-      } else if (data.type === "eijuku-progress-changed") {
-        if (globalThis.CloudAccount && typeof globalThis.CloudAccount.notifyLocalChange === "function") {
-          globalThis.CloudAccount.notifyLocalChange(data.key || "english");
-        }
       }
     });
 
@@ -2897,10 +2893,6 @@
     }
 
     renderAll();
-
-    if (globalThis.CloudAccount && typeof globalThis.CloudAccount.init === "function") {
-      globalThis.CloudAccount.init();
-    }
   }
 
   globalThis.FormulaAtlasApp = {

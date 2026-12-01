@@ -25,6 +25,7 @@
   --radius-sm: 8px;
   --shadow-card: 0 1px 3px rgba(24, 38, 59, 0.06), 0 8px 24px rgba(24, 38, 59, 0.04);
   --sidebar-width: 244px;
+  --bar-bg: rgba(255, 255, 255, 0.96); /* 画面下に固定する操作バーの背景 */
   --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
   --font-serif-en: Georgia, "Times New Roman", "Liberation Serif", serif;
 }
@@ -1797,7 +1798,7 @@ html.is-viewport-layout #quiz-active-panel .quiz-footer-actions {
   z-index: 30;
   margin: 0;
   padding: 12px max(16px, calc((100vw - var(--sidebar-width) - 820px) / 2)) calc(12px + env(safe-area-inset-bottom, 0px));
-  background: rgba(16, 19, 30, 0.96);
+  background: var(--bar-bg);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--border-strong);

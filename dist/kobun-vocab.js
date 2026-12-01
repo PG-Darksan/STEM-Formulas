@@ -43,9 +43,6 @@
     } catch {
       // ignore
     }
-    if (globalThis.CloudAccount && typeof globalThis.CloudAccount.notifyLocalChange === "function") {
-      globalThis.CloudAccount.notifyLocalChange(STORAGE_KEY);
-    }
   }
 
   function setWordStatus(id, status) {

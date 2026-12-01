@@ -1,4 +1,29 @@
 "use strict";
+// 表示テーマ：総合学習帳と同じ設定（formula-atlas.theme.v1：dark / light / system）に合わせる。
+// 単体ページでも埋め込みでも同じオリジンのため保存領域を共有でき、切り替えると即座に追従する。
+(function () {
+  const THEME_KEY = "formula-atlas.theme.v1";
+  const lightQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+  function applyTheme() {
+    let pref = null;
+    try {
+      pref = window.localStorage.getItem(THEME_KEY);
+    } catch {
+      pref = null;
+    }
+    const light = pref === "light" || (pref === "system" && lightQuery && lightQuery.matches);
+    document.documentElement.classList.toggle("theme-light", Boolean(light));
+  }
+  applyTheme();
+  window.addEventListener("storage", (event) => {
+    if (event.key === THEME_KEY || event.key === null) applyTheme();
+  });
+  if (lightQuery) {
+    if (typeof lightQuery.addEventListener === "function") lightQuery.addEventListener("change", applyTheme);
+    else if (typeof lightQuery.addListener === "function") lightQuery.addListener(applyTheme);
+  }
+})();
+
 (function () {
   const params = new URLSearchParams(window.location.search || "");
   const isEmbedded = params.get("embedded") === "1" || window.self !== window.top;
