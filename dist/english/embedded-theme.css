@@ -205,7 +205,30 @@ html.is-embedded .mobile-footer-links {
   justify-content: flex-end;
 }
 
+/* 画面の高さに合わせた埋め込み（学習モード）：枠内でスクロールする */
+html.is-embedded.is-viewport-layout,
+html.is-embedded.is-viewport-layout body {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+html.is-embedded.is-viewport-layout body {
+  min-height: 100%;
+}
+/* 枠いっぱいに表示するため左右の余白はこちらで確保する */
+html.is-embedded.is-viewport-layout .app-shell {
+  padding: 0 16px;
+}
+@media (max-width: 440px) {
+  html.is-embedded.is-viewport-layout .app-shell {
+    padding: 0 10px;
+  }
+}
+
 @media (max-width: 640px) {
+  /* スマホでは上のメニューで現在の画面が分かるため見出しを省き、カードを上に詰める */
+  html.is-embedded .header-title-wrap {
+    display: none;
+  }
   html.is-embedded .app-header {
     padding: 10px 0;
     flex-wrap: wrap;

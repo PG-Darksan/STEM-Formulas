@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>入試英単語 — 総合学習帳</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="embedded-theme.css?v=2">
-  <script src="embed-bridge.js?v=2"></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="embedded-theme.css?v=3">
+  <script src="embed-bridge.js?v=3"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -160,8 +160,12 @@
             </div>
 
             <div class="meaning-block">
-              <p class="section-caption">日本語の意味</p>
+              <div class="meaning-head">
+                <p class="section-caption">日本語の意味</p>
+                <button type="button" class="btn btn-subtle btn-sm" id="card-toggle-meaning-btn" aria-pressed="false" title="意味と和訳を隠し、思い出してから確認する暗記モード">意味を隠す</button>
+              </div>
               <p class="meaning-text" id="card-meaning"></p>
+              <button type="button" class="meaning-reveal-btn" id="card-reveal-meaning-btn" hidden>意味を思い出してからタップ（意味を表示）</button>
             </div>
 
             <div class="example-block">
@@ -184,6 +188,8 @@
                 <p class="source-meta" id="card-translation-source" hidden></p>
               </div>
             </div>
+
+            <p class="swipe-hint">カードを左右にスワイプしても前後の単語へ移動できます</p>
 
             <div class="study-actions">
               <button type="button" class="btn btn-secondary" id="card-prev-btn">前の単語</button>
@@ -328,6 +334,7 @@
                 <span class="badge badge-level" id="quiz-q-level"></span>
               </div>
               <div class="quiz-top-controls">
+                <button type="button" class="btn btn-subtle btn-sm" id="quiz-abort-btn">設定に戻る</button>
                 <button type="button" class="auto-speak-toggle" id="quiz-active-mute-btn" aria-pressed="false" title="出題時の自動読み上げを切り替えます">
                   <span class="auto-speak-icon" aria-hidden="true">🔊</span>
                   <span class="auto-speak-label">自動読み上げ ON</span>
@@ -354,8 +361,7 @@
             </div>
 
             <div class="quiz-footer-actions">
-              <button type="button" class="btn btn-subtle" id="quiz-abort-btn">設定に戻る</button>
-              <button type="button" class="btn btn-primary" id="quiz-next-btn" hidden>次の問題</button>
+              <button type="button" class="btn btn-primary" id="quiz-next-btn" disabled>次の問題</button>
             </div>
           </article>
 
@@ -511,7 +517,7 @@
 
   <script defer src="data/expressions.js"></script>
   <script defer src="listening.js"></script>
-  <script defer src="quiz.js?v=2"></script>
-  <script defer src="app.js?v=2"></script>
+  <script defer src="quiz.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
 </body>
 </html>

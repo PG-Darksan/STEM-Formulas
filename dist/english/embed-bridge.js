@@ -5,6 +5,10 @@
   if (!isEmbedded) return;
 
   document.documentElement.classList.add("is-embedded");
+  // 親アプリが枠を画面の高さに合わせるとき（学習モード）は枠内をスクロールし、操作ボタンを画面下に固定する
+  if (params.get("layout") === "viewport") {
+    document.documentElement.classList.add("is-viewport-layout");
+  }
 
   // 埋め込み時は出典リンクを別タブで開く
   document.addEventListener("DOMContentLoaded", () => {

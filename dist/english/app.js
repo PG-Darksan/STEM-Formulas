@@ -3,6 +3,7 @@
   'use strict';
 
   const STUDY_STORAGE_KEY = 'eijuku-study-v1';
+  const PREFS_STORAGE_KEY = 'eijuku-study-prefs-v1'; // 端末ごとの表示設定（意味を隠す など）
   const PROMO_STORAGE_KEY = 'eijuku-promo-v1';
   const PROMO_DISMISS_MS = 6 * 60 * 60 * 1000; // 6 hours
   const LIST_PAGE_SIZE = 25;
@@ -58,6 +59,9 @@
     studyKind: 'word',
     studyIndex: 0,
     hideTranslation: false, // memory only (resets on reload)
+    hideMeaning: false, // 意味と和訳を隠して思い出してから確認する（端末に保存）
+    meaningRevealed: false, // 現在のカードで意味を表示したか
+    lastStudyKey: null,
     studyRate: 1.0,
     autoSpeakDisabled: false,
 
@@ -198,6 +202,20 @@
       state.storageAvailable = false;
       if (els.storageWarning) els.storageWarning.hidden = false;
       return false;
+    }
+  }
+
+  function loadPrefs() {
+    const raw = readStorage(PREFS_STORAGE_KEY);
+    state.hideMeaning = Boolean(raw && raw.hideMeaning);
+  }
+
+  function savePrefs() {
+    if (!state.storageAvailable) return;
+    try {
+      global.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({ hideMeaning: state.hideMeaning }));
+    } catch {
+      // ignore
     }
   }
 
@@ -1144,6 +1162,11 @@
     state.studyIndex = Math.min(Math.max(0, state.studyIndex), kindList.length - 1);
     const item = kindList[state.studyIndex];
     persistCurrentStudyItem(item);
+    if (state.lastStudyKey !== item.key) {
+      state.lastStudyKey = item.key;
+      state.meaningRevealed = false;
+    }
+    const meaningHidden = state.hideMeaning && !state.meaningRevealed;
 
     // Kind tabs
     els.studyKindBtns.forEach((btn) => {
@@ -1191,8 +1214,13 @@
       els.cardIpa.hidden = true;
     }
 
-    // Meaning
+    // Meaning（「意味を隠す」中は思い出してからタップで表示）
     els.cardMeaning.textContent = item.meaning;
+    els.cardMeaning.hidden = meaningHidden;
+    els.cardRevealMeaningBtn.hidden = !meaningHidden;
+    els.cardToggleMeaningBtn.textContent = state.hideMeaning ? '意味を常に表示' : '意味を隠す';
+    els.cardToggleMeaningBtn.setAttribute('aria-pressed', String(state.hideMeaning));
+    els.cardToggleMeaningBtn.classList.toggle('is-active', state.hideMeaning);
 
     // Example & highlight
     renderHighlightedExample(els.cardExample, item.example, item.word);
@@ -1203,7 +1231,7 @@
     els.cardToggleTranslationBtn.disabled = !hasTranslation;
     els.cardToggleTranslationBtn.textContent = state.hideTranslation ? '和訳を表示' : '和訳を隠す';
 
-    if (hasTranslation && !state.hideTranslation) {
+    if (hasTranslation && !state.hideTranslation && !meaningHidden) {
       els.cardTranslationWrap.hidden = false;
       els.cardTranslation.textContent = item.translation;
       renderSourceMeta(
@@ -1235,6 +1263,8 @@
     els.cardNextBtn.textContent = `次の${kindLabel}`;
     els.cardPrevBtn.disabled = state.studyIndex <= 0;
     els.cardNextBtn.disabled = state.studyIndex >= kindList.length - 1;
+    // 中央のボタンは同じ位置のまま「意味を見る」→「覚えた」と切り替わる
+    els.cardKnownBtn.textContent = meaningHidden ? '意味を見る' : '覚えた';
 
     if (autoSpeak) {
       speakAutoWord(item.word, 'card-word', els.cardSpeakWordBtn);
@@ -1265,6 +1295,16 @@
     }
   }
 
+  // 下へスクロールして例文を読んだ後でも、次のカードは見出し語から表示する
+  function ensureStudyCardVisible() {
+    if (!els.studyCard) return;
+    const rect = els.studyCard.getBoundingClientRect();
+    if (rect.top < 0) {
+      // scrollIntoView は親ページまでスクロールさせるため、この画面の中だけを動かす
+      global.scrollTo(0, Math.max(0, rect.top + global.scrollY - 8));
+    }
+  }
+
   function moveStudyCard(delta) {
     const kindList = state.byKind[state.studyKind] || [];
     const target = state.studyIndex + delta;
@@ -1272,6 +1312,13 @@
     state.studyIndex = target;
     if (state.autoSpeakDisabled) stopSharedSpeech();
     renderStudyView({ autoSpeak: true });
+    ensureStudyCardVisible();
+  }
+
+  function revealMeaning() {
+    if (!state.hideMeaning || state.meaningRevealed) return;
+    state.meaningRevealed = true;
+    renderStudyView();
   }
 
   function markCurrentKnown() {
@@ -1289,6 +1336,7 @@
     }
     if (!moved || state.autoSpeakDisabled) stopSharedSpeech();
     renderStudyView({ autoSpeak: moved });
+    ensureStudyCardVisible();
   }
 
   function toggleFavoriteByKey(key) {
@@ -1496,6 +1544,7 @@
     }
 
     state.activeView = viewName;
+    document.documentElement.dataset.activeView = viewName;
     els.pageHeading.textContent = VIEW_TITLES[viewName];
 
     els.navItems.forEach((btn) => {
@@ -1600,13 +1649,49 @@
 
     els.cardPrevBtn.addEventListener('click', () => moveStudyCard(-1));
     els.cardNextBtn.addEventListener('click', () => moveStudyCard(1));
-    els.cardKnownBtn.addEventListener('click', markCurrentKnown);
+    els.cardKnownBtn.addEventListener('click', () => {
+      if (state.hideMeaning && !state.meaningRevealed) {
+        revealMeaning();
+      } else {
+        markCurrentKnown();
+      }
+    });
+
+    els.cardToggleMeaningBtn.addEventListener('click', () => {
+      state.hideMeaning = !state.hideMeaning;
+      state.meaningRevealed = false;
+      savePrefs();
+      renderStudyView();
+    });
+    els.cardRevealMeaningBtn.addEventListener('click', revealMeaning);
+
+    // カードを左右にスワイプして前後の単語へ（縦スクロールとは区別する）
+    let swipeStart = null;
+    els.studyCard.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) {
+        swipeStart = null;
+        return;
+      }
+      const t = e.touches[0];
+      swipeStart = { x: t.clientX, y: t.clientY, time: Date.now() };
+    }, { passive: true });
+    els.studyCard.addEventListener('touchend', (e) => {
+      if (!swipeStart || !e.changedTouches.length) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - swipeStart.x;
+      const dy = t.clientY - swipeStart.y;
+      const dt = Date.now() - swipeStart.time;
+      swipeStart = null;
+      if (dt > 800 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      moveStudyCard(dx < 0 ? 1 : -1);
+    }, { passive: true });
 
     // Keyboard navigation on study view
     document.addEventListener('keydown', (e) => {
       if (state.status !== 'ready' || state.activeView !== 'study') return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const isRevealKey = (e.key === ' ' || e.key === 'Enter') && state.hideMeaning && !state.meaningRevealed;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && !isRevealKey) return;
 
       const active = document.activeElement;
       if (active) {
@@ -1624,6 +1709,10 @@
       }
 
       e.preventDefault();
+      if (isRevealKey) {
+        revealMeaning();
+        return;
+      }
       moveStudyCard(e.key === 'ArrowLeft' ? -1 : 1);
     });
 
@@ -1785,6 +1874,9 @@
       cardPrevBtn: document.getElementById('card-prev-btn'),
       cardKnownBtn: document.getElementById('card-known-btn'),
       cardNextBtn: document.getElementById('card-next-btn'),
+      studyCard: document.getElementById('study-card'),
+      cardToggleMeaningBtn: document.getElementById('card-toggle-meaning-btn'),
+      cardRevealMeaningBtn: document.getElementById('card-reveal-meaning-btn'),
 
       listSearchInput: document.getElementById('list-search-input'),
       listKindSelect: document.getElementById('list-kind-select'),
@@ -1801,6 +1893,8 @@
     initSharedAudio();
     detectStorage();
     loadStudyStorage();
+    loadPrefs();
+    document.documentElement.dataset.activeView = state.activeView;
     bindEvents();
     renderAutoSpeakToggles();
     initPromoAds();

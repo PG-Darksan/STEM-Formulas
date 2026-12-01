@@ -377,17 +377,22 @@
       cEl.textContent = `観察条件：${card.condition}`;
       fc.append(fEl, nEl, cEl);
 
+      // 操作ボタンはカードの内容に関係なく画面下の同じ位置に固定（答えを見る → 要復習／覚えた が同じ場所に出る）
+      const bar = document.createElement("div");
+      bar.className = "study-action-bar";
+      const barMain = [];
+
       if (!viewState.revealed) {
         const revealBtn = document.createElement("button");
         revealBtn.type = "button";
-        revealBtn.className = "btn btn-accent";
+        revealBtn.className = "btn btn-accent study-action-main";
         revealBtn.id = "color-reveal-btn";
         revealBtn.textContent = "答えを見る";
         revealBtn.addEventListener("click", () => {
           viewState.revealed = true;
           render(container, callbacks);
         });
-        fc.appendChild(revealBtn);
+        barMain.push(revealBtn);
       } else {
         const ans = document.createElement("div");
         ans.className = "color-answer-box";
@@ -414,11 +419,6 @@
         swRow.append(sw, colorText);
         ans.appendChild(swRow);
 
-        const rateRow = document.createElement("div");
-        rateRow.style.display = "flex";
-        rateRow.style.gap = "8px";
-        rateRow.style.flexWrap = "wrap";
-
         function rateCard(newStatus) {
           const updatedMap = VS.setColorRecall(card.id, newStatus);
           const nextList = getFilteredCards(updatedMap);
@@ -432,40 +432,46 @@
           }
           viewState.revealed = false;
           render(container, callbacks);
+          scrollCardIntoViewIfAbove(container);
         }
 
         const againBtn = document.createElement("button");
         againBtn.type = "button";
-        againBtn.className = "btn";
+        againBtn.className = "btn study-action-main";
         againBtn.id = "color-rate-again";
         againBtn.textContent = "要復習にする";
         againBtn.addEventListener("click", () => rateCard("again"));
 
         const knownBtn = document.createElement("button");
         knownBtn.type = "button";
-        knownBtn.className = "btn btn-accent";
+        knownBtn.className = "btn btn-accent study-action-main";
         knownBtn.id = "color-rate-known";
         knownBtn.textContent = "覚えた";
         knownBtn.addEventListener("click", () => rateCard("known"));
 
-        rateRow.append(againBtn, knownBtn);
-        ans.appendChild(rateRow);
+        barMain.push(againBtn, knownBtn);
         fc.appendChild(ans);
       }
 
       const navRow = document.createElement("div");
       navRow.className = "practice-footer";
 
-      const prevBtn = document.createElement("button");
-      prevBtn.type = "button";
-      prevBtn.className = "btn btn-sm btn-ghost";
-      prevBtn.textContent = "← 前のカード";
-      prevBtn.disabled = filtered.length <= 1;
-      prevBtn.addEventListener("click", () => {
-        viewState.currentCardId = filtered[(idx - 1 + filtered.length) % filtered.length].id;
+      const goToOffset = (delta) => {
+        if (filtered.length <= 1) return;
+        viewState.currentCardId = filtered[(idx + delta + filtered.length) % filtered.length].id;
         viewState.revealed = false;
         render(container, callbacks);
-      });
+        scrollCardIntoViewIfAbove(container);
+      };
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "btn study-action-side";
+      prevBtn.id = "color-prev-btn";
+      prevBtn.textContent = "← 前";
+      prevBtn.setAttribute("aria-label", "前のカード");
+      prevBtn.disabled = filtered.length <= 1;
+      prevBtn.addEventListener("click", () => goToOffset(-1));
 
       const shufBtn = document.createElement("button");
       shufBtn.type = "button";
@@ -494,17 +500,42 @@
 
       const nextBtn = document.createElement("button");
       nextBtn.type = "button";
-      nextBtn.className = "btn btn-sm btn-ghost";
-      nextBtn.textContent = "次のカード →";
+      nextBtn.className = "btn study-action-side";
+      nextBtn.id = "color-next-btn";
+      nextBtn.textContent = "次 →";
+      nextBtn.setAttribute("aria-label", "次のカード");
       nextBtn.disabled = filtered.length <= 1;
-      nextBtn.addEventListener("click", () => {
-        viewState.currentCardId = filtered[(idx + 1) % filtered.length].id;
-        viewState.revealed = false;
-        render(container, callbacks);
-      });
+      nextBtn.addEventListener("click", () => goToOffset(1));
 
-      navRow.append(prevBtn, shufBtn, nextBtn);
+      navRow.classList.add("is-centered");
+      navRow.append(shufBtn);
       fc.appendChild(navRow);
+
+      const mainGroup = document.createElement("div");
+      mainGroup.className = "study-action-group";
+      mainGroup.append(...barMain);
+      bar.append(prevBtn, mainGroup, nextBtn);
+      fc.appendChild(bar);
+
+      // カードを左右にスワイプして前後のカードへ（縦スクロールとは区別する）
+      let swipeStart = null;
+      fc.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1 || e.target.closest(".study-action-bar")) {
+          swipeStart = null;
+          return;
+        }
+        swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: Date.now() };
+      }, { passive: true });
+      fc.addEventListener("touchend", (e) => {
+        if (!swipeStart || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - swipeStart.x;
+        const dy = e.changedTouches[0].clientY - swipeStart.y;
+        const dt = Date.now() - swipeStart.time;
+        swipeStart = null;
+        if (dt > 800 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+        goToOffset(dx < 0 ? 1 : -1);
+      }, { passive: true });
+
       panel.appendChild(fc);
     } else {
       // 色一覧モード
@@ -580,6 +611,31 @@
       // ignore
     }
   }
+
+  // 下へスクロールしていても、次のカードはカードの先頭から表示する
+  function scrollCardIntoViewIfAbove(container) {
+    const el = container && container.querySelector(".flashcard");
+    if (el && el.getBoundingClientRect().top < 64) {
+      el.scrollIntoView({ block: "start" });
+    }
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (viewState.mode !== "card" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector("dialog[open]")) return;
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON") return;
+    const main = document.getElementById("main-content");
+    if (!main || main.hidden || !main.querySelector(".flashcard")) return;
+    let target = null;
+    if (e.key === "ArrowLeft") target = main.querySelector("#color-prev-btn");
+    else if (e.key === "ArrowRight") target = main.querySelector("#color-next-btn");
+    else if (e.key === " " || e.key === "Enter") target = main.querySelector("#color-reveal-btn");
+    if (target && !target.disabled) {
+      e.preventDefault();
+      target.click();
+    }
+  });
 
   function focusSearchInList(container, callbacks) {
     viewState.mode = "list";

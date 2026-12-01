@@ -278,7 +278,8 @@
     if (!frame) return;
     if (!englishFrameLoaded) {
       englishFrameLoaded = true;
-      frame.src = "./english/index.html?embedded=1";
+      // 学習モードでは枠を画面の高さに合わせ、枠内スクロール＋操作ボタンの画面下固定にする
+      frame.src = "./english/index.html?embedded=1&layout=viewport";
     } else if (frame.contentWindow) {
       try {
         frame.contentWindow.postMessage({ type: "eijuku-ping-height" }, "*");
@@ -2235,8 +2236,13 @@
     const isFocus = Boolean(activity);
     const wasFocus = document.body.classList.contains("is-focus-mode");
     document.body.classList.toggle("is-focus-mode", isFocus);
+    // 英単語アプリは枠内でスクロールするため、親ページ自体はスクロールさせない
+    document.documentElement.classList.toggle("is-vocab-focus", isFocus && activity.id === "vocab");
     const bar = document.getElementById("focus-bar");
-    if (bar) bar.hidden = !isFocus;
+    if (bar) {
+      bar.hidden = !isFocus;
+      if (isFocus) document.documentElement.style.setProperty("--focus-bar-h", `${bar.offsetHeight}px`);
+    }
     const titleEl = document.getElementById("focus-title");
     if (titleEl) titleEl.textContent = isFocus ? activity.title : "";
     state.focusActivity = isFocus ? activity.id : null;
@@ -2763,7 +2769,11 @@
     // 学習モード：終了ボタン／モジュール内の表示切替（4択・暗記カード・問題演習）に追従
     const focusExitBtn = document.getElementById("focus-exit-btn");
     if (focusExitBtn) focusExitBtn.addEventListener("click", exitFocusMode);
-    document.addEventListener("study-activity-change", () => syncFocusMode());
+    // 各学習ツールが自分で再描画したときも、学習モードと数式の幅合わせを追従させる
+    document.addEventListener("study-activity-change", () => {
+      syncFocusMode();
+      scheduleFitFormulas(document.getElementById("main-content"));
+    });
 
     // トップへ戻るフローティングボタン
     const backToTopBtn = document.getElementById("back-to-top-btn");
@@ -2782,7 +2792,13 @@
     let resizeFitTimer = 0;
     window.addEventListener("resize", () => {
       clearTimeout(resizeFitTimer);
-      resizeFitTimer = setTimeout(() => scheduleFitFormulas(), 100);
+      resizeFitTimer = setTimeout(() => {
+        scheduleFitFormulas();
+        const focusBar = document.getElementById("focus-bar");
+        if (focusBar && !focusBar.hidden) {
+          document.documentElement.style.setProperty("--focus-bar-h", `${focusBar.offsetHeight}px`);
+        }
+      }, 100);
     });
     document.addEventListener("toggle", () => scheduleFitFormulas(), true);
     if (document.fonts && document.fonts.ready) {

@@ -391,7 +391,9 @@
 
     els.feedback.hidden = true;
     els.feedback.className = 'quiz-feedback';
-    els.nextBtn.hidden = true;
+    // 「次の問題」は画面下の同じ位置に出したまま、解答するまでは押せないようにする
+    els.nextBtn.hidden = false;
+    els.nextBtn.disabled = true;
     els.nextBtn.textContent = session.currentIdx + 1 >= total ? '結果を見る' : '次の問題';
 
     app.speakAutoWord(q.item.word, 'quiz-prompt', els.speakWordBtn);
@@ -440,7 +442,12 @@
 
     els.feedback.hidden = false;
     els.nextBtn.hidden = false;
-    els.nextBtn.focus();
+    els.nextBtn.disabled = false;
+    try {
+      els.nextBtn.focus({ preventScroll: true });
+    } catch {
+      els.nextBtn.focus();
+    }
   }
 
   function handleNextOrFinish() {
@@ -454,6 +461,12 @@
         app.stopSharedSpeech(true);
       }
       renderActiveQuestion();
+      // 解説を読むために下へスクロールしていても、次の問題は先頭から表示する
+      const panel = document.getElementById('quiz-active-panel');
+      if (panel) {
+        const top = panel.getBoundingClientRect().top;
+        if (top < 0) window.scrollTo(0, Math.max(0, top + window.scrollY - 8));
+      }
       return;
     }
 

@@ -549,23 +549,42 @@
         <p><strong>${escapeHtml(q.target.word)}</strong>（${escapeHtml(q.target.kanji)}）：${escapeHtml(q.target.meanings)}</p>
         <p><strong>核・覚え方：</strong>${escapeHtml(q.target.core)}</p>
         <p><strong>例文：</strong>${escapeHtml(q.target.example)}</p>
-        <div class="kobun-explain-next">
-          <button type="button" class="btn btn-primary" id="kv-next-btn">${uiState.quizIndex + 1 < totalQ ? "次の問題へ →" : "結果を見る"}</button>
-        </div>
       `;
-      exp.querySelector("#kv-next-btn").addEventListener("click", () => {
-        if (uiState.quizIndex + 1 < totalQ) {
-          uiState.quizIndex++;
-          uiState.quizSelected = null;
-        } else {
-          uiState.quizFinished = true;
-        }
-        render(container);
-      });
       card.appendChild(exp);
     }
 
+    // 「次の問題へ」は解説の長さに関係なく画面下の同じ位置に固定（解答するまでは押せない）
+    const isLast = uiState.quizIndex + 1 >= totalQ;
+    const bar = document.createElement("div");
+    bar.className = "study-action-bar";
+    bar.innerHTML = `
+      <span class="study-action-progress">${uiState.quizIndex + 1} / ${totalQ}</span>
+      <button type="button" class="btn btn-accent study-action-main" id="kv-next-btn"${answered ? "" : " disabled"}>
+        ${answered ? (isLast ? "結果を見る" : "次の問題へ →") : "選択肢を選んでください"}
+      </button>
+    `;
+    bar.querySelector("#kv-next-btn").addEventListener("click", () => {
+      if (uiState.quizSelected === null) return;
+      if (!isLast) {
+        uiState.quizIndex++;
+        uiState.quizSelected = null;
+      } else {
+        uiState.quizFinished = true;
+      }
+      render(container);
+      scrollIntoViewIfAbove(container.querySelector(".kobun-quiz-card, .kobun-quiz-result"));
+    });
+    card.appendChild(bar);
+
     wrap.appendChild(card);
+  }
+
+  // 解説を読むために下へスクロールしていても、次の問題は先頭から表示する
+  function scrollIntoViewIfAbove(el) {
+    if (!el) return;
+    if (el.getBoundingClientRect().top < 64) {
+      el.scrollIntoView({ block: "start" });
+    }
   }
 
   // クイズ中のキーボード操作（1〜4キーで解答、Enter/Spaceで次の問題へ）

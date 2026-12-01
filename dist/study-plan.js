@@ -426,18 +426,19 @@
     });
     selLabel.appendChild(sel);
 
-    const nextBtn = document.createElement("button");
-    nextBtn.type = "button";
-    nextBtn.className = "btn btn-sm";
-    nextBtn.textContent = "次の問題 →";
-    nextBtn.disabled = displayList.length <= 1;
-    nextBtn.addEventListener("click", () => {
-      planState.selectedProblemId = displayList[(idx + 1) % displayList.length].id;
-      render(panel.parentElement, ctx);
-    });
-
-    selectBar.append(selLabel, nextBtn);
+    selectBar.append(selLabel);
     panel.appendChild(selectBar);
+
+    const goToOffset = (delta) => {
+      if (displayList.length <= 1) return;
+      const container = panel.parentElement; // パネルは描画後に親へ追加されるため、押した時点で取得する
+      if (!container) return;
+      planState.selectedProblemId = displayList[(idx + delta + displayList.length) % displayList.length].id;
+      render(container, ctx);
+      // 解説を読むために下へスクロールしていても、次の問題は先頭から表示する
+      const cardEl = container.querySelector(".practice-card");
+      if (cardEl && cardEl.getBoundingClientRect().top < 64) cardEl.scrollIntoView({ block: "start" });
+    };
 
     // 問題カード本体
     const card = document.createElement("article");
@@ -535,22 +536,44 @@
       card.appendChild(relWrap);
     }
 
-    // 自己評価ボタン
-    const footer = document.createElement("div");
-    footer.className = "practice-footer";
+    // 自己評価と前後の移動は、問題や解説の長さに関係なく画面下の同じ位置に固定
+    const bar = document.createElement("div");
+    bar.className = "study-action-bar";
+
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "btn study-action-side";
+    prevBtn.id = "practice-prev-btn";
+    prevBtn.textContent = "← 前";
+    prevBtn.setAttribute("aria-label", "前の問題");
+    prevBtn.disabled = displayList.length <= 1;
+    prevBtn.addEventListener("click", () => goToOffset(-1));
 
     const markBtn = document.createElement("button");
     markBtn.type = "button";
     markBtn.id = "practice-toggle-solved";
-    markBtn.className = isSolved ? "btn btn-ghost" : "btn btn-accent";
+    markBtn.className = (isSolved ? "btn btn-ghost" : "btn btn-accent") + " study-action-main";
     markBtn.textContent = isSolved ? "解けた印を外す" : "解けたと記録";
     markBtn.addEventListener("click", () => {
       VS.setPracticeSolved(problem.id, !isSolved);
       render(panel.parentElement, ctx);
     });
 
-    footer.appendChild(markBtn);
-    card.appendChild(footer);
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "btn study-action-side";
+    nextBtn.id = "practice-next-btn";
+    nextBtn.textContent = "次 →";
+    nextBtn.setAttribute("aria-label", "次の問題");
+    nextBtn.disabled = displayList.length <= 1;
+    nextBtn.addEventListener("click", () => goToOffset(1));
+
+    const posLabel = document.createElement("span");
+    posLabel.className = "study-action-progress";
+    posLabel.textContent = `${idx + 1} / ${displayList.length}`;
+
+    bar.append(prevBtn, posLabel, markBtn, nextBtn);
+    card.appendChild(bar);
     panel.appendChild(card);
   }
 
