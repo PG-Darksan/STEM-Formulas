@@ -264,7 +264,9 @@
     lastUndoAction: null,
     studyMask: false,
     lastRenderedIds: [],
-    prevStudyState: { view: "formulas", subject: "math", course: "all" }
+    prevStudyState: { view: "formulas", subject: "math", course: "all" },
+    focusActivity: null, // 学習モード中の学習内容（null なら通常表示）
+    lastNonFocus: null // 学習モードに入る直前の画面（英単語アプリを終えたときの戻り先）
   };
 
   let catalog = null;
@@ -543,9 +545,6 @@
     return false;
   }
 
-  const MIDDLE_ONLY_SUBJECTS = new Set(["social-middle"]);
-  const HIGH_ONLY_SUBJECTS = new Set(["japanese-history", "world-history", "geography", "civics", "info"]);
-
   function getStageVisibility(snapshot) {
     return VS.getStageMode(snapshot);
   }
@@ -559,61 +558,87 @@
     chooser.hidden = !(listLikeView && !state.savedOnly && mode === "all" && !VS.readStageChosen());
   }
 
-  function applyStageVisibility(snapshot) {
+  // 学年・科目の表示設定で残る項目数（分野・項目の個別非表示は含めない）を教科・科目ごとに数える
+  function computeAllowedCounts(snapshot) {
+    const bySubject = new Map();
+    const byCourse = new Map();
+    for (const list of [catalog.formulas, catalog.terms]) {
+      for (const it of list) {
+        if (!VS.isEntryAllowedByGradeCourse(it, snapshot.visibleGrades, snapshot.hiddenCourses)) continue;
+        bySubject.set(it.subject, (bySubject.get(it.subject) || 0) + 1);
+        const key = `${it.subject}::${C.resolveCourse(it)}`;
+        byCourse.set(key, (byCourse.get(key) || 0) + 1);
+      }
+    }
+    return { bySubject, byCourse };
+  }
+
+  function isCourseAvailable(subject, courseId, counts) {
+    if (!courseId || courseId === "all") return true;
+    const pair = C.coursePairs[courseId];
+    const ids = pair ? pair.courses : [courseId];
+    return ids.some((cid) => (counts.byCourse.get(`${subject}::${cid}`) || 0) > 0);
+  }
+
+  const ITEM_BASED_VIEWS = new Set(["formulas", "terms", "textbook", "exam"]);
+
+  function applyStageVisibility(snapshot, counts) {
     const { hasMiddle, hasHigh, mode } = getStageVisibility(snapshot);
 
-    // 左サイドバー上部「すべて / 中学 / 高校」ボタンの状態同期
+    // 「中学 / 高校 / すべて」ボタンの状態同期（学年を個別に選んでいる場合はどれも押されていない状態）
     document.querySelectorAll(".stage-btn[data-stage-mode]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.stageMode === mode));
     });
 
-    // 左サイドバー・モバイル上部バーの中学専用／高校専用項目を非表示に連動
-    document.querySelectorAll('[data-level-scope="middle"]').forEach((el) => {
-      el.hidden = !hasMiddle;
+    // 表示する学年・科目に内容が1件もない教科・科目のボタンは隠す（左サイドバー・スマホの教科ボタン）
+    const subjectHasItems = (subj) => (counts.bySubject.get(subj) || 0) > 0;
+    document.querySelectorAll(".side-nav-btn[data-nav]").forEach((btn) => {
+      const nav = btn.dataset.nav;
+      if (SUB_COURSE_NAV_MAP[nav]) {
+        const cfg = SUB_COURSE_NAV_MAP[nav];
+        btn.hidden = !isCourseAvailable(cfg.subject, cfg.course, counts);
+      } else if (C.subjects[nav]) {
+        btn.hidden = !subjectHasItems(nav);
+      }
     });
-    document.querySelectorAll('[data-level-scope="high"]').forEach((el) => {
-      el.hidden = !hasHigh;
+    document.querySelectorAll("[data-subject-btn]").forEach((btn) => {
+      const subj = btn.dataset.subjectBtn;
+      if (C.subjects[subj]) btn.hidden = !subjectHasItems(subj);
     });
 
     // 社会グループ見出しも表示区分に合わせて自動調整
     const socialLabel = document.getElementById("side-nav-social-label");
     if (socialLabel) {
-      if (hasMiddle && hasHigh) {
-        socialLabel.hidden = false;
-        socialLabel.textContent = "社会（中学・高校）";
-      } else if (hasMiddle) {
-        socialLabel.hidden = false;
-        socialLabel.textContent = "社会（中学）";
-      } else if (hasHigh) {
-        socialLabel.hidden = false;
-        socialLabel.textContent = "社会（高校）";
-      } else {
-        socialLabel.hidden = true;
-      }
+      socialLabel.textContent = hasMiddle && hasHigh ? "社会（中学・高校）" : hasMiddle ? "社会（中学）" : "社会（高校）";
     }
+    // 見出しの下の教科がすべて隠れたら見出しも隠す
+    document.querySelectorAll("#side-nav .side-nav-group-label").forEach((label) => {
+      let el = label.nextElementSibling;
+      let anyVisible = false;
+      while (el && !el.classList.contains("side-nav-group-label") && el.tagName !== "HR") {
+        if (el.matches(".side-nav-btn") && !el.hidden) {
+          anyVisible = true;
+          break;
+        }
+        el = el.nextElementSibling;
+      }
+      label.hidden = !anyVisible;
+    });
 
-    // 現在選択中の教科・科目が非表示側になった場合は安全に切替
-    if (!hasMiddle && MIDDLE_ONLY_SUBJECTS.has(state.subject)) {
-      state.subject = "math";
-      state.course = "all";
-      state.field = "all";
-      state.unit = "all";
-    } else if (!hasHigh && HIGH_ONLY_SUBJECTS.has(state.subject)) {
-      state.subject = "math";
-      state.course = "all";
-      state.field = "all";
-      state.unit = "all";
-    }
-    if (state.course !== "all") {
-      const pair = C.coursePairs[state.course];
-      const crsMeta = C.courses[state.course];
-      if (pair && !hasHigh) {
+    // 現在の教科・科目が表示対象から外れた場合は、内容のある教科・科目へ安全に切替
+    if (ITEM_BASED_VIEWS.has(state.view) && state.subject !== "all" && !subjectHasItems(state.subject)) {
+      const fallback = Object.keys(C.subjects).find(subjectHasItems);
+      if (fallback) {
+        state.subject = fallback;
         state.course = "all";
-      } else if (crsMeta && crsMeta.level === "middle" && !hasMiddle) {
-        state.course = "all";
-      } else if (crsMeta && crsMeta.level === "high" && !hasHigh) {
-        state.course = "all";
+        state.field = "all";
+        state.unit = "all";
       }
+    }
+    if (state.course !== "all" && state.subject !== "all" && !isCourseAvailable(state.subject, state.course, counts)) {
+      state.course = "all";
+      state.field = "all";
+      state.unit = "all";
     }
   }
 
@@ -695,7 +720,7 @@
     });
   }
 
-  function renderTopBars(snapshot) {
+  function renderTopBars(snapshot, counts) {
     updateBodySubjectAccent();
 
     const isVocab = state.view === "vocab";
@@ -724,28 +749,8 @@
     const hideCourseBar = isVocab || isTimeline || isOtherApps || state.view === "colors" || state.view === "half-reactions" || state.subject === "all";
     courseBar.hidden = hideCourseBar;
     if (!hideCourseBar) {
-      const stageVis = snapshot ? getStageVisibility(snapshot) : { hasMiddle: true, hasHigh: true };
-      const buttons = (C.subjectCourseButtons[state.subject] || []).filter((b) => {
-        if (b.id === "all") return true;
-        if (b.isPair) {
-          if (!stageVis.hasHigh) return false;
-          const pair = C.coursePairs[b.id];
-          return !snapshot || !pair || pair.courses.some((cid) => snapshot.visibleMathCourses.has(cid));
-        }
-        const meta = C.courses[b.id];
-        if (!meta) return true;
-        if (meta.level === "middle") {
-          if (!stageVis.hasMiddle) return false;
-          if (snapshot && meta.gradeId) return snapshot.visibleGrades.has(meta.gradeId);
-          return true;
-        }
-        if (meta.level === "high") {
-          if (!stageVis.hasHigh) return false;
-          if (snapshot && state.subject === "math") return snapshot.visibleMathCourses.has(b.id);
-          return true;
-        }
-        return true;
-      });
+      // 表示する学年・科目で内容が残る科目だけを並べる（ペアは片方でも残れば表示）
+      const buttons = (C.subjectCourseButtons[state.subject] || []).filter((b) => !counts || isCourseAvailable(state.subject, b.id, counts));
       let prevLevel = null;
       for (const b of buttons) {
         const level = b.id === "all" ? null : (b.isPair ? "high" : (C.courses[b.id] ? C.courses[b.id].level : null));
@@ -817,7 +822,7 @@
     if (clearBtn) clearBtn.hidden = !state.search;
   }
 
-  function renderFilterBar(snapshot) {
+  function renderFilterBar(snapshot, counts) {
     const filterBar = document.getElementById("filter-bar");
     const showFilterBar = state.view === "formulas" || state.view === "terms" || state.view === "textbook";
     filterBar.hidden = !showFilterBar;
@@ -833,7 +838,8 @@
     courseSel.innerHTML = "";
     const courseOpts = state.subject === "all"
       ? [{ id: "all", label: "すべて" }]
-      : (C.subjectCourseButtons[state.subject] || [{ id: "all", label: "すべて" }]);
+      : (C.subjectCourseButtons[state.subject] || [{ id: "all", label: "すべて" }])
+          .filter((o) => !counts || isCourseAvailable(state.subject, o.id, counts));
     for (const o of courseOpts) {
       const opt = document.createElement("option");
       opt.value = o.id;
@@ -2199,6 +2205,75 @@
     scheduleFitFormulas(dialog);
   }
 
+  // ==================== 学習モード（集中表示） ====================
+  // 暗記・演習をしている間はメニュー・教科ボタン・広告などを隠し、学習内容と「学習を終える」だけを表示する
+  function getStudyActivity() {
+    const subjLabel = state.subject !== "all" && C.subjects[state.subject] ? C.subjects[state.subject].label : "全教科";
+    if (state.view === "vocab") {
+      return { id: "vocab", title: "英単語アプリ" };
+    }
+    if (state.view === "formulas" && state.studyMask && !state.savedOnly) {
+      return { id: "mask", title: `${subjLabel}の暗記シート` };
+    }
+    if (state.view === "kobun-vocab" && globalThis.KobunVocabView && typeof globalThis.KobunVocabView.getMode === "function"
+      && globalThis.KobunVocabView.getMode() === "quiz") {
+      return { id: "kobun-quiz", title: "古文単語 4択問題集" };
+    }
+    if (state.view === "colors" && globalThis.ColorStudy && typeof globalThis.ColorStudy.getMode === "function"
+      && globalThis.ColorStudy.getMode() === "card") {
+      return { id: "color-card", title: "無機化合物の色 暗記カード" };
+    }
+    if (state.view === "exam" && globalThis.StudyPlan && typeof globalThis.StudyPlan.getState === "function"
+      && globalThis.StudyPlan.getState().tab === "practice") {
+      return { id: "exam-practice", title: `${subjLabel}の問題演習` };
+    }
+    return null;
+  }
+
+  function syncFocusMode() {
+    const activity = getStudyActivity();
+    const isFocus = Boolean(activity);
+    const wasFocus = document.body.classList.contains("is-focus-mode");
+    document.body.classList.toggle("is-focus-mode", isFocus);
+    const bar = document.getElementById("focus-bar");
+    if (bar) bar.hidden = !isFocus;
+    const titleEl = document.getElementById("focus-title");
+    if (titleEl) titleEl.textContent = isFocus ? activity.title : "";
+    state.focusActivity = isFocus ? activity.id : null;
+    if (!isFocus) {
+      state.lastNonFocus = { view: state.view, subject: state.subject, course: state.course };
+    }
+    if (isFocus !== wasFocus) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function exitFocusMode() {
+    const id = state.focusActivity;
+    if (!id) return;
+    if (id === "vocab") {
+      const back = state.lastNonFocus && state.lastNonFocus.view !== "vocab"
+        ? state.lastNonFocus
+        : { view: "formulas", subject: "english", course: "all" };
+      state.view = back.view;
+      state.subject = back.subject;
+      state.course = back.course;
+      state.field = "all";
+      state.unit = "all";
+      state.savedOnly = false;
+      syncUrlToView(false);
+    } else if (id === "mask") {
+      state.studyMask = false;
+    } else if (id === "kobun-quiz") {
+      globalThis.KobunVocabView.setMode("list");
+    } else if (id === "color-card") {
+      globalThis.ColorStudy.setMode("list");
+    } else if (id === "exam-practice") {
+      globalThis.StudyPlan.setTab("syllabus");
+    }
+    renderAll();
+  }
+
   // ==================== 全体再描画 ====================
   function renderAll() {
     const snapshot = VS.getSnapshot();
@@ -2212,11 +2287,13 @@
       }
     }
 
-    applyStageVisibility(snapshot);
+    const allowedCounts = computeAllowedCounts(snapshot);
+    applyStageVisibility(snapshot, allowedCounts);
     updateSidebarCounts(snapshot);
-    renderTopBars(snapshot);
-    renderFilterBar(snapshot);
+    renderTopBars(snapshot, allowedCounts);
+    renderFilterBar(snapshot, allowedCounts);
     updateStageChooser(snapshot);
+    syncFocusMode();
 
     const main = document.getElementById("main-content");
     const statusEl = document.getElementById("result-status");
@@ -2679,8 +2756,14 @@
         studyMaskBtn.setAttribute("aria-pressed", String(state.studyMask));
         document.body.classList.toggle("is-study-mask", state.studyMask && state.view === "formulas");
         document.querySelectorAll(".card-formula-box.is-revealed").forEach((el) => el.classList.remove("is-revealed"));
+        syncFocusMode();
       });
     }
+
+    // 学習モード：終了ボタン／モジュール内の表示切替（4択・暗記カード・問題演習）に追従
+    const focusExitBtn = document.getElementById("focus-exit-btn");
+    if (focusExitBtn) focusExitBtn.addEventListener("click", exitFocusMode);
+    document.addEventListener("study-activity-change", () => syncFocusMode());
 
     // トップへ戻るフローティングボタン
     const backToTopBtn = document.getElementById("back-to-top-btn");
@@ -2729,6 +2812,14 @@
     });
 
     window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.focusActivity && !document.querySelector("dialog[open]")) {
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+          e.preventDefault();
+          exitFocusMode();
+          return;
+        }
+      }
       // 詳細モーダルが開いているときのキーボード操作（←/→で前後移動、Sで保存）
       const detailDlg = document.getElementById("detail-dialog");
       if (detailDlg && detailDlg.open && state.detailId) {

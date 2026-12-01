@@ -115,6 +115,16 @@
     }
 
     container.appendChild(panel);
+    notifyStudyActivityChange();
+  }
+
+  // 学習モード（集中表示）の切替判定のため、表示モードが変わったことを本体へ知らせる
+  function notifyStudyActivityChange() {
+    try {
+      document.dispatchEvent(new CustomEvent("study-activity-change"));
+    } catch {
+      // ignore
+    }
   }
 
   function renderSyllabus(panel, ctx) {

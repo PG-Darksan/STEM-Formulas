@@ -168,7 +168,14 @@
     "high-3": "高3"
   };
 
+  // 高校科目の履修学年の目安（表示する学年「高1〜高3」の判定に使用。数学は科目単位で判定）
   const courseYears = {
+    "math-1": "high-1",
+    "math-a": "high-1",
+    "math-2": "high-2",
+    "math-b": "high-2",
+    "math-3": "high-3",
+    "math-c": "high-2",
     "physics-basic": "high-1",
     "physics-course": "high-2",
     "chemistry-basic": "high-1",
@@ -194,6 +201,10 @@
   };
 
   const courseYearOverrides = {
+    "math-c": {
+      "複素数平面": "high-3",
+      "平面上の曲線": "high-3"
+    },
     "physics-course": {
       "磁場・電磁誘導・交流": "high-3",
       "光と電子・X線": "high-3",
@@ -218,6 +229,22 @@
     "civics-ethics": {
       "日本の思想と現代の倫理課題（生命・環境・情報）": "high-3"
     }
+  };
+
+  // 「表示する学年・科目」ダイアログで並べる高校の科目（教科ごと）
+  const highCourseGroups = [
+    { id: "math", label: "数学", courses: ["math-1", "math-a", "math-2", "math-b", "math-3", "math-c"] },
+    { id: "science", label: "理科", courses: ["physics-basic", "physics-course", "chemistry-basic", "chemistry-course", "biology-basic", "biology-course", "earth-basic"] },
+    { id: "english", label: "英語", courses: ["english-basic", "english-advanced"] },
+    { id: "japanese", label: "国語", courses: ["japanese-modern", "japanese-classic", "japanese-kanbun"] },
+    { id: "geohist", label: "地理歴史", courses: ["jhistory-modern", "jhistory-inquiry", "whistory-modern", "whistory-inquiry", "geo-basic", "geo-inquiry"] },
+    { id: "civics", label: "公民", courses: ["civics-public", "civics-seikei", "civics-ethics"] },
+    { id: "info", label: "情報", courses: ["info-1"] }
+  ];
+  const allHighCourseIds = highCourseGroups.flatMap((g) => g.courses);
+  const courseShortLabels = {
+    "english-basic": "基礎・文法",
+    "english-advanced": "発展・構文"
   };
 
   // [分野ID, 教科ID, 分野名, 単元名の配列]
@@ -703,6 +730,20 @@
     return courseYears[course] || "high-1";
   }
 
+  // 項目の学年（中1〜中3・高1〜高3）。数学を含む全教科で共通の「表示する学年」判定に使う
+  function resolveGradeId(entry) {
+    const course = resolveCourse(entry);
+    const meta = courses[course];
+    if (!meta) return null;
+    if (meta.level === "middle") return entry.grade || meta.gradeId || course;
+    if (entry.year) return entry.year;
+    const unit = resolveUnit(entry);
+    if (courseYearOverrides[course] && courseYearOverrides[course][unit]) {
+      return courseYearOverrides[course][unit];
+    }
+    return courseYears[course] || "high-1";
+  }
+
   function getCourseLabel(courseId) {
     if (coursePairs[courseId]) return coursePairs[courseId].label;
     if (courses[courseId]) return courses[courseId].label;
@@ -735,6 +776,9 @@
     subjectCourseButtons,
     allGradeIds,
     allMathCourseIds,
+    highCourseGroups,
+    allHighCourseIds,
+    courseShortLabels,
     gradeLabels,
     courseYears,
     courseYearOverrides,
@@ -750,6 +794,7 @@
     resolveUnit,
     resolveField,
     resolveScienceYear,
+    resolveGradeId,
     getCourseLabel,
     expandCourseFilter,
     getCourseOrder,

@@ -337,6 +337,7 @@
       empty.append(p, resetBtn);
       panel.appendChild(empty);
       container.appendChild(panel);
+      notifyStudyActivityChange();
       return;
     }
 
@@ -568,6 +569,16 @@
     }
 
     container.appendChild(panel);
+    notifyStudyActivityChange();
+  }
+
+  // 学習モード（集中表示）の切替判定のため、表示モードが変わったことを本体へ知らせる
+  function notifyStudyActivityChange() {
+    try {
+      document.dispatchEvent(new CustomEvent("study-activity-change"));
+    } catch {
+      // ignore
+    }
   }
 
   function focusSearchInList(container, callbacks) {
@@ -586,6 +597,10 @@
     records,
     allCards,
     render,
-    focusSearchInList
+    focusSearchInList,
+    getMode: () => viewState.mode,
+    setMode: (mode) => {
+      if (mode === "card" || mode === "list") viewState.mode = mode;
+    }
   };
 }

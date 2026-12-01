@@ -579,6 +579,10 @@
       visibleMathCourses: preferRemote
         ? (Array.isArray(rStem.visibleMathCourses) ? rStem.visibleMathCourses : lStem.visibleMathCourses)
         : (Array.isArray(lStem.visibleMathCourses) ? lStem.visibleMathCourses : rStem.visibleMathCourses),
+      hiddenCourses: preferRemote
+        ? (Array.isArray(rStem.hiddenCourses) ? rStem.hiddenCourses : lStem.hiddenCourses)
+        : (Array.isArray(lStem.hiddenCourses) ? lStem.hiddenCourses : rStem.hiddenCourses),
+      stageChosen: Boolean(lStem.stageChosen || rStem.stageChosen),
       hidden: preferRemote
         ? (rStem.hidden || lStem.hidden || { taxonomy: 2, fields: [], items: [] })
         : (lStem.hidden || rStem.hidden || { taxonomy: 2, fields: [], items: [] }),

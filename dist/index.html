@@ -7,13 +7,13 @@
   <meta name="description" content="中学から大学入試までの数学・物理・化学・生物・地学・英語（5文型など文法＋英単語11,009語）・国語（教科書作品要点・古典文学史年表・文法）・中学社会（地理・歴史・公民）・日本史・世界史・地理・公民（公共・政治経済・倫理）・情報（情報Ⅰ）を、教科書目次・図解・解説・例題で学ぶ総合学習アプリ。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-weight='800' font-family='sans-serif' fill='%23d4f989'%3E%E5%AD%A6%3C/text%3E%3Ccircle cx='51' cy='15' r='4.5' fill='%235eead4'/%3E%3Ccircle cx='51' cy='27' r='4' fill='%23fda4af'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=17">
+  <link rel="stylesheet" href="./styles.css?v=18">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
 
   <!-- 2. カリキュラム分類と基本教材 -->
-  <script defer src="./curriculum.js?v=13"></script>
+  <script defer src="./curriculum.js?v=14"></script>
   <script defer src="./data-math.js"></script>
   <script defer src="./data-physics.js"></script>
   <script defer src="./data-chemistry.js"></script>
@@ -126,22 +126,31 @@
   <script defer src="./diagram.js?v=12"></script>
   <script defer src="./area-previews.js"></script>
   <script defer src="./plain-math.js?v=5"></script>
-  <script defer src="./visibility-settings.js?v=13"></script>
+  <script defer src="./visibility-settings.js?v=14"></script>
   <script defer src="./ai-study.js"></script>
-  <script defer src="./study-plan.js?v=12"></script>
-  <script defer src="./color-study.js"></script>
+  <script defer src="./study-plan.js?v=13"></script>
+  <script defer src="./color-study.js?v=2"></script>
   <script defer src="./half-reactions.js"></script>
   <script defer src="./classics-timeline.js?v=11"></script>
   <script defer src="./data-kobun-vocab.js?v=15"></script>
-  <script defer src="./kobun-vocab.js?v=16"></script>
+  <script defer src="./kobun-vocab.js?v=17"></script>
   <script defer src="./other-apps.js?v=12"></script>
-  <script defer src="./cloud-account.js?v=11"></script>
+  <script defer src="./cloud-account.js?v=12"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=17"></script>
+  <script defer src="./app.js?v=18"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
+
+  <!-- 学習モード中だけ表示する上部バー（ほかのメニュー・広告は隠して学習内容だけを表示） -->
+  <div class="focus-bar" id="focus-bar" role="region" aria-label="学習モード" hidden>
+    <button type="button" class="focus-exit-btn" id="focus-exit-btn"><span aria-hidden="true">←</span> 学習を終える</button>
+    <div class="focus-title-wrap">
+      <span class="focus-badge">学習モード</span>
+      <span class="focus-title" id="focus-title"></span>
+    </div>
+  </div>
 
   <div class="app-shell" id="app-shell">
     <!-- 左ナビゲーション（900px以下では上部バーへ切替） -->
