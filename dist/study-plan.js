@@ -219,8 +219,11 @@
       const totalF = block.rows.reduce((acc, r) => acc + r.visFormulas.length, 0);
       const totalT = block.rows.reduce((acc, r) => acc + r.visTerms.length, 0);
       const totalE = block.rows.reduce((acc, r) => acc + r.visExams.length, 0);
+      const headingLabel = appState.subject === "all"
+        ? `${block.courseLabel}（${C.subjects[block.subject].label}）`
+        : block.courseLabel;
       summary.innerHTML = `
-        <span>${block.courseLabel}（${C.subjects[block.subject].label}）</span>
+        <span class="chapter-summary-left">${headingLabel}</span>
         <span class="group-count-badge">公式 ${totalF} ／ 用語 ${totalT} ／ 演習 ${totalE}</span>
       `;
       details.appendChild(summary);
@@ -279,6 +282,7 @@
           btn.addEventListener("click", () => jumpToUnit("formulas", block.subject, block.course, r.unitName));
           tdF.appendChild(btn);
         } else {
+          tdF.style.color = "var(--dim)";
           tdF.textContent = "—";
         }
 
@@ -290,10 +294,26 @@
           btn.addEventListener("click", () => jumpToUnit("terms", block.subject, block.course, r.unitName));
           tdT.appendChild(btn);
         } else {
+          tdT.style.color = "var(--dim)";
           tdT.textContent = "—";
         }
 
-        tdE.textContent = `${r.visExams.length}問`;
+        if (r.visExams.length > 0) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "link-pill";
+          btn.textContent = `演習 ${r.visExams.length}問 →`;
+          btn.addEventListener("click", () => {
+            planState.tab = "practice";
+            planState.sourceType = "exam";
+            planState.selectedProblemId = r.visExams[0].id;
+            render(panel.parentElement, ctx);
+          });
+          tdE.appendChild(btn);
+        } else {
+          tdE.style.color = "var(--dim)";
+          tdE.textContent = "—";
+        }
         tr.append(tdUnit, tdF, tdT, tdE);
         tbody.appendChild(tr);
       }
@@ -335,16 +355,19 @@
       ? allVisibleProblems.filter((p) => !solvedSet.has(p.id))
       : allVisibleProblems;
 
-    // 演習コントロールバー
+    // 演習コントロール＆問題セレクターを1つのコンパクトなパネルに統合
     const ctrl = document.createElement("div");
-    ctrl.className = "tool-toolbar";
+    ctrl.className = "tool-toolbar practice-toolbar-compact";
+
+    const ctrlTop = document.createElement("div");
+    ctrlTop.className = "practice-toolbar-row";
 
     const srcSeg = document.createElement("div");
     srcSeg.className = "segmented";
     const examSrcBtn = document.createElement("button");
     examSrcBtn.type = "button";
     examSrcBtn.className = "seg-btn";
-    examSrcBtn.textContent = "複数の公式を使う入試演習";
+    examSrcBtn.textContent = "入試演習";
     examSrcBtn.setAttribute("aria-pressed", String(planState.sourceType === "exam"));
     examSrcBtn.addEventListener("click", () => {
       planState.sourceType = "exam";
@@ -365,7 +388,7 @@
     srcSeg.append(examSrcBtn, exSrcBtn);
 
     const unsolvedLabel = document.createElement("label");
-    unsolvedLabel.className = "checkbox-pill";
+    unsolvedLabel.className = "checkbox-pill practice-unsolved-toggle";
     const unsolvedCb = document.createElement("input");
     unsolvedCb.type = "checkbox";
     unsolvedCb.checked = planState.unsolvedOnly;
@@ -373,21 +396,22 @@
       planState.unsolvedOnly = unsolvedCb.checked;
       render(panel.parentElement, ctx);
     });
-    unsolvedLabel.append(unsolvedCb, document.createTextNode("解けた印のない問題だけ"));
+    unsolvedLabel.append(unsolvedCb, document.createTextNode("未解答のみ"));
 
     const progress = document.createElement("span");
     progress.className = "stat-chip";
     progress.setAttribute("role", "status");
     progress.innerHTML = `解けた <strong>${solvedInScope}</strong> / ${totalN}問`;
 
-    ctrl.append(srcSeg, unsolvedLabel, progress);
-    panel.appendChild(ctrl);
+    ctrlTop.append(srcSeg, unsolvedLabel, progress);
+    ctrl.appendChild(ctrlTop);
 
     if (displayList.length === 0) {
+      panel.appendChild(ctrl);
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = planState.unsolvedOnly && totalN > 0
-        ? "この条件の問題はすべて「解けた」と記録済みです。「解けた印のない問題だけ」を外すか条件を変更してください。"
+        ? "この条件の問題はすべて「解けた」と記録済みです。「未解答のみ」を外すか条件を変更してください。"
         : "条件に一致する演習問題がありません。教科・科目・表示設定や検索語を変更してください。";
       panel.appendChild(empty);
       return;
@@ -400,15 +424,9 @@
     const problem = displayList[idx];
     const isSolved = solvedSet.has(problem.id);
 
-    // 問題セレクター行
-    const selectBar = document.createElement("div");
-    selectBar.className = "tool-toolbar";
     const selLabel = document.createElement("label");
-    selLabel.style.display = "flex";
-    selLabel.style.alignItems = "center";
-    selLabel.style.gap = "8px";
-    selLabel.style.flex = "1 1 280px";
-    selLabel.innerHTML = `<span class="filter-label" style="white-space:nowrap">問題を選ぶ</span>`;
+    selLabel.className = "practice-select-row";
+    selLabel.innerHTML = `<span class="filter-label" style="white-space:nowrap">問題</span>`;
     const sel = document.createElement("select");
     sel.className = "select-input";
     sel.id = "practice-problem-select";
@@ -425,9 +443,8 @@
       render(panel.parentElement, ctx);
     });
     selLabel.appendChild(sel);
-
-    selectBar.append(selLabel);
-    panel.appendChild(selectBar);
+    ctrl.appendChild(selLabel);
+    panel.appendChild(ctrl);
 
     const goToOffset = (delta) => {
       if (displayList.length <= 1) return;

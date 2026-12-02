@@ -307,7 +307,32 @@
       }
     });
 
-    filterRow.append(grpSel, stSel, searchInput);
+    const shufBtn = document.createElement("button");
+    shufBtn.type = "button";
+    shufBtn.className = "btn btn-sm btn-ghost";
+    shufBtn.textContent = "シャッフル";
+    shufBtn.title = "カードの順番をシャッフル";
+    shufBtn.disabled = filtered.length <= 1;
+    shufBtn.addEventListener("click", () => {
+      const arr = viewState.order.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      viewState.order = arr;
+      const nextFiltered = getFilteredCards(VS.readColorRecall());
+      if (nextFiltered.length > 1 && nextFiltered[0].id === viewState.currentCardId) {
+        viewState.currentCardId = nextFiltered[1].id;
+      } else if (nextFiltered.length > 0) {
+        viewState.currentCardId = nextFiltered[0].id;
+      }
+      viewState.revealed = false;
+      render(container, callbacks);
+    });
+
+    filterRow.append(grpSel, stSel, searchInput, shufBtn);
     panel.appendChild(filterRow);
 
     if (VS.isStorageRestricted()) {
@@ -360,7 +385,7 @@
       b2.className = "badge";
       b2.textContent = `${idx + 1} / ${filtered.length}`;
       const b3 = document.createElement("span");
-      b3.className = "badge";
+      b3.className = "badge" + (cardStatus === "known" ? " badge-term" : cardStatus === "again" ? " badge-advanced" : "");
       b3.textContent = cardStatus === "known" ? "覚えた" : cardStatus === "again" ? "要復習" : "未学習";
       badges.append(b1, b2, b3);
       topMeta.appendChild(badges);
@@ -453,9 +478,6 @@
         fc.appendChild(ans);
       }
 
-      const navRow = document.createElement("div");
-      navRow.className = "practice-footer";
-
       const goToOffset = (delta) => {
         if (filtered.length <= 1) return;
         viewState.currentCardId = filtered[(idx + delta + filtered.length) % filtered.length].id;
@@ -473,31 +495,6 @@
       prevBtn.disabled = filtered.length <= 1;
       prevBtn.addEventListener("click", () => goToOffset(-1));
 
-      const shufBtn = document.createElement("button");
-      shufBtn.type = "button";
-      shufBtn.className = "btn btn-sm btn-ghost";
-      shufBtn.textContent = "順番をシャッフル";
-      shufBtn.disabled = filtered.length <= 1;
-      shufBtn.addEventListener("click", () => {
-        // 全カード順をシャッフルしてから条件を適用し、別候補があれば直前と異なるカードを選ぶ
-        const arr = viewState.order.slice();
-        for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = arr[i];
-          arr[i] = arr[j];
-          arr[j] = tmp;
-        }
-        viewState.order = arr;
-        const nextFiltered = getFilteredCards(VS.readColorRecall());
-        if (nextFiltered.length > 1 && nextFiltered[0].id === card.id) {
-          viewState.currentCardId = nextFiltered[1].id;
-        } else if (nextFiltered.length > 0) {
-          viewState.currentCardId = nextFiltered[0].id;
-        }
-        viewState.revealed = false;
-        render(container, callbacks);
-      });
-
       const nextBtn = document.createElement("button");
       nextBtn.type = "button";
       nextBtn.className = "btn study-action-side";
@@ -506,10 +503,6 @@
       nextBtn.setAttribute("aria-label", "次のカード");
       nextBtn.disabled = filtered.length <= 1;
       nextBtn.addEventListener("click", () => goToOffset(1));
-
-      navRow.classList.add("is-centered");
-      navRow.append(shufBtn);
-      fc.appendChild(navRow);
 
       const mainGroup = document.createElement("div");
       mainGroup.className = "study-action-group";

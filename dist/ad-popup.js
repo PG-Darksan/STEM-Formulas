@@ -164,13 +164,21 @@
   function showAd(options) {
     if (!dialog) return;
     const preview = Boolean(options && options.preview);
-    if (!preview && isAdFree()) return;
+    const manual = Boolean(options && options.manual);
+    if (!preview && !manual && isAdFree()) return;
     if (dialog.open) return;
 
     // 学習モード中・詳細や設定などのダイアログを開いている間・入力中は割り込まず、終わった直後に表示する
-    if (!preview && mustWait()) {
+    if (!preview && !manual && mustWait()) {
       pendingAd = true;
       return;
+    }
+
+    // ヘッダーの広告アイコンから手動で開いたときは、ほかのダイアログが開いていれば閉じてから表示する
+    if (preview || manual) {
+      document.querySelectorAll("dialog[open]").forEach((d) => {
+        if (d !== dialog) d.close();
+      });
     }
 
     pendingAd = false;
@@ -189,7 +197,7 @@
     if (title) title.focus({ preventScroll: true });
 
     // 30 分の間隔は、広告が実際に画面に出た時刻から数える
-    if (!preview) recordAdShown();
+    if (!preview && !isAdFree()) recordAdShown();
   }
 
   function showPendingAdIfAny() {
@@ -209,6 +217,12 @@
 
   function bind() {
     if (!dialog) return;
+
+    document.querySelectorAll("[data-open-ad]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showAd({ manual: true });
+      });
+    });
 
     dialog.querySelectorAll("[data-ad-close]").forEach((btn) => btn.addEventListener("click", closeAd));
 
@@ -308,6 +322,7 @@
   globalThis.AdPopup = {
     AD_INTERVAL_MS,
     getNextAdAt: () => (isAdFree() ? null : ensureNextAdAt()),
+    openManual: () => showAd({ manual: true }),
     preview: () => showAd({ preview: true })
   };
 }
