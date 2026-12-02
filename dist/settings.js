@@ -312,7 +312,7 @@
 
     let desc;
     if (st.isAdFree) {
-      desc = `HisatorNotebook ${planLabel(st.plan)} の利用者 ID で広告を非表示にしています。左下・画面下の PR カードは表示されません。`;
+      desc = `HisatorNotebook ${planLabel(st.plan)} の利用者 ID で広告を非表示にしています。左下・画面下の PR カードと30分ごとの広告は表示されません。`;
     } else if (st.reason === "lapsed") {
       desc = "登録した利用者 ID が Pro 以上のプランではなくなったため、広告表示に戻りました。";
     } else if (st.reason === "unverified") {
@@ -507,11 +507,19 @@
     renderTransferSection(body, message);
   }
 
-  function openSettings() {
+  // options.focus === "adfree"：広告から開いたとき、利用者 ID の入力欄へすぐ移動する
+  function openSettings(options) {
     const dlg = document.getElementById("settings-dialog");
     if (!dlg) return;
     renderSettings();
     if (!dlg.open) dlg.showModal();
+    if (options && options.focus === "adfree") {
+      const input = document.getElementById("adfree-uid-input");
+      if (input) {
+        input.scrollIntoView({ block: "center" });
+        input.focus({ preventScroll: true });
+      }
+    }
     if (globalThis.AdFree) {
       globalThis.AdFree.reverify(false);
     }
@@ -522,7 +530,7 @@
     LEGACY_KEYS.forEach(safeRemove);
     applyTheme();
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => btn.addEventListener("click", toggleTheme));
-    document.querySelectorAll("[data-open-settings]").forEach((btn) => btn.addEventListener("click", openSettings));
+    document.querySelectorAll("[data-open-settings]").forEach((btn) => btn.addEventListener("click", () => openSettings()));
     if (globalThis.AdFree) {
       globalThis.AdFree.onChange(() => {
         const dlg = document.getElementById("settings-dialog");
