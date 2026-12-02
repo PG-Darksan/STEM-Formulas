@@ -61,7 +61,7 @@
       unit: "受動態・助動詞",
       difficulty: "standard",
       title: "群動詞・使役動詞の受動態と「助動詞 + have + 過去分詞」の識別",
-      question: "次の (1)(2) を受動態に書きかえ、(3)(4) の空所に最も適切な語句を入れなさい。(1) My father made me wash his car yesterday. (2) People all over the country still look up to Dr. Sato. (3) Ken looks very pale and tired; he (  ) (  ) (  ) up all night studying.（stay を使って「徹夜したにちがいない」） (4) You (  ) (  ) (  ) an umbrella; the weather forecast clearly said it wouldn't rain.（bring を使って「持ってくる必要はなかったのに［持ってきてしまった］」）",
+      question: "次の (1)(2) を受動態に書き換え、(3)(4) の空所に最も適切な語句を入れなさい。(1) My father made me wash his car yesterday. (2) People all over the country still look up to Dr. Sato. (3) Ken looks very pale and tired; he (  ) (  ) (  ) up all night studying.（stay を使って「徹夜したに違いない」） (4) You (  ) (  ) (  ) an umbrella; the weather forecast clearly said it wouldn't rain.（bring を使って「持ってくる必要はなかったのに［持ってきてしまった］」）",
       steps: [
         {
           text: "(1) 使役動詞 make + O + 原形不定詞を受動態にするときは、能動態で消えていた to が必ず復活する（be made to do）。したがって I was made to wash his car by my father yesterday.。"
@@ -117,7 +117,7 @@
           text: "(1) 最上級の原級書き換え公式『No other + 単数名詞 ... is as 原級 as S』を適用する。単数名詞 river と原級 large を使って No other river ... as large as にする。"
         },
         {
-          text: "(2) 比較対象は北海道の「気候（The climate：単数）」と九州の「気候」でそろえる必要があるため、単数名詞を受ける代名詞 that を補う。"
+          text: "(2) 比較対象は北海道の「気候（The climate：単数）」と九州の「気候」で揃える必要があるため、単数名詞を受ける代名詞 that を補う。"
         },
         {
           text: "(3) no more than ＝ only（たった〜しか）、no less than ＝ as much as（〜もの大金を）という対照的な感情強調表現で訳し分ける。"
@@ -173,7 +173,7 @@
           text: "(3) カンマの前後を接続詞 and なしでつなぐ非制限用法であり、先行詞は人（fifty employees）かつ前置詞 of の直後なので目的格の whom を入れる（and があれば them）。"
         },
         {
-          text: "(4) 直前に先行詞がなく、後ろの節「you say □」に目的語の穴があり、「あなたが言うこと」という名詞節をつくるので関係代名詞 what を入れる。"
+          text: "(4) 直前に先行詞がなく、後ろの節「you say □」に目的語の穴があり、「あなたが言うこと」という名詞節を作るので関係代名詞 what を入れる。"
         },
         {
           text: "(5) 直後に形容詞 busy が引き寄せられ「どんなに忙しくても」と譲歩の副詞節を導くため、複合関係副詞 However（＝ No matter how）を入れる。"
@@ -189,7 +189,7 @@
       unit: "仮定法",
       difficulty: "advanced",
       title: "混合仮定法・if の省略倒置・without / but for と否定語倒置の総合演習",
-      question: "次の (1)〜(3) の指示にしたがって英文を書きかえ、(4) の括弧内の語を適切な形にしなさい。(1) If it had not been for your timely advice, I would have made a fatal mistake.（条件節の冒頭を If を使わず倒置して書きかえよ） (2) Without clean water, no living creature could survive on Earth.（If it ... で始まる文に書きかえよ） (3) I didn't realize how precious my family was until I started living alone.（Not until ... を文頭に出して倒置文に書きかえよ） (4) If she ( follow ) the doctor's advice last month, she ( be ) healthy enough to join the trip today.",
+      question: "次の (1)〜(3) の指示にしたがって英文を書き換え、(4) の括弧内の語を適切な形にしなさい。(1) If it had not been for your timely advice, I would have made a fatal mistake.（条件節の冒頭を If を使わず倒置して書き換えよ） (2) Without clean water, no living creature could survive on Earth.（If it ... で始まる文に書き換えよ） (3) I didn't realize how precious my family was until I started living alone.（Not until ... を文頭に出して倒置文に書き換えよ） (4) If she ( follow ) the doctor's advice last month, she ( be ) healthy enough to join the trip today.",
       steps: [
         {
           text: "(1) 仮定法過去完了の If 節に助動詞 had があるので、If を消して Had を文頭へ出す『Had it not been for』に倒置する（Hadn't it ... にしないこと！）。"

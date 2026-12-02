@@ -137,7 +137,7 @@
         ["arrow", 334, 66, 362, 66, "purple"],
         ["rect", 366, 52, 82, 28, "amber", "amber-fill"],
         ["text", 407, 66, "動詞/形/副", "amber", 12, "center"],
-        ["text", 355, 96, "名詞以外はぜんぶ副詞！", "text", 12, "center"],
+        ["text", 355, 96, "名詞以外は全部副詞！", "text", 12, "center"],
         ["text", 355, 116, "run fast / very tall", "muted", 12, "center"],
 
         // 下段：頻度副詞の位置
@@ -225,7 +225,7 @@
         ["circle", 390, 174, 6, "green", "green"],
         ["text", 90, 196, "cannot (0%:はずがない)", "rose", 12, "center"],
         ["text", 240, 196, "may (50%:かも)", "amber", 12, "center"],
-        ["text", 390, 196, "must (95%:にちがいない)", "green", 12, "center"]
+        ["text", 390, 196, "must (95%:に違いない)", "green", 12, "center"]
       ]
     },
 
@@ -402,7 +402,7 @@
 
     // 12. 現在分詞と過去分詞の名詞修飾・感情動詞の分詞
     "eng-mid3-participle-mod": {
-      caption: "分詞1語は前から、2語以上のかたまりは後ろから名詞を修飾。感情動詞は「原因＝-ing」「感じる人＝-ed」。",
+      caption: "分詞1語は前から、2語以上の塊は後ろから名詞を修飾。感情動詞は「原因＝-ing」「感じる人＝-ed」。",
       shapes: [
         // 上段：前置修飾 vs 後置修飾
         ["rect", 18, 16, 204, 84, "teal", "teal-fill"],
@@ -508,7 +508,7 @@
 
     // 15. 句と節の違い・文の5要素（S/V/O/C/M）
     "eng-basic-phrases-clauses": {
-      caption: "2語以上のかたまりは S+V の有無で「句」と「節」に分かれ、品詞（名・形・副）ごとに S/O/C/M の役割が決まる。",
+      caption: "2語以上の塊は S+V の有無で「句」と「節」に分かれ、品詞（名・形・副）ごとに S/O/C/M の役割が決まる。",
       shapes: [
         // 上段：句 vs 節
         ["rect", 20, 16, 210, 74, "teal", "teal-fill"],
@@ -877,7 +877,7 @@
 
         // 下段：3つの発展ポイント
         ["rect", 18, 134, 142, 70, "purple", "purple-fill"],
-        ["text", 89, 150, "群動詞は1かたまり", "purple", 12, "center"],
+        ["text", 89, 150, "群動詞は一塊", "purple", 12, "center"],
         ["text", 89, 172, "be laughed at", "text", 12, "center"],
         ["text", 89, 192, "前置詞を落とさない", "rose", 12, "center"],
 
@@ -905,7 +905,7 @@
         ["rect", 18, 62, 214, 142, "blue", "blue-fill"],
         ["text", 125, 80, "① 過去への推量（根拠あり）", "blue", 13, "center"],
         ["rect", 26, 94, 198, 28, "green", "green-fill"],
-        ["text", 125, 108, "must have p.p.(にちがいない)", "green", 12, "center"],
+        ["text", 125, 108, "must have p.p.(に違いない)", "green", 12, "center"],
         ["rect", 26, 128, 198, 28, "amber", "amber-fill"],
         ["text", 125, 142, "may have p.p.(かもしれない)", "amber", 12, "center"],
         ["rect", 26, 162, 198, 28, "rose", "rose-fill"],

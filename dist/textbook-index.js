@@ -29,13 +29,13 @@
       ["直線・半直線・線分と垂直・平行", ["math-jh-lines-planes"]],
       ["平行移動・回転移動・対称移動", ["math-jh-plane-transforms"]],
       ["基本の作図と等距離の点の集まり", ["math-jh-basic-construction"]],
-      ["円とおうぎ形の弧の長さ・面積", ["math-sector"]]
+      ["円と扇形の弧の長さ・面積", ["math-sector"]]
     ], "math"],
     ["middle-1", "空間図形", [
       ["立体の種類・多面体と見取図・投影図", ["math-jh-solid-types", "math-jh-solid-views"]],
       ["直線と平面・ねじれの位置", ["math-jh-lines-planes"]],
       ["柱・錐・球の体積と表面積", ["math-prism-volume", "math-cone-pyramid-volume", "math-sphere-volume-area", "math-jh-solid-views"]],
-      ["円錐の側面とおうぎ形の利用", ["math-jh-cone-net"]]
+      ["円錐の側面と扇形の利用", ["math-jh-cone-net"]]
     ], "math"],
     ["middle-1", "データの活用", [
       ["度数分布表・ヒストグラムと累積相対度数", ["math-jh-histogram"]],
@@ -139,7 +139,7 @@
     ], "math"],
     ["math-1", "図形と計量", [
       ["三角比の定義・鈍角と三角比の表", ["math-trig-projection", "math-trig-table-angle"]],
-      ["三角比どうしの関係", ["math-trig-identity"]],
+      ["三角比同士の関係", ["math-trig-identity"]],
       ["正弦定理と余弦定理", ["math-sine-rule", "math-cosine-rule"]],
       ["三角形・四角形の計量", ["math-triangle-area", "math-heron", "math-quadrilateral-diagonals"]],
       ["空間の計量・測量", ["math-tetrahedron-metric", "math-trig-projection"]]
@@ -319,7 +319,7 @@
       ["光の反射・屈折", ["physics-reflection", "physics-middle-light-bending", "term-physics-normal-and-angles"]],
       ["凸レンズと実像・虚像", ["physics-middle-convex-lens-rays"]],
       ["音の伝わり方・振幅・振動数", ["physics-middle-sound-amplitude", "physics-frequency"]],
-      ["力のはたらき・ばね・2力のつり合い", ["physics-middle-spring-weighing"]]
+      ["力の働き・ばね・2力のつり合い", ["physics-middle-spring-weighing"]]
     ], "physics"],
 
     // ==================== 物理：中2（1章・5小単元） ====================
@@ -397,7 +397,7 @@
       ["電荷・電場・電位", ["physics-coulomb", "physics-field-superposition", "physics-electric-potential-energy", "physics-uniform-electric-field"]],
       ["コンデンサー・誘電体・充放電", ["physics-capacitor", "physics-capacitor-combination", "physics-capacitor-stored-energy", "physics-capacitor-dielectric", "physics-rc-time-constant"]],
       ["直流回路と半導体", ["physics-kirchhoff-laws", "physics-battery-internal-resistance", "physics-semiconductor-diode"]],
-      ["電流のつくる磁場と磁場が及ぼす力", ["physics-magnetic-field-current", "physics-magnetic-force-wire", "physics-lorentz-force", "physics-cyclotron-radius-period"]],
+      ["電流の作る磁場と磁場が及ぼす力", ["physics-magnetic-field-current", "physics-magnetic-force-wire", "physics-lorentz-force", "physics-cyclotron-radius-period"]],
       ["電磁誘導・自己誘導・相互誘導", ["physics-faraday", "physics-motional-emf", "physics-self-inductance-energy", "physics-mutual-induction"]],
       ["交流回路・変圧器と電磁波", ["physics-ac-rms-power", "physics-series-rlc-impedance", "physics-ideal-transformer", "physics-optical-fiber-delay"]]
     ], "physics"],
@@ -425,7 +425,7 @@
     // ==================== 化学：中2（1章・4小単元） ====================
     ["middle-2", "化学変化と原子・分子", [
       ["物質の分解と原子・分子", ["term-chemistry-combination-decomposition", "term-chemistry-atom-molecule"]],
-      ["物質どうしの結びつきと化学反応式", ["term-chemistry-coefficients", "chemistry-balancing-equation", "term-chemistry-combination-decomposition"]],
+      ["物質同士の結びつきと化学反応式", ["term-chemistry-coefficients", "chemistry-balancing-equation", "term-chemistry-combination-decomposition"]],
       ["酸化と還元・発熱と吸熱", ["term-chemistry-oxidation-and-energy"]],
       ["質量保存・反応する物質の質量比", ["chemistry-mass-conservation", "chemistry-definite-proportions"]]
     ], "chemistry"],
@@ -489,7 +489,7 @@
       ["反応エンタルピーと熱量・ヘスの法則", ["chemistry-calorimetry", "chemistry-hess", "chemistry-average-bond-enthalpy", "term-chemistry-reaction-enthalpy"]],
       ["光と化学反応", ["term-chemistry-photo-energy"]],
       ["電池・起電力・電気分解", ["term-chemistry-electrochemical-devices", "chemistry-cell-voltage", "chemistry-electrical-work-cell", "chemistry-faraday"]],
-      ["反応速度・速さを左右する条件としくみ", ["chemistry-average-rate", "chemistry-rate-law", "term-chemistry-activation-energy", "chemistry-arrhenius-plot", "chemistry-first-order-kinetics"]],
+      ["反応速度・速さを左右する条件と仕組み", ["chemistry-average-rate", "chemistry-rate-law", "term-chemistry-activation-energy", "chemistry-arrhenius-plot", "chemistry-first-order-kinetics"]],
       ["可逆反応・平衡とその移動", ["chemistry-equilibrium-constant", "chemistry-reaction-quotient", "term-chemistry-equilibrium-shift", "chemistry-kp-kc"]],
       ["電離平衡・酸塩基・緩衝液", ["chemistry-water-ion-product", "chemistry-weak-acid", "chemistry-weak-base-conjugate", "chemistry-buffer-ph", "chemistry-salt-hydrolysis"]],
       ["滴定曲線・溶解平衡と溶解度積", ["chemistry-titration-strong-curve", "chemistry-ksp-saturation", "chemistry-ksp-solubility-common-ion"]]

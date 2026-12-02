@@ -13,7 +13,7 @@
           ]
         ],
         [
-          "川がつくる小地形（扇状地・氾濫原・三角州）",
+          "川が作る小地形（扇状地・氾濫原・三角州）",
           [
             "geo-mid-fluvial-landforms",
             "term-geo-alluvial-delta"
@@ -154,7 +154,7 @@
           ]
         ],
         [
-          "守護・地頭の設置と武家政権のしくみ",
+          "守護・地頭の設置と武家政権の仕組み",
           [
             "jh-mid-kamakura-bakufu",
             "term-jh-shugo-jito"

@@ -262,6 +262,9 @@
     masteryFilter: "all", // "all" | "unmastered"
     search: "",
     detailId: null,
+    renderedDetailId: null,
+    savedListScrollY: null,
+    pendingRestoreScrollY: null,
     openGroups: new Set(),
     groupAutoSignature: null,
     pushedDetailDepth: 0,
@@ -451,6 +454,10 @@
   function openDetail(id, options) {
     if (!catalog.byId.has(id)) return;
     const replaceHistory = Boolean(options && options.replaceHistory);
+    if (!document.body.classList.contains("is-detail-page")) {
+      state.savedListScrollY = window.scrollY;
+    }
+    state.pendingRestoreScrollY = null;
     state.detailId = id;
 
     const historyState = {
@@ -471,19 +478,35 @@
       // ignore
     }
 
-    renderDetailDialog();
+    renderDetailPage();
   }
 
   function closeDetail(fromPopState) {
-    const dialog = document.getElementById("detail-dialog");
-    if (dialog && dialog.open) {
-      dialog.close();
-      revealCardInRow(state.detailId);
+    const page = document.getElementById("detail-page");
+    const closedId = state.detailId;
+    const wasOpen = Boolean((page && !page.hidden) || document.body.classList.contains("is-detail-page"));
+    const restoreY = state.savedListScrollY;
+
+    if (page) page.hidden = true;
+    document.body.classList.remove("is-detail-page");
+    state.renderedDetailId = null;
+
+    if (wasOpen) {
+      state.savedListScrollY = null;
+      if (typeof restoreY === "number") {
+        window.scrollTo(0, restoreY);
+      }
+      revealCardInRow(closedId);
+      scheduleFitFormulas(document.getElementById("main-content"));
     }
-    if (!fromPopState && state.detailId) {
+
+    if (!fromPopState && closedId) {
       state.detailId = null;
       if (state.pushedDetailDepth > 0) {
         state.pushedDetailDepth--;
+        if (wasOpen && typeof restoreY === "number") {
+          state.pendingRestoreScrollY = restoreY;
+        }
         try {
           window.history.back();
           return;
@@ -493,6 +516,9 @@
       }
       syncUrlToView(true);
     } else {
+      if (wasOpen && fromPopState && typeof restoreY === "number") {
+        state.pendingRestoreScrollY = restoreY;
+      }
       state.detailId = null;
     }
   }
@@ -2113,9 +2139,9 @@
     if (!dialog.open) dialog.showModal();
   }
 
-  // ==================== 教材詳細ダイアログ ====================
-  function renderDetailDialog() {
-    const dialog = document.getElementById("detail-dialog");
+  // ==================== 教材詳細ページ ====================
+  function renderDetailPage() {
+    const page = document.getElementById("detail-page");
     const body = document.getElementById("detail-body");
     const plainBtn = document.getElementById("detail-plain-toggle");
     const masterBtn = document.getElementById("detail-master-btn");
@@ -2126,28 +2152,34 @@
     const posEl = document.getElementById("detail-nav-pos");
 
     if (!state.detailId || !catalog.byId.has(state.detailId)) {
-      if (dialog.open) dialog.close();
+      if (page) page.hidden = true;
+      document.body.classList.remove("is-detail-page");
+      state.renderedDetailId = null;
       return;
     }
 
     const item = catalog.byId.get(state.detailId);
+    const isItemSwitch = state.renderedDetailId !== item.id;
 
     // 一覧の並び順で前後の項目へ移動（一覧に無い項目を直接開いた場合は無効）
+    const navIdx = state.lastRenderedIds.indexOf(item.id);
+    const hasPrev = navIdx > 0;
+    const hasNext = navIdx >= 0 && navIdx < state.lastRenderedIds.length - 1;
+    const prevItemId = hasPrev ? state.lastRenderedIds[navIdx - 1] : null;
+    const nextItemId = hasNext ? state.lastRenderedIds[navIdx + 1] : null;
+
     if (prevBtn && nextBtn) {
-      const idx = state.lastRenderedIds.indexOf(item.id);
-      const hasPrev = idx > 0;
-      const hasNext = idx >= 0 && idx < state.lastRenderedIds.length - 1;
       prevBtn.disabled = !hasPrev;
       nextBtn.disabled = !hasNext;
       prevBtn.onclick = () => {
-        if (hasPrev) openDetail(state.lastRenderedIds[idx - 1], { replaceHistory: true });
+        if (prevItemId) openDetail(prevItemId, { replaceHistory: true });
       };
       nextBtn.onclick = () => {
-        if (hasNext) openDetail(state.lastRenderedIds[idx + 1], { replaceHistory: true });
+        if (nextItemId) openDetail(nextItemId, { replaceHistory: true });
       };
       if (posEl) {
-        if (idx >= 0 && state.lastRenderedIds.length > 1) {
-          posEl.textContent = `${idx + 1} / ${state.lastRenderedIds.length}`;
+        if (navIdx >= 0 && state.lastRenderedIds.length > 1) {
+          posEl.textContent = `${navIdx + 1} / ${state.lastRenderedIds.length}`;
           posEl.hidden = false;
         } else {
           posEl.hidden = true;
@@ -2165,7 +2197,7 @@
     const field = C.resolveField(item);
     const unitName = C.resolveUnit(item);
 
-    // 教科・科目・単元のバッジ（ヘッダーを1行に抑えるため、本文の先頭に小さく表示）
+    // 教科・科目・単元のバッジ（本文の先頭に表示）
     const badgesEl = document.createElement("div");
     badgesEl.className = "detail-badges";
     badgesEl.innerHTML = `
@@ -2185,7 +2217,6 @@
     plainBtn.onclick = () => {
       VS.writePlainMath(!VS.readPlainMath());
       renderAll();
-      renderDetailDialog();
     };
 
     if (masterBtn) {
@@ -2197,7 +2228,6 @@
         masterBtn.onclick = () => {
           VS.toggleMasteredId(item.id);
           renderAll();
-          renderDetailDialog();
         };
       } else {
         masterBtn.hidden = true;
@@ -2212,7 +2242,6 @@
       saveBtn.onclick = () => {
         VS.toggleSavedId(item.id);
         renderAll();
-        renderDetailDialog();
       };
     } else {
       saveBtn.hidden = true;
@@ -2232,11 +2261,12 @@
     body.innerHTML = "";
     body.appendChild(badgesEl);
 
-    const h2 = document.createElement("h2");
-    h2.id = "detail-title";
-    h2.className = "detail-heading";
-    h2.textContent = presented.title;
-    body.appendChild(h2);
+    const h1 = document.createElement("h1");
+    h1.id = "detail-title";
+    h1.className = "detail-heading";
+    h1.tabIndex = -1;
+    h1.textContent = presented.title;
+    body.appendChild(h1);
 
     if (presented.summary) {
       const sum = document.createElement("p");
@@ -2556,16 +2586,67 @@
       body.appendChild(srcSec);
     }
 
+    // ページ下部の前後移動・一覧へ戻るナビゲーション
+    const footerNav = document.createElement("nav");
+    footerNav.className = "detail-page-footer";
+    footerNav.setAttribute("aria-label", "ページ移動");
+
+    const footPrev = document.createElement("button");
+    footPrev.type = "button";
+    footPrev.className = "detail-foot-btn detail-foot-prev";
+    if (prevItemId && catalog.byId.has(prevItemId)) {
+      const prevEntry = catalog.byId.get(prevItemId);
+      const prevTitle = globalThis.PlainMath ? globalThis.PlainMath.present(prevEntry, snapshot.plainMath).title : prevEntry.title;
+      footPrev.innerHTML = `<span class="detail-foot-dir">← 前の項目</span><span class="detail-foot-name">${escapeHtml(prevTitle)}</span>`;
+      footPrev.addEventListener("click", () => openDetail(prevItemId, { replaceHistory: true }));
+    } else {
+      footPrev.disabled = true;
+      footPrev.innerHTML = `<span class="detail-foot-dir">← 前の項目</span><span class="detail-foot-name">先頭の項目です</span>`;
+    }
+
+    const footBack = document.createElement("button");
+    footBack.type = "button";
+    footBack.className = "btn btn-ghost detail-foot-back";
+    footBack.textContent = "一覧へ戻る";
+    footBack.addEventListener("click", () => closeDetail(false));
+
+    const footNext = document.createElement("button");
+    footNext.type = "button";
+    footNext.className = "detail-foot-btn detail-foot-next";
+    if (nextItemId && catalog.byId.has(nextItemId)) {
+      const nextEntry = catalog.byId.get(nextItemId);
+      const nextTitle = globalThis.PlainMath ? globalThis.PlainMath.present(nextEntry, snapshot.plainMath).title : nextEntry.title;
+      footNext.innerHTML = `<span class="detail-foot-dir">次の項目 →</span><span class="detail-foot-name">${escapeHtml(nextTitle)}</span>`;
+      footNext.addEventListener("click", () => openDetail(nextItemId, { replaceHistory: true }));
+    } else {
+      footNext.disabled = true;
+      footNext.innerHTML = `<span class="detail-foot-dir">次の項目 →</span><span class="detail-foot-name">最後の項目です</span>`;
+    }
+
+    footerNav.append(footPrev, footBack, footNext);
+    body.appendChild(footerNav);
+
     const kbdHint = document.createElement("p");
     kbdHint.className = "detail-kbd-hint";
-    kbdHint.textContent = "ショートカット：← / → で前後移動 · M で覚えた · S で保存 · Esc で閉じる";
+    kbdHint.textContent = "ショートカット：← / → で前後移動 · M で覚えた · S で保存 · Esc で一覧へ戻る";
     body.appendChild(kbdHint);
 
-    if (!dialog.open) {
-      dialog.showModal();
+    if (page) {
+      page.dataset.subject = item.subject;
+      page.hidden = false;
     }
-    body.scrollTop = 0;
-    scheduleFitFormulas(dialog);
+    document.body.classList.add("is-detail-page");
+    document.documentElement.classList.remove("is-vocab-focus");
+
+    if (isItemSwitch) {
+      state.renderedDetailId = item.id;
+      body.classList.remove("is-entering");
+      void body.offsetWidth;
+      body.classList.add("is-entering");
+      window.scrollTo(0, 0);
+      h1.focus({ preventScroll: true });
+    }
+    scheduleFitFormulas(page || body);
   }
 
   // ==================== 学習モード（集中表示） ====================
@@ -2612,8 +2693,8 @@
     const isFocus = Boolean(activity);
     const wasFocus = document.body.classList.contains("is-focus-mode");
     document.body.classList.toggle("is-focus-mode", isFocus);
-    // 英単語アプリは枠内でスクロールするため、親ページ自体はスクロールさせない
-    document.documentElement.classList.toggle("is-vocab-focus", isFocus && activity.id === "vocab");
+    // 英単語アプリは枠内でスクロールするため、親ページ自体はスクロールさせない（詳細ページ表示中を除く）
+    document.documentElement.classList.toggle("is-vocab-focus", isFocus && activity.id === "vocab" && !state.detailId);
     const bar = document.getElementById("focus-bar");
     if (bar) {
       bar.hidden = !isFocus;
@@ -2720,7 +2801,7 @@
     if (isVocab) {
       ensureEnglishFrameLoaded();
       if (state.detailId) {
-        renderDetailDialog();
+        renderDetailPage();
       }
       return;
     }
@@ -2745,7 +2826,7 @@
         });
       }
       if (state.detailId) {
-        renderDetailDialog();
+        renderDetailPage();
       }
       return;
     }
@@ -2810,7 +2891,11 @@
 
     syncMaskRevealButton();
     if (state.detailId) {
-      renderDetailDialog();
+      renderDetailPage();
+    } else if (typeof state.pendingRestoreScrollY === "number") {
+      const restoreY = state.pendingRestoreScrollY;
+      state.pendingRestoreScrollY = null;
+      window.scrollTo(0, restoreY);
     }
     scheduleFitFormulas(main);
   }
@@ -3080,30 +3165,6 @@
       if (!dlg.open) dlg.showModal();
     });
 
-    // AI学習ボタン
-    function openAIFromCurrentView() {
-      if (state.view === "vocab") {
-        globalThis.AIStudy.openDialog({ range: "英語（大学入試）", presetTopic: "大学入試の英単語・熟語・群動詞" });
-      } else if (state.view === "classics-timeline") {
-        globalThis.AIStudy.openDialog({ range: "国語（古典文学史）", presetTopic: "古典作品の時代区分・特徴・美意識" });
-      } else if (state.view === "kobun-vocab") {
-        globalThis.AIStudy.openDialog({ range: "国語（古文単語）", presetTopic: "重要古文単語の語源・多義語・敬語" });
-      } else if (state.view === "colors") {
-        globalThis.AIStudy.openDialog({ range: "化学", presetTopic: "無機化合物の色" });
-      } else if (state.view === "half-reactions") {
-        globalThis.AIStudy.openDialog({ range: "化学", presetTopic: "覚えるべき半反応式" });
-      } else if (state.view === "other-apps") {
-        globalThis.AIStudy.openDialog({ range: "全13教科" });
-      } else {
-        const subj = state.subject === "all" ? "全13教科" : (C.subjects[state.subject] ? C.subjects[state.subject].label : state.subject);
-        const crs = state.course !== "all" ? `・${C.getCourseLabel(state.course)}` : "";
-        globalThis.AIStudy.openDialog({ range: `${subj}${crs}` });
-      }
-    }
-    document.getElementById("header-ai-btn").addEventListener("click", openAIFromCurrentView);
-    document.getElementById("side-ai-btn").addEventListener("click", openAIFromCurrentView);
-    document.getElementById("restore-width-btn").addEventListener("click", () => globalThis.AIStudy.restoreAppWidth());
-
     // トースト
     document.getElementById("undo-toast-btn").addEventListener("click", () => {
       if (typeof state.lastUndoAction === "function") {
@@ -3117,16 +3178,8 @@
       document.getElementById("undo-toast").hidden = true;
     });
 
-    // ダイアログ終了ハンドラ
-    const detailDialog = document.getElementById("detail-dialog");
+    // 教材詳細ページから一覧へ戻る
     document.getElementById("detail-close-btn").addEventListener("click", () => closeDetail(false));
-    detailDialog.addEventListener("cancel", (e) => {
-      e.preventDefault();
-      closeDetail(false);
-    });
-    detailDialog.addEventListener("click", (e) => {
-      if (e.target === detailDialog) closeDetail(false);
-    });
 
     document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -3158,8 +3211,11 @@
     window.addEventListener("hashchange", () => {
       const h = (window.location.hash || "").replace(/^#/, "");
       if (h && catalog.byId.has(h)) {
+        if (!document.body.classList.contains("is-detail-page")) {
+          state.savedListScrollY = window.scrollY;
+        }
         state.detailId = h;
-        renderDetailDialog();
+        renderDetailPage();
       } else {
         applyHashRoute(window.location.hash, false);
         if (!state.detailId) closeDetail(true);
@@ -3244,19 +3300,19 @@
     });
 
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && state.focusActivity && !document.querySelector("dialog[open]")) {
+      const anyDialogOpen = Boolean(document.querySelector("dialog[open]"));
+      const detailPage = document.getElementById("detail-page");
+      const isDetailOpen = Boolean(detailPage && !detailPage.hidden && state.detailId);
+
+      // 詳細ページを開いているときのキーボード操作（Escで一覧へ戻る、←/→で前後移動、Mで覚えた、Sで保存）
+      if (isDetailOpen && !anyDialogOpen) {
         const tag = (e.target && e.target.tagName) || "";
         if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
-          e.preventDefault();
-          exitFocusMode();
-          return;
-        }
-      }
-      // 詳細モーダルが開いているときのキーボード操作（←/→で前後移動、Mで覚えた、Sで保存）
-      const detailDlg = document.getElementById("detail-dialog");
-      if (detailDlg && detailDlg.open && state.detailId) {
-        const tag = (e.target && e.target.tagName) || "";
-        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeDetail(false);
+            return;
+          }
           if (e.key === "ArrowLeft") {
             const pb = document.getElementById("detail-prev-btn");
             if (pb && !pb.disabled) { e.preventDefault(); pb.click(); }
@@ -3280,9 +3336,17 @@
         }
       }
 
+      if (e.key === "Escape" && state.focusActivity && !anyDialogOpen) {
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+          e.preventDefault();
+          exitFocusMode();
+          return;
+        }
+      }
+
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        const anyDialogOpen = Boolean(document.querySelector("dialog[open]"));
-        if (anyDialogOpen || state.view === "vocab" || state.view === "other-apps") return;
+        if (anyDialogOpen || isDetailOpen || state.view === "vocab" || state.view === "other-apps") return;
         e.preventDefault();
         if (state.view === "colors") {
           globalThis.ColorStudy.focusSearchInList(document.getElementById("main-content"), {});

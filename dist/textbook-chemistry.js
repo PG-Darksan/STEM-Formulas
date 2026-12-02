@@ -45,7 +45,7 @@ N(\mathrm{Cl^-}) &= 8\times\frac{1}{8} + 6\times\frac{1}{2} = 4,\quad N(\mathrm{
       unit: "状態変化・結晶格子",
       title: "結晶格子の原子半径と充填率",
       formula: tex`\text{体心立方：}\sqrt{3}\,a = 4r,\;\eta = \frac{\sqrt{3}\,\pi}{8} \approx 68\% \qquad \text{面心立方：}\sqrt{2}\,a = 4r,\;\eta = \frac{\sqrt{2}\,\pi}{6} \approx 74\%`,
-      summary: "原子を剛体球とみなしたとき、最近接原子どうしが接する方向から格子定数 a と原子半径 r の関係および充填率 η を導く式。",
+      summary: "原子を剛体球とみなしたとき、最近接原子同士が接する方向から格子定数 a と原子半径 r の関係および充填率 η を導く式。",
       conditions: "a は単位格子の1辺の長さ（格子定数）、r は原子半径、η は単位格子の体積に対する原子の占有体積の割合（充填率）。六方最密構造（hcp）の充填率も面心立方格子と同じ約74%、ダイヤモンド型は √3 a = 8r で約34%。",
       steps: [
         {
@@ -222,7 +222,7 @@ w &= n M = 0.50 \times 32 = 16\;\mathrm{g}
           math: tex`P V = (n_1 + n_2 + \cdots + n_k) R T = n_{\text{全}} R T \implies P = \sum_{i=1}^{k} P_i`
         },
         {
-          text: "PᵢV = nᵢRT を PV = n_全RT で割ると、分圧と全圧の比がモル分率に等しいことがわかる。",
+          text: "PᵢV = nᵢRT を PV = n_全RT で割ると、分圧と全圧の比がモル分率に等しいことが分かる。",
           math: tex`\frac{P_i}{P} = \frac{n_i}{n_{\text{全}}} = x_i \implies P_i = x_i P`
         }
       ],
@@ -632,7 +632,7 @@ Q &= 100 \times 4.2 \times 6.7 = 2814\;\mathrm{J} = 2.814\;\mathrm{kJ} \\
           math: tex`\text{例：}\mathrm{H-H} + \mathrm{Cl-Cl} \longrightarrow 2\,\mathrm{H-Cl}`
         },
         {
-          text: "反応物の結合をすべて切断してバラバラの気体原子にする過程は吸熱（+ΣE(反応物)）、気体原子から生成物の結合をつくる過程は発熱（-ΣE(生成物)）となる。",
+          text: "反応物の結合をすべて切断してバラバラの気体原子にする過程は吸熱（+ΣE(反応物)）、気体原子から生成物の結合を作る過程は発熱（-ΣE(生成物)）となる。",
           math: tex`\Delta H = \bigl(+\sum E_{\text{結合}}(\text{反応物})\bigr) + \bigl(-\sum E_{\text{結合}}(\text{生成物})\bigr)`
         },
         {
@@ -668,7 +668,7 @@ Q &= 100 \times 4.2 \times 6.7 = 2814\;\mathrm{J} = 2.814\;\mathrm{kJ} \\
           math: tex`E^{\circ}_{\text{正極}} > E^{\circ}_{\text{負極}}`
         },
         {
-          text: "負極では酸化反応（還元式の逆向き）、正極では還元反応が起こるように電子数をそろえて全反応式をつくる。",
+          text: "負極では酸化反応（還元式の逆向き）、正極では還元反応が起こるように電子数を揃えて全反応式を作る。",
           math: tex`\text{負極：}\mathrm{Zn} \to \mathrm{Zn^{2+}} + 2\mathrm{e^-},\qquad \text{正極：}\mathrm{Cu^{2+}} + 2\mathrm{e^-} \to \mathrm{Cu}`
         },
         {
@@ -1287,7 +1287,7 @@ Q_{\mathrm{sp}} &= [\mathrm{Ag^+}]_0[\mathrm{Cl^-}]_0 = 1.0\times 10^{-10}\;(\ma
           math: tex`\mathrm{AgCl} + 2\mathrm{NH_3} \longrightarrow [\mathrm{Ag(NH_3)_2}]^+ + \mathrm{Cl^-}`
         },
         {
-          text: "写真の定着などに使われるチオ硫酸ナトリウム水溶液では、AgBr や AgI も錯イオンをつくって溶解する。",
+          text: "写真の定着などに使われるチオ硫酸ナトリウム水溶液では、AgBr や AgI も錯イオンを作って溶解する。",
           math: tex`\mathrm{AgBr} + 2\mathrm{S_2O_3^{2-}} \longrightarrow [\mathrm{Ag(S_2O_3)_2}]^{3-} + \mathrm{Br^-}`
         }
       ],
@@ -1310,7 +1310,7 @@ c &= \frac{2.00\times 10^{-3}}{0.0200} = 0.100\;\mathrm{mol/L}
       title: "炭素の同素体の配位数と共有結合数",
       formula: tex`N_{\text{結合}}(\text{ダイヤ}) = \frac{4}{2}\,N_{\mathrm{C}} = 2 N_{\mathrm{C}}, \qquad N_{\sigma}(\text{黒鉛}) = \frac{3}{2}\,N_{\mathrm{C}}\;\;(\text{自由移動電子 }1\text{個/原子})`,
       summary: "ダイヤモンドと黒鉛の配位数（4配位・3配位）から、炭素原子数に対する共有結合の本数と電気伝導性・昇華エンタルピーの関係を定量化する式。",
-      conditions: "ダイヤモンドは各炭素原子が正四面体方向に4本の単結合（結合角 109.5°）をつくる立体網目状の共有結合の結晶（電気不導体・極めて硬い）。黒鉛は平面正六角形の層内で各炭素が3本の共有結合（120°）をつくり、残る1個の価電子が層内を自由に動くため電気伝導性があり、層間は弱い分子間力ではがれやすい。",
+      conditions: "ダイヤモンドは各炭素原子が正四面体方向に4本の単結合（結合角 109.5°）を作る立体網目状の共有結合の結晶（電気不導体・極めて硬い）。黒鉛は平面正六角形の層内で各炭素が3本の共有結合（120°）をつくり、残る1個の価電子が層内を自由に動くため電気伝導性があり、層間は弱い分子間力ではがれやすい。",
       steps: [
         {
           text: "共有結合1本は2個の炭素原子で共有されるため、炭素原子1個あたり4本の結合手をもつダイヤモンドでは C–C 結合の総数は炭素原子数の 4/2 = 2 倍になる。",
@@ -1487,7 +1487,7 @@ w_{\text{濃硫酸}} &= \frac{196}{0.98} = 200\;\mathrm{kg}
       title: "2族金属の硫酸塩・炭酸塩の沈殿と酸による区別",
       formula: tex`\mathrm{M^{2+}} + \mathrm{SO_4^{2-}} \longrightarrow \mathrm{MSO_4}\downarrow\;(\mathrm{Ca,Sr,Ba}), \qquad \mathrm{MCO_3} + 2\mathrm{H^+} \longrightarrow \mathrm{M^{2+}} + \mathrm{H_2O} + \mathrm{CO_2}\uparrow`,
       summary: "アルカリ土類金属イオンが作る白色沈殿のうち、強酸に不溶な硫酸塩と弱酸の遊離で溶ける炭酸塩を区別・定量する反応式。",
-      conditions: "Ca²⁺, Sr²⁺, Ba²⁺ は SO₄²⁻・CO₃²⁻ のいずれとも白色沈殿をつくる（MgSO₄ は水溶性）。BaSO₄ などの硫酸塩は強酸（希塩酸・希硝酸）に溶けないが、BaCO₃, CaCO₃ などの炭酸塩は希酸と反応して CO₂ を発生しながら溶ける。また1族の工業製法であるアンモニアソーダ法の全反応は 2NaCl + CaCO₃ → Na₂CO₃ + CaCl₂。",
+      conditions: "Ca²⁺, Sr²⁺, Ba²⁺ は SO₄²⁻・CO₃²⁻ のいずれとも白色沈殿を作る（MgSO₄ は水溶性）。BaSO₄ などの硫酸塩は強酸（希塩酸・希硝酸）に溶けないが、BaCO₃, CaCO₃ などの炭酸塩は希酸と反応して CO₂ を発生しながら溶ける。また1族の工業製法であるアンモニアソーダ法の全反応は 2NaCl + CaCO₃ → Na₂CO₃ + CaCl₂。",
       steps: [
         {
           text: "硫酸塩 MSO₄ は強酸 H₂SO₄ の塩であるため、希塩酸や希硝酸を加えても反応せず沈殿のまま残る。",
@@ -1533,7 +1533,7 @@ w(\mathrm{BaSO_4}) &= 4.30 - 1.97 = 2.33\;\mathrm{g}
           math: tex`2\mathrm{Al} + 2\mathrm{OH^-} + 6\mathrm{H_2O} \longrightarrow 2[\mathrm{Al(OH)_4}]^- + 3\mathrm{H_2}\uparrow`
         },
         {
-          text: "亜鉛単体および水酸化亜鉛(Ⅱ)も同様に2価のテトラヒドロキシド亜鉛(Ⅱ)酸イオンをつくる。",
+          text: "亜鉛単体および水酸化亜鉛(Ⅱ)も同様に2価のテトラヒドロキシド亜鉛(Ⅱ)酸イオンを作る。",
           math: tex`\mathrm{Zn} + 2\mathrm{OH^-} + 2\mathrm{H_2O} \longrightarrow [\mathrm{Zn(OH)_4}]^{2-} + \mathrm{H_2}\uparrow, \qquad \mathrm{Zn(OH)_2} + 2\mathrm{OH^-} \longrightarrow [\mathrm{Zn(OH)_4}]^{2-}`
         }
       ],
@@ -1996,7 +1996,7 @@ x &= 2.0(1.0 - x) \implies 3x = 2.0 \implies x = \frac{2}{3} \approx 0.67\;\math
       conditions: "デンプン（α-グルコースの縮合重合体）およびセルロース（β-グルコースの縮合重合体）に適用。繰り返し単位 C₆H₁₀O₅ の式量は 180 - 18 = 162、グルコース C₆H₁₂O₆ の分子量は 180。重合度 n が大きいため末端の水1分子は無視する。",
       steps: [
         {
-          text: "グルコース（M = 180）がグリコシド結合をつくって縮合重合する際、1単位あたり水1分子（M = 18）が脱離するため、繰り返し単位 C₆H₁₀O₅ の式量は 162 になる。",
+          text: "グルコース（M = 180）がグリコシド結合を作って縮合重合する際、1単位あたり水1分子（M = 18）が脱離するため、繰り返し単位 C₆H₁₀O₅ の式量は 162 になる。",
           math: tex`M(\mathrm{C_6H_{10}O_5}) = 180 - 18 = 162`
         },
         {
@@ -2038,7 +2038,7 @@ w_{\text{エタノール}} &= 2 \times 0.500 \times 46 = 46.0\;\mathrm{g}
           math: tex`K_2 = \frac{[\mathrm{A^-}][\mathrm{H^+}]}{[\mathrm{A^\pm}]} \implies \frac{[\mathrm{A^-}]}{[\mathrm{A^\pm}]} = \frac{K_2}{[\mathrm{H^+}]}`
         },
         {
-          text: "2式を掛けると陽イオンと陰イオンの直接の存在比が得られ、溶液の pH に応じた主要なイオン種が定量的にわかる。",
+          text: "2式を掛けると陽イオンと陰イオンの直接の存在比が得られ、溶液の pH に応じた主要なイオン種が定量的に分かる。",
           math: tex`\frac{[\mathrm{A^-}]}{[\mathrm{A^+}]} = \frac{K_1 K_2}{[\mathrm{H^+}]^2}`
         }
       ],
@@ -2072,7 +2072,7 @@ w_{\text{エタノール}} &= 2 \times 0.500 \times 46 = 46.0\;\mathrm{g}
           math: tex`[\mathrm{A^+}] = [\mathrm{A^-}] \implies [\mathrm{H^+}]_{\text{等電点}} = \sqrt{K_1 K_2}`
         },
         {
-          text: "両辺の -log₁₀ をとると、等電点 pI が pK₁ と pK₂ の相加平均になることがわかる。",
+          text: "両辺の -log₁₀ をとると、等電点 pI が pK₁ と pK₂ の相加平均になることが分かる。",
           math: tex`\mathrm{pI} = -\log_{10}\sqrt{K_1 K_2} = \frac{\mathrm{p}K_1 + \mathrm{p}K_2}{2}`
         }
       ],
@@ -2167,7 +2167,7 @@ n &= \frac{2.26\times 10^4}{226} = 1.00\times 10^2
       conditions: "テレフタル酸（C₈H₆O₄, M = 166）とエチレングリコール（C₂H₆O₂, M = 62）から 1 繰り返し単位あたりエステル結合 2 個と水 2 分子（36）が生じる。繰り返し単位 C₁₀H₈O₄ の式量は 166 + 62 - 36 = 192（重合度 n に対する分子量は約 192n）。",
       steps: [
         {
-          text: "ジカルボン酸とジオールの1組がエステル結合を2個つくって縮合し、水2分子（36）が脱離する。",
+          text: "ジカルボン酸とジオールの1組がエステル結合を2個作って縮合し、水2分子（36）が脱離する。",
           math: tex`M_{\text{単位}} = 166 + 62 - 2\times 18 = 192`
         },
         {

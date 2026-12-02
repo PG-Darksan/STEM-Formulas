@@ -19,7 +19,7 @@
       caption: "上側の関数から下側の関数を引いて区間 [a, b] で定積分する。"
     },
     "math-sector": {
-      caption: "半径 r、中心角 a° のおうぎ形の弧の長さと面積。"
+      caption: "半径 r、中心角 a° の扇形の弧の長さと面積。"
     },
     "math-triangle-area": {
       caption: "2辺 b, c とその間の角 A から三角形の面積を求める。"

@@ -11,7 +11,7 @@
       title: "be動詞と一般動詞・英語の基本語順",
       formula: "【基本語順】主語（だれが） + 動詞（どうする／〜である） + 相手・状態 + 場所 + 時 ／ 【be動詞】I am / You・複数 are / He・She・単数 is（過去：was / were） ／ 【一般動詞】主語が三単現（He/She/Itなど）の現在形だけ動詞に -s / -es",
       formulaMode: "text",
-      summary: "英語は日本語とちがい、『だれが（主語）』のすぐ次に『どうする／〜である（動詞）』を置く語順で意味が決まります。動詞は『イコール・存在を表す be動詞』と『動作・状態を表す一般動詞』の 2 種類に大きく分かれます。",
+      summary: "英語は日本語と違い、『だれが（主語）』のすぐ次に『どうする／〜である（動詞）』を置く語順で意味が決まります。動詞は『イコール・存在を表す be動詞』と『動作・状態を表す一般動詞』の 2 種類に大きく分かれます。",
       conditions: "1 つの文に be動詞と一般動詞の原形をそのまま並べることはできません（× I am play tennis.）。場所と時を両方言うときは、原則『場所 → 時』の順に後ろへ置きます。",
       steps: [
         {
@@ -50,11 +50,11 @@
           text: "命令文は主語の You を省き、いきなり動詞の原形で始める（be動詞なら Be quiet!）。「〜するな」は Don't + 原形、「〜しましょう」は Let's + 原形。"
         },
         {
-          text: "感嘆文は強調したいかたまりに名詞が含まれるかどうかで選ぶ。名詞があれば What（What a nice day it is!）、形容詞・副詞だけなら How（How fast he runs!）。"
+          text: "感嘆文は強調したい塊に名詞が含まれるかどうかで選ぶ。名詞があれば What（What a nice day it is!）、形容詞・副詞だけなら How（How fast he runs!）。"
         }
       ],
       example: {
-        question: "次の文を指示どおりに書きかえなさい。(1) She visited Kyoto last week.（疑問文に） (2) This is a very interesting book.（感嘆文に）",
+        question: "次の文を指示どおりに書き換えなさい。(1) She visited Kyoto last week.（疑問文に） (2) This is a very interesting book.（感嘆文に）",
         answer: "(1) Did she visit Kyoto last week?（一般動詞の過去形なので文頭に Did を置き、visited を原形 visit に戻す） (2) What an interesting book this is!（名詞 book を含むので What を使い、interesting が母音音で始まるため an に変える）"
       },
       keywords: "否定文 疑問文 命令文 感嘆文 疑問詞 do does did Don't Let's What How 4種類の文",
@@ -95,10 +95,10 @@
       level: "middle",
       course: "middle-1",
       unit: "品詞・句と節・文の種類（中学基礎）",
-      title: "形容詞・副詞のはたらきと修飾の語順",
+      title: "形容詞・副詞の働きと修飾の語順",
       formula: "【形容詞】名詞を修飾（限定用法：a tall boy） ／ 補語Cになる（叙述用法：He is tall.） ／ 【副詞】名詞以外（動詞・形容詞・他の副詞・文全体）を修飾 ／ 【頻度副詞の位置】be動詞・助動詞の後ろ ／ 一般動詞の前（always / usually / often / sometimes / never）",
       formulaMode: "text",
-      summary: "修飾語には『名詞だけを飾る形容詞』と『動詞・形容詞・副詞・文全体（＝名詞以外ぜんぶ）を飾る副詞』の 2 つがあります。この品詞の役割分担を見抜くことが、5文型や長文読解の最大の武器になります。",
+      summary: "修飾語には『名詞だけを飾る形容詞』と『動詞・形容詞・副詞・文全体（＝名詞以外全部）を飾る副詞』の 2 つがあります。この品詞の役割分担を見抜くことが、5文型や長文読解の最大の武器になります。",
       conditions: "something / anything / nothing のように -thing で終わる代名詞を形容詞が修飾するときは、例外的に『後ろから』修飾します（○ something cold ／ × cold something）。また friendly・lovely のように -ly で終わっても『名詞 + ly』は形容詞である点に注意しましょう。",
       steps: [
         {
@@ -156,7 +156,7 @@
       course: "middle-2",
       unit: "受動態・助動詞",
       title: "基本助動詞（can / may / must / should）",
-      formula: "【語順ルール】S + 助動詞 + 動詞の原形（三単現の-sは不要・助動詞の連続も不可） ／ can（能力・可能性・許可。能力の用法では be able to に近い） ／ cannot [can't]（推量「〜のはずがない」） ／ may（許可・推量「かもしれない」） ／ must（義務「〜ねばならない」≒ have to ／ 強い推量「〜にちがいない」） ／ should（助言・義務「〜すべきだ」）",
+      formula: "【語順ルール】S + 助動詞 + 動詞の原形（三単現の-sは不要・助動詞の連続も不可） ／ can（能力・可能性・許可。能力の用法では be able to に近い） ／ cannot [can't]（推量「〜のはずがない」） ／ may（許可・推量「かもしれない」） ／ must（義務「〜ねばならない」≒ have to ／ 強い推量「〜に違いない」） ／ should（助言・義務「〜すべきだ」）",
       formulaMode: "text",
       summary: "助動詞は動詞の原形の前に置いて、『できる・かもしれない・しなければならない・すべきだ』という話し手の判断や気持ちを添える語です。否定文では意味が大きくズレる組み合わせ（must not vs don't have to）が最頻出です。",
       conditions: "助動詞を 2 つ連続させることはできないため、will と can を合わせるときは will be able to、will と must は will have to に言い換えます。また must not は『〜してはいけない（禁止）』、don't have to は『〜する必要はない（不必要）』と意味がまったく異なります！",
@@ -165,7 +165,7 @@
           text: "助動詞の基本 3 ルールを守る：①直後は必ず動詞の原形、②主語が he / she でも助動詞に -s をつけない、③否定は助動詞の後ろに not、疑問は助動詞を主語の前へ出す。"
         },
         {
-          text: "must の 2 つの意味と否定のズレを整理する：義務の must（≒ have to）の否定は禁止の must not（〜してはいけない）、不必要は don't have to（〜しなくてよい）。一方、強い推量の must（〜にちがいない）の反対は cannot（〜のはずがない）になる。"
+          text: "must の 2 つの意味と否定のズレを整理する：義務の must（≒ have to）の否定は禁止の must not（〜してはいけない）、不必要は don't have to（〜しなくてよい）。一方、強い推量の must（〜に違いない）の反対は cannot（〜のはずがない）になる。"
         },
         {
           text: "丁寧な依頼・許可の表現もセットで覚える：Can / Could / Will / Would you ~?（〜していただけますか）、May / Can / Could I ~?（〜してもよいですか）。過去形（Could / Would）にするとより丁寧になる。"
@@ -176,7 +176,7 @@
         answer: "(1) must not（禁止：〜してはいけない） (2) don't have to（または needn't。不必要：〜する必要はない）"
       },
       keywords: "助動詞 can could may might must have to should will would be able to 禁止 不必要 推量 許可",
-      curriculumNote: "中2で学ぶ基本助動詞に、高校で必須となる推量用法（must＝〜にちがいない／cannot＝〜のはずがない）と書き換え（be able to / have to）を統合しています。"
+      curriculumNote: "中2で学ぶ基本助動詞に、高校で必須となる推量用法（must＝〜に違いない／cannot＝〜のはずがない）と書き換え（be able to / have to）を統合しています。"
     },
     {
       id: "eng-mid2-infinitive-3uses",
@@ -245,11 +245,11 @@
       title: "原級比較（as 〜 as）と倍数表現",
       formula: "【同等比較】as + 形容詞/副詞の原級 + as 〜（〜と同じくらい…） ／ 【劣等比較】not as (so) + 原級 + as 〜（〜ほど…ではない） ／ 【倍数表現】倍数（twice / three times / half）+ as + 原級 + as 〜 ／ 【慣用】as 〜 as possible（＝ as 〜 as S can：できるだけ〜）",
       formulaMode: "text",
-      summary: "2 つのものが『同じくらい〜だ』と比べるときは、形容詞・副詞の元の形（原級）を 2 つの as ではさむ『as 〜 as』を使います。前に twice や three times を置くだけで『〜の 2 倍・3 倍…だ』という倍数表現にもなります。",
+      summary: "2 つのものが『同じくらい〜だ』と比べるときは、形容詞・副詞の元の形（原級）を 2 つの as で挟む『as 〜 as』を使います。前に twice や three times を置くだけで『〜の 2 倍・3 倍…だ』という倍数表現にもなります。",
       conditions: "not as 〜 as は『〜と同じくらいではない＝〜より劣っている』という意味なので、比較級の『less 原級 than 〜』や主語を入れ替えた比較級に書き換えられます。また名詞を含む場合は『as many/much + 名詞 + as 〜』の語順にします。",
       steps: [
         {
-          text: "最初の as は副詞（「同じくらい」）、後ろの as は接続詞（「〜と比べて」）。はさむ語が動詞を修飾するなら副詞の原級（run as fast as him）、補語や名詞修飾なら形容詞の原級（is as tall as him）を入れる。"
+          text: "最初の as は副詞（「同じくらい」）、後ろの as は接続詞（「〜と比べて」）。挟む語が動詞を修飾するなら副詞の原級（run as fast as him）、補語や名詞修飾なら形容詞の原級（is as tall as him）を入れる。"
         },
         {
           text: "not as (so) A as B は「B ほど A ではない」＝「B のほうがより A だ」と書き換えられる。例：This river is not as long as that one. ＝ That river is longer than this one."
@@ -274,7 +274,7 @@
       title: "等位接続詞と従位接続詞（時・理由・譲歩・条件）",
       formula: "【等位接続詞】and / but / or / so / for（対等な語・句・節を結ぶ） ／ 【名詞節を導く】that（〜ということ） ／ if・whether（〜かどうか） ／ 【副詞節を導く】時：when / while / before / after / until / as soon as ／ 理由：because / since / as ／ 条件：if / unless ／ 譲歩：although / though / even though",
       formulaMode: "text",
-      summary: "接続詞は語と語、あるいは『主語＋動詞（節）』どうしをつなぐ接着剤です。対等に並べる『等位接続詞』と、主節に「時・理由・条件・譲歩」などの意味をぶら下げる『従位接続詞』の 2 グループに整理すると長文の構造が一気に見抜けます。",
+      summary: "接続詞は語と語、あるいは『主語＋動詞（節）』同士をつなぐ接着剤です。対等に並べる『等位接続詞』と、主節に「時・理由・条件・譲歩」などの意味をぶら下げる『従位接続詞』の 2 グループに整理すると長文の構造が一気に見抜けます。",
       conditions: "日本語では『〜けれども、しかし…』『〜なので、だから…』と両方言えますが、英語では 1 組の 2 節に Although と but、Because と so を同時に入れることはできません（どちらか一方だけを使います！）。",
       steps: [
         {
@@ -332,7 +332,7 @@
       course: "middle-3",
       unit: "分詞と分詞構文",
       title: "現在分詞と過去分詞の名詞修飾・感情動詞の分詞",
-      formula: "【現在分詞（V-ing）】能動・進行：「〜している…」 ／ 【過去分詞（p.p.）】受動・完了：「〜された…／〜してしまった…」 ／ 【語順】1語なら名詞の前（a sleeping baby） ／ 2語以上のかたまりなら名詞の後ろ（a baby sleeping on the bed） ／ 【感情動詞】原因・モノは -ing（exciting）／ 感じるヒトは -ed（excited）",
+      formula: "【現在分詞（V-ing）】能動・進行：「〜している…」 ／ 【過去分詞（p.p.）】受動・完了：「〜された…／〜してしまった…」 ／ 【語順】1語なら名詞の前（a sleeping baby） ／ 2語以上の塊なら名詞の後ろ（a baby sleeping on the bed） ／ 【感情動詞】原因・モノは -ing（exciting）／ 感じるヒトは -ed（excited）",
       formulaMode: "text",
       summary: "分詞は動詞を『形容詞（名詞を説明する語）』として使う形です。修飾される名詞との間に『〜する（能動）』関係があれば現在分詞（-ing）、『〜される（受動）』関係があれば過去分詞（-ed / p.p.）を選びます。",
       conditions: "excite / surprise / interest / bore / tire / satisfy などの『感情動詞』は本来「（人）を〜させる」という他動詞です。したがって、モノや出来事が「人をワクワクさせる」なら exciting、人が「ワクワクさせられた（感じる）」なら excited になります。",
@@ -421,9 +421,9 @@
       course: "english-basic",
       unit: "品詞・句と節・文の種類（中学基礎）",
       title: "句と節の違い・文の5要素（S / V / O / C / M）",
-      formula: "【句（Phrase）】2語以上で『S+V を含まない』かたまり（名詞句・形容詞句・副詞句） ／ 【節（Clause）】2語以上で『S+V を含む』かたまり（名詞節・形容詞節・副詞節） ／ 【主要素】S（主語）・V（述語動詞）・O（目的語）・C（補語） ／ 【修飾語】M（Modifier：文型カウントから外す）",
+      formula: "【句（Phrase）】2語以上で『S+V を含まない』塊（名詞句・形容詞句・副詞句） ／ 【節（Clause）】2語以上で『S+V を含む』塊（名詞節・形容詞節・副詞節） ／ 【主要素】S（主語）・V（述語動詞）・O（目的語）・C（補語） ／ 【修飾語】M（Modifier：文型カウントから外す）",
       formulaMode: "text",
-      summary: "長い英文をスッキリ読み解く秘訣は、2 語以上のかたまりを『句（S+Vなし）』と『節（S+Vあり）』に分け、それぞれが文の中で『名詞・形容詞・副詞』のどれとして働いているかを捉えることです。前置詞+名詞などの修飾語（M）をカッコで括ると文の骨格（SVOC）が浮かび上がります。",
+      summary: "長い英文をスッキリ読み解く秘訣は、2 語以上の塊を『句（S+Vなし）』と『節（S+Vあり）』に分け、それぞれが文の中で『名詞・形容詞・副詞』のどれとして働いているかを捉えることです。前置詞+名詞などの修飾語（M）を括弧で括ると文の骨格（SVOC）が浮かび上がります。",
       conditions: "S・O になれる品詞は『名詞（名詞句・名詞節）』だけ！C（補語）になれるのは『名詞または形容詞』だけ！副詞や前置詞句（in the park など）は原則 M（修飾語）であり、O や S にはなれません。",
       steps: [
         {
@@ -441,7 +441,7 @@
         answer: "(1) 名詞節（know の目的語 O になっている） (2) 形容詞節（直前の名詞 the house を修飾している） (3) 副詞節（主節の動詞 Call の時を修飾する M）"
       },
       keywords: "句 節 Phrase Clause 文の要素 S V O C M 修飾語 名詞句 形容詞句 副詞句 名詞節 形容詞節 副詞節",
-      curriculumNote: "高校英語の最初に必ず押さえる英文解釈の設計図。品詞（名詞・形容詞・副詞）と文の要素（SVOCM）の対応がわかると、5文型・不定詞・関係詞・接続詞がすべて 1 本の線でつながります。"
+      curriculumNote: "高校英語の最初に必ず押さえる英文解釈の設計図。品詞（名詞・形容詞・副詞）と文の要素（SVOCM）の対応が分かると、5文型・不定詞・関係詞・接続詞がすべて 1 本の線でつながります。"
     },
     {
       id: "eng-basic-5patterns-overview",
@@ -456,7 +456,7 @@
       conditions: "文型を判定する大前提は『前置詞＋名詞（例：to school, in Tokyo）や副詞（例：fast, yesterday）をすべて M として外す』ことです。その後、V の後ろに名詞・形容詞が何個残るか、さらにイコール（＝）関係が成り立つかで 1 発で判別できます。",
       steps: [
         {
-          text: "手順①（M を消す）：副詞や「前置詞＋名詞」をカッコでくくって除外し、動詞 V の後ろに残った『名詞・形容詞』の個数を数える。"
+          text: "手順①（M を消す）：副詞や「前置詞＋名詞」を括弧でくくって除外し、動詞 V の後ろに残った『名詞・形容詞』の個数を数える。"
         },
         {
           text: "手順②（V の後ろが 0 個 → 第1文型 SV ／ 1 個 → 第2文型 SVC か 第3文型 SVO）：後ろが形容詞なら即 SVC。名詞なら『S ＝ その名詞』が成り立つか確認し、成り立てば第2文型（He became a doctor.）、成り立たなければ第3文型（He met a doctor.）。"
@@ -514,7 +514,7 @@
       conditions: "日本語では『おいしそうに（副詞っぽい）見える』『静かに（副詞っぽい）している』と訳すため、うっかり副詞を選びがちですが、補語 C になれるのは必ず『形容詞（または名詞）』です！（× look happily → ○ look happy ／ × remain silently → ○ remain silent）",
       steps: [
         {
-          text: "S と V の後ろの語を be動詞でつないで意味が通れば第2文型（SVC）。例：The milk went bad.（The milk ＝ bad：牛乳が腐った）、The rumor proved true.（The rumor ＝ true：うわさは本当だとわかった）。"
+          text: "S と V の後ろの語を be動詞でつないで意味が通れば第2文型（SVC）。例：The milk went bad.（The milk ＝ bad：牛乳が腐った）、The rumor proved true.（The rumor ＝ true：うわさは本当だと分かった）。"
         },
         {
           text: "知覚の連結動詞（look / sound / smell / taste / feel）の後ろは『直接形容詞』または『like + 名詞』をとる。例：That sounds great.（形容詞） / That sounds like a good idea.（like + 名詞）。"
@@ -582,7 +582,7 @@
         }
       ],
       example: {
-        question: "次の文を指示どおりに書きかえ、誤文は正しく直しなさい。(1) My father bought me a new bicycle.（第3文型に） (2) Please explain me how to use this machine.（誤り訂正）",
+        question: "次の文を指示どおりに書き換え、誤文は正しく直しなさい。(1) My father bought me a new bicycle.（第3文型に） (2) Please explain me how to use this machine.（誤り訂正）",
         answer: "(1) My father bought a new bicycle for me.（buy は 1 人でもできる動作なので for） (2) Please explain to me how to use this machine.（または explain how to use this machine to me。explain は SVOO 不可）"
       },
       keywords: "第4文型 SVOO 第3文型 書き換え to型 for型 of型 give buy make explain suggest introduce say 授与動詞",
@@ -601,7 +601,7 @@
       conditions: "hope / suggest / propose / demand は『V + O + to do』の形をとれません！（× I hope you to succeed. → ○ I hope that you will succeed.）。また、使役動詞・知覚動詞で O と動作の関係が『受動（〜される）』のときは原形ではなく『過去分詞（p.p.）』を使います（have my hair cut）。",
       steps: [
         {
-          text: "基本の SVOC（C＝名詞・形容詞）：call O C（OをCと呼ぶ）、keep/leave O C（OをCのままにしておく）、make O C（OをCにする）、find/think/believe O C（OがCだとわかる・思う）。O が長くなると形式目的語 it を使う（I found it difficult to solve the problem.）。"
+          text: "基本の SVOC（C＝名詞・形容詞）：call O C（OをCと呼ぶ）、keep/leave O C（OをCのままにしておく）、make O C（OをCにする）、find/think/believe O C（OがCだと分かる・思う）。O が長くなると形式目的語 it を使う（I found it difficult to solve the problem.）。"
         },
         {
           text: "V + O + to do 型（未来志向の働きかけ）：want / tell / ask / advise / allow / force / cause / enable / encourage + O + to do はすべて「O が〜するように仕向ける・許す・可能にする」という意味になる。"
@@ -691,14 +691,14 @@
           text: "能動態の目的語 O を主語に出し、動詞を be + 過去分詞に変える。進行形の受動態は is being built（建設されているところ）、完了形の受動態は has been used（ずっと使われている）のように be の形を変化させる。"
         },
         {
-          text: "群動詞（laugh at / look up to / take care of / speak to）は 1 かたまりの動詞として扱い、受動態にしても末尾の前置詞・副詞を絶対に落とさない（He was laughed at by everyone.）。"
+          text: "群動詞（laugh at / look up to / take care of / speak to）は 1つの塊の動詞として扱い、受動態にしても末尾の前置詞・副詞を絶対に落とさない（He was laughed at by everyone.）。"
         },
         {
           text: "第4文型（SVOO）は O₁（人）・O₂（モノ）のどちらも主語にできる（モノを主語にすると人の前に to / for が現れる：A watch was given to me.）。第5文型（SVOC）の使役動詞 make と知覚動詞 see / hear は、受動態にすると原形不定詞の前に必ず to が復活する（He was made to wait.）。"
         }
       ],
       example: {
-        question: "次の能動態の文を受動態に書きかえなさい。(1) Everyone looked up to her. (2) The teacher made us clean the classroom. (3) They are repairing the bridge now.",
+        question: "次の能動態の文を受動態に書き換えなさい。(1) Everyone looked up to her. (2) The teacher made us clean the classroom. (3) They are repairing the bridge now.",
         answer: "(1) She was looked up to by everyone.（群動詞 look up to の up to を落とさない） (2) We were made to clean the classroom by the teacher.（使役 make の受動態では to が復活！） (3) The bridge is being repaired now.（現在進行形の受動態：is being + p.p.）"
       },
       keywords: "受動態 受け身 be 過去分詞 群動詞 句動詞 第4文型 第5文型 使役動詞 知覚動詞 toの復活 進行形の受動態 完了形の受動態 自動詞",
@@ -711,13 +711,13 @@
       course: "english-basic",
       unit: "受動態・助動詞",
       title: "助動詞 + have + 過去分詞（過去への推量・後悔）",
-      formula: "【過去の推量】must have p.p.（〜したにちがいない） ／ cannot have p.p.（〜したはずがない） ／ may [might] have p.p.（〜したかもしれない） ／ 【過去への後悔・非難】should [ought to] have p.p.（〜すべきだったのに［しなかった］） ／ should not have p.p.（〜すべきではなかったのに［してしまった］） ／ needn't have p.p.（〜する必要はなかったのに［してしまった］）",
+      formula: "【過去の推量】must have p.p.（〜したに違いない） ／ cannot have p.p.（〜したはずがない） ／ may [might] have p.p.（〜したかもしれない） ／ 【過去への後悔・非難】should [ought to] have p.p.（〜すべきだったのに［しなかった］） ／ should not have p.p.（〜すべきではなかったのに［してしまった］） ／ needn't have p.p.（〜する必要はなかったのに［してしまった］）",
       formulaMode: "text",
       summary: "助動詞の後ろは原形しか置けないため、『過去の出来事に対する今の推量・後悔』を表すときは『助動詞 + have + 過去分詞』の形を使います。推量の意味（must＝強い肯定、may・might＝可能性、cannot＝強い否定）と『後悔（should have p.p.）』の 2 軸で整理しましょう。",
       conditions: "過去の出来事を強く否定する推量の基本形は cannot [couldn't] have p.p.（〜したはずがない）。また didn't need to do（〜する必要がなかった。実際にしたかどうかは文脈で判断する）と needn't have p.p.（〜する必要はなかったのに、わざわざしてしまった）の違いにも要注意です。",
       steps: [
         {
-          text: "過去への推量 3 段階をセットで覚える：確信（〜したにちがいない）＝ must have p.p.、可能性（〜したかもしれない）＝ may / might / could have p.p.、強い否定（〜したはずがない）＝ cannot / couldn't have p.p.。"
+          text: "過去への推量 3 段階をセットで覚える：確信（〜したに違いない）＝ must have p.p.、可能性（〜したかもしれない）＝ may / might / could have p.p.、強い否定（〜したはずがない）＝ cannot / couldn't have p.p.。"
         },
         {
           text: "過去への後悔・非難（事実と逆＝仮定法的なニュアンス）：should have p.p.（〜すべきだったのにしなかった）、shouldn't have p.p.（〜すべきではなかったのにやってしまった）、could have p.p.（〜できたのにしなかった）。"
@@ -727,7 +727,7 @@
         }
       ],
       example: {
-        question: "文脈に合うように空所に適切な語句を入れなさい。(1) The streets are wet. It (  ) (  ) (  ) last night.（昨夜雨が降ったにちがいない） (2) I'm sorry I broke your cup. I (  ) (  ) (  ) more careful.（もっと注意すべきだった）",
+        question: "文脈に合うように空所に適切な語句を入れなさい。(1) The streets are wet. It (  ) (  ) (  ) last night.（昨夜雨が降ったに違いない） (2) I'm sorry I broke your cup. I (  ) (  ) (  ) more careful.（もっと注意すべきだった）",
         answer: "(1) must have rained（濡れている根拠から過去を強く推量） (2) should have been（または ought to have been：過去の後悔）"
       },
       keywords: "助動詞 have 過去分詞 must have cannot have may have should have needn't have 推量 後悔 非難 確信度",
@@ -814,7 +814,7 @@
         }
       ],
       example: {
-        question: "次の文をほぼ同じ意味になるように書きかえなさい。(1) It seems that she lived in Paris when she was young. → She seems (  ) (  ) (  ) in Paris when she was young. (2) He is proud that he won the prize. → He is proud of (  ) (  ) the prize.",
+        question: "次の文をほぼ同じ意味になるように書き換えなさい。(1) It seems that she lived in Paris when she was young. → She seems (  ) (  ) (  ) in Paris when she was young. (2) He is proud that he won the prize. → He is proud of (  ) (  ) the prize.",
         answer: "(1) to have lived（主節 seems［現在］より前の過去 lived なので完了不定詞） (2) having won（is proud［現在］より前の過去 won なので完了動名詞）"
       },
       keywords: "完了不定詞 to have 過去分詞 完了動名詞 having 過去分詞 受動不定詞 受動動名詞 否定の位置 独立不定詞 慣用表現 It is no use be worth",
@@ -859,7 +859,7 @@
       formula: "【比例】The 比較級 (+ S + V), the 比較級 (+ S + V)（〜すればするほど、ますます…） ／ 【数量の制限】no more than ＝ only（たった〜しか） ／ not more than ＝ at most（せいぜい〜） ／ no less than ＝ as many/much as（〜もの） ／ not less than ＝ at least（少なくとも〜） ／ 【クジラ構文】A is no more B than C is D（C が D でないのと同じく A も B でない）",
       formulaMode: "text",
       summary: "比較級を使った重要慣用構文は、そのまま直訳すると意味が取りにくいため、構造の仕組みごと押さえる必要があります。特に『no + 比較級 + than（感情的な驚き：たった／〜もの）』と『not + 比較級 + than（客観的な上限・下限：せいぜい／少なくとも）』の対比は入試最頻出です。",
-      conditions: "The 比較級, the 比較級 構文では、比較級を含む語句（名詞や形容詞のかたまり）を丸ごと前へ出します（The more books you read, the wiser you become.）。またラテン語由来の比較語（senior / junior / superior / inferior / prefer A to B）は than ではなく『to』を使います。",
+      conditions: "The 比較級, the 比較級 構文では、比較級を含む語句（名詞や形容詞の塊）を丸ごと前へ出します（The more books you read, the wiser you become.）。またラテン語由来の比較語（senior / junior / superior / inferior / prefer A to B）は than ではなく『to』を使います。",
       steps: [
         {
           text: "比例構文（The 比較級, the 比較級）：前半が条件節、後半が主節。「〜すればするほど、ますます…」と訳す。例：The higher we climb, the colder it gets.。また『比較級 and 比較級』は「ますます〜（darker and darker）」。"
@@ -932,11 +932,11 @@
         }
       ],
       example: {
-        question: "次の副詞節を分詞構文に書きかえなさい。(1) As I didn't know her address, I couldn't write to her. (2) If you turn to the right, you will find the post office.",
+        question: "次の副詞節を分詞構文に書き換えなさい。(1) As I didn't know her address, I couldn't write to her. (2) If you turn to the right, you will find the post office.",
         answer: "(1) Not knowing her address, I couldn't write to her.（否定の Not を現在分詞の直前に置く） (2) Turning to the right, you will find the post office.（条件の分詞構文）"
       },
       keywords: "分詞構文 副詞節 時 理由 付帯状況 条件 譲歩 連続動作 Not 分詞 接続詞の残留",
-      curriculumNote: "高校英語発展の読解スピードを大きく左右する重要構文。カンマの前後で主節と分詞のかたまりを切り分け、5 つの意味を文脈から瞬時に判断する力を養います。"
+      curriculumNote: "高校英語発展の読解スピードを大きく左右する重要構文。カンマの前後で主節と分詞の塊を切り分け、5 つの意味を文脈から瞬時に判断する力を養います。"
     },
     {
       id: "eng-adv-participle-advanced",
@@ -974,13 +974,13 @@
       course: "english-advanced",
       unit: "関係代名詞・関係副詞",
       title: "関係代名詞 what と前置詞 + 関係代名詞",
-      formula: "【関係代名詞 what】＝ the thing(s) which / that（先行詞を内部に含み『名詞節』をつくる：「〜すること・〜するもの」） ／ 【前置詞 + 関係代名詞】in / on / at / for / with + whom（人）/ which（モノ）＋ 完全な文（前置詞の直後に that は不可！省略も不可！）",
+      formula: "【関係代名詞 what】＝ the thing(s) which / that（先行詞を内部に含み『名詞節』を作る：「〜すること・〜するもの」） ／ 【前置詞 + 関係代名詞】in / on / at / for / with + whom（人）/ which（モノ）＋ 完全な文（前置詞の直後に that は不可！省略も不可！）",
       formulaMode: "text",
       summary: "関係代名詞 what は先行詞を自分の中に飲み込んでいるため、前に名詞を置かず『what + 不完全な文』全体が名詞節（S / O / C）として働きます。一方『前置詞 + which / whom』は前置詞を関係代名詞の前へ移動させた形で、後ろに完全な文が続きます。",
       conditions: "接続詞 that は節の内容を導く。関係代名詞 what は節内で主語・目的語・補語などに相当する。前置詞を関係代名詞の直前に置くときは which や whom を使う。in that（〜という点で）は接続詞としての用法。",
       steps: [
         {
-          text: "関係代名詞 what の見分け方：①直前に先行詞となる名詞がない、②後ろの文に主語・目的語・補語などに当たる『空所』がある、③全体が「〜すること・〜するもの」という名詞のかたまり（S/O/C/前置詞の目的語）になっている。"
+          text: "関係代名詞 what の見分け方：①直前に先行詞となる名詞がない、②後ろの文に主語・目的語・補語などに当たる『空所』がある、③全体が「〜すること・〜するもの」という名詞の塊（S/O/C/前置詞の目的語）になっている。"
         },
         {
           text: "what の重要慣用表現をセットで覚える：what is called / what we call（いわゆる）、what S is（現在の S の姿・人柄）vs what S used to be（かつての S）、what is more（さらにその上）、what is worse（さらに悪いことに）、A is to B what C is to D（A の B に対する関係は C の D に対する関係と同じだ）。"
@@ -1135,7 +1135,7 @@
         }
       ],
       example: {
-        question: "次の文をほぼ同じ意味に書きかえなさい。(1) If I had had enough money, I would have bought it.（if を省略して） (2) Without your help, I could not have succeeded.（If it ... で始めて）",
+        question: "次の文をほぼ同じ意味に書き換えなさい。(1) If I had had enough money, I would have bought it.（if を省略して） (2) Without your help, I could not have succeeded.（If it ... で始めて）",
         answer: "(1) Had I had enough money, I would have bought it.（助動詞の had だけ主語の前へ出す） (2) If it had not been for your help, I could not have succeeded.（主節が could not have succeeded［過去］なので仮定法過去完了）"
       },
       keywords: "仮定法 倒置 ifの省略 Were I Had I Should I without but for If it were not for If it had not been for otherwise",
@@ -1193,7 +1193,7 @@
         }
       ],
       example: {
-        question: "次の文を指示どおりに書きかえなさい。(1) Tom met Mary in the park yesterday.（in the park を強調する構文に） (2) I have never heard such a funny story.（Never を文頭に出して倒置文に）",
+        question: "次の文を指示どおりに書き換えなさい。(1) Tom met Mary in the park yesterday.（in the park を強調する構文に） (2) I have never heard such a funny story.（Never を文頭に出して倒置文に）",
         answer: "(1) It was in the park that Tom met Mary yesterday.（過去なので It was） (2) Never have I heard such a funny story.（否定語 Never が文頭なので have I と疑問文語順に倒置）"
       },
       keywords: "強調構文 It is that 形式主語との見分け方 not until 倒置 否定語の倒置 Never Little Seldom Not only Only 部分倒置 動詞の強調",
@@ -1222,7 +1222,7 @@
         }
       ],
       example: {
-        question: "次の文を指示どおりに答えなさい。(1) This map enabled me to find the hotel easily.（自然な日本語に訳せ） (2) He said to me, \"I will visit you tomorrow.\"（間接話法に書きかえよ）",
+        question: "次の文を指示どおりに答えなさい。(1) This map enabled me to find the hotel easily.（自然な日本語に訳せ） (2) He said to me, \"I will visit you tomorrow.\"（間接話法に書き換えよ）",
         answer: "(1) この地図のおかげで、私は簡単にそのホテルを見つけることができた。（無生物主語 enable O to do） (2) He told me (that) he would visit me the next day.（said to → told、I→he、will→would、you→me、tomorrow→the next day）"
       },
       keywords: "無生物主語 enable prevent remind bring take 話法 直接話法 間接話法 伝達動詞 省略 代不定詞 if possible when young",

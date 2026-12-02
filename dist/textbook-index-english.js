@@ -6,7 +6,7 @@
       ["be動詞・一般動詞と英語の基本語順", ["eng-mid1-be-verb-order", "term-eng-svocm"]],
       ["否定文・疑問文・命令文・感嘆文の作り方", ["eng-mid1-sentence-types"]],
       ["名詞（可算・不可算）・代名詞・冠詞のルール", ["eng-mid1-nouns-pronouns-articles", "term-eng-countable"]],
-      ["形容詞・副詞のはたらきと修飾の語順", ["eng-mid1-adj-adv-mod", "term-eng-parts-of-speech"]],
+      ["形容詞・副詞の働きと修飾の語順", ["eng-mid1-adj-adv-mod", "term-eng-parts-of-speech"]],
       ["現在形・過去形・未来表現・進行形", ["eng-mid1-tenses-basic"]]
     ], "english"],
 
