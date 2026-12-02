@@ -178,7 +178,7 @@
   function downloadJson(obj) {
     const d = new Date();
     const pad = (n) => String(n).padStart(2, "0");
-    const name = `総合学習帳-バックアップ-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`;
+    const name = `StudyLab-バックアップ-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`;
     const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

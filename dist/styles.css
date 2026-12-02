@@ -1,4 +1,4 @@
-/* 総合学習帳 — 基準スタイルシート */
+/* StudyLab — 基準スタイルシート */
 :root {
   --bg: #f4f6fa;
   --bg-elev: #eef1f7;
@@ -253,7 +253,9 @@ button {
   background: var(--accent-bg);
   color: var(--accent);
   font-weight: 800;
-  font-size: 17px;
+  font-size: 13.5px;
+  letter-spacing: -0.05em;
+  line-height: 1;
   flex-shrink: 0;
   border: 1px solid rgba(var(--ink-rgb), 0.1);
 }
@@ -264,14 +266,15 @@ button {
 }
 .brand-title {
   font-weight: 800;
-  font-size: 14.5px;
-  line-height: 1.25;
+  font-size: 15.5px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   color: var(--text);
 }
 .brand-sub {
   font-size: 10.5px;
   color: var(--dim);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 
 .side-nav {
@@ -3571,17 +3574,17 @@ body.is-focus-mode.is-vocab-view .back-to-top-btn {
     color: var(--accent);
     box-shadow: inset 0 0 0 1.5px var(--accent);
   }
-  /* 非表示の項目が0件のときは上部バーから省き、設定・広告アイコン・AIボタンの場所を確保 */
+  /* 非表示の項目が0件のときは上部バーから省き、設定・広告アイコンの場所を確保 */
   #open-hidden-btn[data-empty="true"] {
     display: none;
   }
   .brand-mark {
     width: 30px;
     height: 30px;
-    font-size: 16px;
+    font-size: 12.5px;
   }
   .brand-title {
-    font-size: 14.5px;
+    font-size: 15px;
   }
   .brand-sub {
     display: none;
@@ -4165,10 +4168,10 @@ body.is-focus-mode.is-vocab-view .back-to-top-btn {
   .brand-mark {
     width: 26px;
     height: 26px;
-    font-size: 14px;
+    font-size: 11px;
   }
   .brand-title {
-    font-size: 13px;
+    font-size: 13.5px;
   }
   .side-nav {
     gap: 3px;
@@ -4221,10 +4224,10 @@ body.is-focus-mode.is-vocab-view .back-to-top-btn {
   .brand-mark {
     width: 24px;
     height: 24px;
-    font-size: 13px;
+    font-size: 10px;
   }
   .brand-title {
-    font-size: 12.5px;
+    font-size: 13px;
   }
   .side-nav-utility {
     padding: 4px 5px;

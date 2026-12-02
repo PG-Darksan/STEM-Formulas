@@ -19,7 +19,7 @@
       icon: "./assets/hisator-icon.png",
       iconAlt: "HisatorNotebook アプリアイコン",
       description:
-        "マインドマップ・フリーノート・PDF書き込み・暗記カード・動画編集を1つにまとめたAI搭載の学習ノートアプリです。Windows版はMicrosoft Storeからすぐに入手できます。Pro / Max をご利用中なら、利用者 ID（UID）を登録すると総合学習帳と雑学Webアプリの広告が非表示になります。",
+        "マインドマップ・フリーノート・PDF書き込み・暗記カード・動画編集を1つにまとめたAI搭載の学習ノートアプリです。Windows版はMicrosoft Storeからすぐに入手できます。Pro / Max をご利用中なら、利用者 ID（UID）を登録するとStudyLabと雑学Webアプリの広告が非表示になります。",
       highlights: [
         "マインドマップと自由ノートをシームレスに統合",
         "PDF注釈・暗記学習・検索を1アプリで完結",
@@ -98,7 +98,7 @@
         <span class="other-apps-eyebrow">関連アプリ・制作物</span>
         <h2 class="other-apps-title">その他のアプリ</h2>
         <p class="other-apps-lead">
-          総合学習帳と同じ開発者が公開している学習ノートアプリ（Microsoft Store）・雑学クイズWebアプリ・便利ツールへすぐアクセスできます。
+          StudyLabと同じ開発者が公開している学習ノートアプリ（Microsoft Store）・雑学クイズWebアプリ・便利ツールへすぐアクセスできます。
         </p>
       </div>
     `;
