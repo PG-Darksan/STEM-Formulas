@@ -8,6 +8,7 @@
     hiddenCourses: PREFIX + "hidden-courses.v1",
     hidden: PREFIX + "hidden.v1",
     grouping: PREFIX + "grouping.v1",
+    cardLayout: PREFIX + "card-layout.v1",
     plainMath: PREFIX + "plain-math.v1",
     practiceSolved: PREFIX + "practice-solved.v1",
     colorRecall: PREFIX + "color-recall.v1",
@@ -169,6 +170,17 @@
   function writeGrouping(val) {
     if (val === "grade" || val === "field") {
       safeSet(KEYS.grouping, val);
+    }
+  }
+
+  // 公式・用語カードの並べ方："row"＝単元ごとに横へ並べる（既定）／"grid"＝従来の縦に流れる一覧
+  function readCardLayout() {
+    return safeGet(KEYS.cardLayout) === "grid" ? "grid" : "row";
+  }
+
+  function writeCardLayout(val) {
+    if (val === "row" || val === "grid") {
+      safeSet(KEYS.cardLayout, val);
     }
   }
 
@@ -541,6 +553,8 @@
     updateHidden,
     readGrouping,
     writeGrouping,
+    readCardLayout,
+    writeCardLayout,
     readPlainMath,
     writePlainMath,
     readPracticeSolved,

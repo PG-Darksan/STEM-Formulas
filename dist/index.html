@@ -1,24 +1,15 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#10131e">
-  <script>
-    /* 表示テーマを描画前に適用（ダーク／ライト／端末に合わせる）。保存がない場合はダーク */
-    (function () {
-      var pref = null;
-      try { pref = window.localStorage.getItem("formula-atlas.theme.v1"); } catch (e) { pref = null; }
-      var light = pref === "light" || (pref === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
-      document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
-    })();
-  </script>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4f6fb">
   <title>総合学習帳 — 中学〜大学入試 全13教科（数学・理科・英語・国語・中学社会・日本史・世界史・地理・公民・情報Ⅰ）</title>
   <meta name="description" content="中学から大学入試までの数学・物理・化学・生物・地学・英語（5文型など文法＋英単語11,009語）・国語（教科書作品要点・古典文学史年表・文法）・中学社会（地理・歴史・公民）・日本史・世界史・地理・公民（公共・政治経済・倫理）・情報（情報Ⅰ）を、教科書目次・図解・解説・例題で学ぶ総合学習アプリ。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-weight='800' font-family='sans-serif' fill='%23d4f989'%3E%E5%AD%A6%3C/text%3E%3Ccircle cx='51' cy='15' r='4.5' fill='%235eead4'/%3E%3Ccircle cx='51' cy='27' r='4' fill='%23fda4af'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=20">
+  <link rel="stylesheet" href="./styles.css?v=22">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
@@ -137,7 +128,7 @@
   <script defer src="./diagram.js?v=13"></script>
   <script defer src="./area-previews.js"></script>
   <script defer src="./plain-math.js?v=5"></script>
-  <script defer src="./visibility-settings.js?v=15"></script>
+  <script defer src="./visibility-settings.js?v=16"></script>
   <script defer src="./ai-study.js"></script>
   <script defer src="./study-plan.js?v=14"></script>
   <script defer src="./color-study.js?v=3"></script>
@@ -147,10 +138,11 @@
   <script defer src="./kobun-vocab.js?v=19"></script>
   <script defer src="./other-apps.js?v=13"></script>
   <script defer src="./adfree.js?v=1"></script>
-  <script defer src="./settings.js?v=1"></script>
+  <script defer src="./settings.js?v=3"></script>
+  <script defer src="./ad-popup.js?v=2"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=20"></script>
+  <script defer src="./app.js?v=22"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -338,11 +330,7 @@
 
       <div class="sidebar-footer">
         <div class="sidebar-quick-row">
-          <button type="button" class="btn btn-quick" id="theme-toggle-btn" data-theme-toggle aria-label="ライトモードに切り替え" title="ライトモードに切り替え">
-            <span class="quick-icon" aria-hidden="true"></span>
-            <span class="quick-label">ライトモード</span>
-          </button>
-          <button type="button" class="btn btn-quick" id="settings-open-btn" data-open-settings aria-label="設定（テーマ・広告非表示・引き継ぎ）" title="設定（テーマ・広告非表示・引き継ぎ）">
+          <button type="button" class="btn btn-quick" id="settings-open-btn" data-open-settings aria-label="設定（広告非表示・引き継ぎ）" title="設定（広告非表示・引き継ぎ）">
             <span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
             <span class="quick-label">設定</span>
           </button>
@@ -485,6 +473,11 @@
             <div class="segmented" id="grouping-toggle" role="group" aria-label="並び分け基準">
               <button type="button" class="seg-btn" data-grouping="field" aria-pressed="false">分野別</button>
               <button type="button" class="seg-btn" data-grouping="grade" aria-pressed="true">学年・科目別</button>
+            </div>
+
+            <div class="segmented" id="card-layout-toggle" role="group" aria-label="カードの並べ方">
+              <button type="button" class="seg-btn" data-card-layout="row" aria-pressed="true" title="単元ごとに横一列に並べる（左右スワイプ・‹ › ボタンで移動）">横並び</button>
+              <button type="button" class="seg-btn" data-card-layout="grid" aria-pressed="false" title="カードを縦に流れる一覧で表示">縦並び</button>
             </div>
 
             <button type="button" class="btn btn-toggle" id="plain-math-toggle" aria-pressed="true" title="中学数学をわかりやすい表記に切り替え">
@@ -648,7 +641,7 @@
     </div>
   </dialog>
 
-  <!-- 設定ダイアログ（表示テーマ・広告非表示・引き継ぎ／バックアップ） -->
+  <!-- 設定ダイアログ（広告非表示・引き継ぎ／バックアップ） -->
   <dialog class="app-dialog settings-dialog" id="settings-dialog" aria-labelledby="settings-dialog-title">
     <div class="dialog-inner">
       <header class="dialog-header">
@@ -656,6 +649,43 @@
         <button type="button" class="btn btn-sm btn-close" data-close-dialog="settings-dialog">閉じる</button>
       </header>
       <div class="dialog-body" id="settings-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <!-- 30分に1回、画面中央に表示する広告（雑学Webアプリと同じ。HisatorNotebook Pro / Max の利用者 ID を登録すると表示しない） -->
+  <dialog class="ad-dialog" id="ad-popup-dialog" aria-labelledby="ad-popup-title">
+    <div class="ad-hero">
+      <div class="ad-hero-top">
+        <span class="ad-label">広告 · 30分に1回表示</span>
+        <button type="button" class="ad-close" data-ad-close aria-label="広告を閉じる">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
+        </button>
+      </div>
+      <div class="ad-hero-brand">
+        <img class="ad-hero-logo" src="./assets/hisator-icon.png" width="64" height="64" alt="HisatorNotebook" decoding="async">
+        <div>
+          <span class="ad-eyebrow">SPONSORED</span>
+          <p class="ad-hero-name">HisatorNotebook</p>
+        </div>
+      </div>
+      <h2 class="ad-title" id="ad-popup-title" tabindex="-1">知識を整理する&#8203;オールインワンAIワークスペース</h2>
+    </div>
+    <div class="ad-body">
+      <p class="ad-desc"><strong>HisatorNotebook</strong> は、マインドマップ・ノート・PDF/文書編集・動画メモ・AI連携を一つにまとめた学習・仕事向けワークスペースです。</p>
+      <ul class="ad-features">
+        <li>マインドマップ</li>
+        <li>ノート・PDF編集</li>
+        <li>動画メモ</li>
+        <li>AI連携</li>
+      </ul>
+      <div class="ad-actions">
+        <a class="btn btn-ad-visit" href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook を詳しく見る ↗</a>
+        <button type="button" class="btn" id="ad-popup-adfree-btn">HisatorNotebook Pro / Max で広告を非表示</button>
+      </div>
+      <p class="ad-note">HisatorNotebook の <strong>Pro 以上（Pro / Max）</strong> をご利用中の方は、「設定」→「広告非表示」で利用者 ID を登録すると、この広告と PR カードが非表示になります。</p>
+      <div class="ad-footer">
+        <button type="button" class="btn btn-ghost btn-sm" id="ad-popup-dismiss-btn" data-ad-close>閉じる（次は30分後）</button>
+      </div>
     </div>
   </dialog>
 </body>

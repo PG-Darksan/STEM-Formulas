@@ -493,7 +493,7 @@ button {
   border-top: 1px solid var(--border);
 }
 
-/* テーマ切替・設定（PC：サイドバー下部に2つ並べる／スマホ：上部バーのアイコン） */
+/* 設定ボタン（PC：サイドバー下部／スマホ：上部バーのアイコン） */
 .sidebar-quick-row {
   display: flex;
   gap: 6px;
@@ -1051,7 +1051,8 @@ body.hide-promo-ads .mobile-promo-footer {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  flex: 1 1 320px;
+  /* 3つの選択欄（最小140px）が1行に収まる幅を確保し、入りきらないときはボタン群のほうを次の行へ送る */
+  flex: 1 1 460px;
 }
 .filter-field {
   display: flex;
@@ -4467,4 +4468,393 @@ body.is-study-mask .card-formula-box.is-revealed {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+}
+
+/* ==================== 公式・用語カードの横並び（単元ごとに横一列） ==================== */
+/* 縦に長く伸びないよう、単元ごとのカードを横一列に並べて左右にスクロールする。
+   PC は 3 枚（1110px 以下は 2 枚）ずつ表示して ‹ › ボタンで送り、スマホは 1 枚＋次のカードを少し見せてスワイプで送る */
+.cards-row {
+  --row-cols: 3;
+  --row-gap: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.cards-row-viewport {
+  position: relative;
+  min-width: 0;
+}
+.cards-row .cards-grid.is-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--row-cols) - 1) * var(--row-gap)) / var(--row-cols));
+  align-items: start;
+  gap: var(--row-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.cards-row .cards-grid.is-row::-webkit-scrollbar {
+  display: none;
+}
+.cards-row .cards-grid.is-row > .item-card {
+  scroll-snap-align: start;
+}
+
+.cards-row-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  margin-top: -19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 3px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+  color: var(--text);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: background 0.14s, color 0.14s, border-color 0.14s, transform 0.14s;
+}
+.cards-row-arrow.is-prev {
+  left: -8px;
+}
+.cards-row-arrow.is-next {
+  right: -8px;
+}
+.cards-row-arrow:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.cards-row-arrow:active {
+  transform: scale(0.94);
+}
+.cards-row-arrow[hidden] {
+  display: none;
+}
+
+.cards-row-status {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cards-row.is-scrollable .cards-row-status {
+  display: flex;
+}
+.cards-row-pos {
+  flex-shrink: 0;
+  min-width: 4.5em;
+  font-weight: 700;
+  color: var(--text);
+}
+.cards-row-track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(var(--ink-rgb), 0.1);
+  overflow: hidden;
+}
+.cards-row-thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: left 0.18s ease-out, width 0.18s ease-out;
+}
+.cards-row-hint {
+  display: none;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1110px) {
+  .cards-row {
+    --row-cols: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  /* スマホ：1 枚を大きく表示し、右端に次のカードを少し見せてスワイプできることを示す */
+  .cards-row {
+    --row-gap: 10px;
+  }
+  .cards-row .cards-grid.is-row {
+    grid-auto-columns: calc(100% - 34px);
+  }
+  .cards-row-hint {
+    display: inline;
+  }
+}
+
+/* タッチ操作の端末では矢印ボタンを出さず、スワイプで送る（カードの文字に重ならないように） */
+@media (hover: none) and (pointer: coarse) {
+  .cards-row-arrow {
+    display: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .cards-row-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cards-row-thumb {
+    transition: none;
+  }
+}
+
+/* ==================== 30分に1回、画面中央に表示する広告（HisatorNotebook） ==================== */
+/* 雑学Webアプリ「ひらめきラボ」と同じ内容・同じ間隔。Pro / Max の利用者 ID を登録すると表示しない */
+.ad-dialog {
+  --ad-navy: #12264a;
+  --ad-gold: #e3c27e;
+  --ad-chip-bg: rgba(227, 194, 126, 0.12);
+  --ad-chip-border: rgba(227, 194, 126, 0.36);
+  --ad-chip-text: #e3c27e;
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--bg-elev);
+  color: var(--text);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.6);
+}
+:root[data-theme="light"] .ad-dialog {
+  --ad-chip-bg: #eef2f8;
+  --ad-chip-border: #c9d4e6;
+  --ad-chip-text: #12264a;
+}
+.ad-dialog[open] {
+  animation: ad-pop-in 0.22s ease-out;
+}
+.ad-dialog::backdrop {
+  background: rgba(8, 10, 18, 0.66);
+  backdrop-filter: blur(3px);
+}
+@keyframes ad-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-dialog[open] {
+    animation: none;
+  }
+}
+
+.ad-hero {
+  padding: 14px 18px 18px;
+  color: #ffffff;
+  background-color: var(--ad-navy);
+  background-image: radial-gradient(circle at 92% -10%, rgba(214, 170, 92, 0.22) 0 20%, transparent 21%),
+    linear-gradient(135deg, #0e1f3d 0%, #1b3a6b 100%);
+}
+.ad-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ad-label {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.ad-close {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+.ad-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.ad-hero-brand {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ad-hero-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px rgba(214, 170, 92, 0.85), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.ad-eyebrow {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--ad-gold);
+}
+.ad-hero-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #ffffff;
+}
+.ad-title {
+  margin: 12px 0 0;
+  font-size: 18.5px;
+  font-weight: 900;
+  line-height: 1.4;
+  color: #ffffff;
+  /* 「ワークスペース」のような語の途中では折り返さない（ゼロ幅スペースの位置で改行） */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ad-title:focus {
+  outline: none;
+}
+
+.ad-body {
+  padding: 18px;
+}
+.ad-desc {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.ad-features {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ad-features li {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--ad-chip-bg);
+  border: 1px solid var(--ad-chip-border);
+  color: var(--ad-chip-text);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.ad-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ad-actions .btn {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 14px;
+  white-space: normal;
+  text-align: center;
+}
+.btn-ad-visit {
+  background: var(--ad-gold);
+  border-color: transparent;
+  color: var(--ad-navy);
+  font-weight: 800;
+}
+.btn-ad-visit:hover:not(:disabled) {
+  background: var(--ad-gold);
+  filter: brightness(1.06);
+}
+.ad-note {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(var(--ink-rgb), 0.04);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.ad-note strong {
+  color: var(--text);
+}
+.ad-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 460px) {
+  .ad-hero {
+    padding: 12px 14px 14px;
+  }
+  .ad-hero-brand {
+    margin-top: 10px;
+  }
+  .ad-hero-logo {
+    width: 54px;
+    height: 54px;
+  }
+  .ad-title {
+    margin-top: 10px;
+    font-size: 17px;
+  }
+  .ad-body {
+    padding: 14px;
+  }
+  .ad-desc {
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .ad-features {
+    margin-bottom: 14px;
+  }
+  .ad-actions .btn {
+    padding: 10px 12px;
+  }
+  .ad-note {
+    margin-top: 12px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .ad-footer {
+    margin-top: 10px;
+  }
 }

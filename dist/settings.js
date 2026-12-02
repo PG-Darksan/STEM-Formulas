@@ -1,8 +1,9 @@
 "use strict";
-// 設定：表示テーマ（ダーク／ライト／端末に合わせる）・広告非表示（HisatorNotebook の利用者 ID）・引き継ぎ／バックアップ
+// 設定：広告非表示（HisatorNotebook の利用者 ID）・引き継ぎ／バックアップ
+// 表示はライトモードのみ（ダークモードは廃止。index.html の <html data-theme="light"> で固定）
 // ログイン機能は廃止。記録はこのブラウザ（localStorage）に保存し、別端末へは引き継ぎコードか JSON ファイルで移す。
 {
-  const THEME_KEY = "formula-atlas.theme.v1"; // "dark" | "light" | "system"（未設定はダーク）
+  const THEME_KEY = "formula-atlas.theme.v1"; // 旧テーマ切替の保存キー（ダークモード廃止で不要。起動時に削除）
   const LEGACY_KEYS = ["formula-atlas.sync-meta.v1", "formula-atlas.account-cache.v1"]; // 旧ログイン機能の残り
   const BACKUP_APP = "study-atlas";
   const BACKUP_VERSION = 1;
@@ -12,11 +13,6 @@
   const BACKUP_EXTRA_KEYS = ["eijuku-study-v1", "eijuku-quiz-v1", "eijuku-study-prefs-v1"];
   // 端末ごとの表示設定・旧ログインの残りは引き継がない
   const BACKUP_EXCLUDE_KEYS = new Set([THEME_KEY, ...LEGACY_KEYS]);
-
-  const ICONS = {
-    sun: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
-    moon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
-  };
 
   function safeGet(key) {
     try {
@@ -58,69 +54,12 @@
     return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
-  // ==================== 表示テーマ ====================
-  const systemLightQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
-
-  function readThemePref() {
-    const v = safeGet(THEME_KEY);
-    return v === "light" || v === "system" ? v : "dark";
-  }
-
-  function resolveTheme(pref) {
-    if (pref === "system") return systemLightQuery && systemLightQuery.matches ? "light" : "dark";
-    return pref === "light" ? "light" : "dark";
-  }
-
-  function updateThemeButtons() {
-    const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
-    const target = current === "light" ? "dark" : "light";
-    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-      const icon = btn.querySelector(".quick-icon");
-      const label = btn.querySelector(".quick-label");
-      if (icon) icon.innerHTML = target === "light" ? ICONS.sun : ICONS.moon;
-      if (label) label.textContent = target === "light" ? "ライトモード" : "ダークモード";
-      const text = target === "light" ? "ライトモードに切り替え" : "ダークモードに切り替え";
-      btn.setAttribute("aria-label", text);
-      btn.title = text;
-    });
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", current === "light" ? "#f4f6fb" : "#10131e");
-  }
-
+  // ==================== 表示テーマ（ライトモード固定） ====================
   function applyTheme() {
-    const resolved = resolveTheme(readThemePref());
-    const changed = document.documentElement.dataset.theme !== resolved;
-    document.documentElement.dataset.theme = resolved;
-    updateThemeButtons();
-    if (changed) {
-      // 図解（Canvas）はテーマごとの配色で描き直す
-      if (globalThis.FormulaAtlasApp && typeof globalThis.FormulaAtlasApp.renderAll === "function") {
-        globalThis.FormulaAtlasApp.renderAll();
-      }
-      document.dispatchEvent(new CustomEvent("themechange", { detail: { theme: resolved } }));
-    }
-    return resolved;
+    document.documentElement.dataset.theme = "light";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", "#f4f6fb");
   }
-
-  function setThemePref(pref) {
-    safeSet(THEME_KEY, pref === "light" || pref === "system" ? pref : "dark");
-    applyTheme();
-  }
-
-  function toggleTheme() {
-    setThemePref(document.documentElement.dataset.theme === "light" ? "dark" : "light");
-  }
-
-  if (systemLightQuery) {
-    const onSystemChange = () => {
-      if (readThemePref() === "system") applyTheme();
-    };
-    if (typeof systemLightQuery.addEventListener === "function") systemLightQuery.addEventListener("change", onSystemChange);
-    else if (typeof systemLightQuery.addListener === "function") systemLightQuery.addListener(onSystemChange);
-  }
-  window.addEventListener("storage", (event) => {
-    if (event.key === THEME_KEY || event.key === null) applyTheme();
-  });
 
   // ==================== 引き継ぎ・バックアップ ====================
   function isBackupKey(key) {
@@ -282,28 +221,6 @@
     return plan === "max" ? "Max" : "Pro";
   }
 
-  function renderThemeSection(body) {
-    const pref = readThemePref();
-    const sec = document.createElement("section");
-    sec.className = "settings-group settings-section";
-    sec.innerHTML = `
-      <h3 class="settings-section-title">表示テーマ</h3>
-      <div class="segmented settings-theme-seg" role="group" aria-label="表示テーマ">
-        <button type="button" class="seg-btn" data-theme-pref="dark" aria-pressed="${pref === "dark"}">ダーク</button>
-        <button type="button" class="seg-btn" data-theme-pref="light" aria-pressed="${pref === "light"}">ライト</button>
-        <button type="button" class="seg-btn" data-theme-pref="system" aria-pressed="${pref === "system"}">端末に合わせる</button>
-      </div>
-      <p class="settings-note">「端末に合わせる」はスマホ・PC のダーク／ライト設定に自動で合わせます。画面上部の${escapeHtml("☀／☾")}ボタンでもすぐ切り替えられます。</p>
-    `;
-    sec.querySelectorAll("[data-theme-pref]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        setThemePref(btn.dataset.themePref);
-        renderSettings();
-      });
-    });
-    body.appendChild(sec);
-  }
-
   function renderAdFreeSection(body, message) {
     const AF = globalThis.AdFree;
     const st = AF ? AF.getStatus() : { isAdFree: false, uid: null, reason: null };
@@ -312,7 +229,7 @@
 
     let desc;
     if (st.isAdFree) {
-      desc = `HisatorNotebook ${planLabel(st.plan)} の利用者 ID で広告を非表示にしています。左下・画面下の PR カードは表示されません。`;
+      desc = `HisatorNotebook ${planLabel(st.plan)} の利用者 ID で広告を非表示にしています。左下・画面下の PR カードと30分ごとの広告は表示されません。`;
     } else if (st.reason === "lapsed") {
       desc = "登録した利用者 ID が Pro 以上のプランではなくなったため、広告表示に戻りました。";
     } else if (st.reason === "unverified") {
@@ -423,7 +340,7 @@
         </label>
         <button type="button" class="btn btn-accent btn-sm" id="transfer-restore-btn">上書き復元する</button>
       </div>
-      <p class="settings-note">復元すると、この端末の記録は読み込んだ内容に置き換わります（表示テーマと広告非表示の登録はそのまま）。</p>
+      <p class="settings-note">復元すると、この端末の記録は読み込んだ内容に置き換わります（広告非表示の登録はそのまま）。</p>
     `;
 
     const msgEl = document.createElement("p");
@@ -502,27 +419,34 @@
     const body = document.getElementById("settings-dialog-body");
     if (!body) return;
     body.innerHTML = "";
-    renderThemeSection(body);
     renderAdFreeSection(body, message);
     renderTransferSection(body, message);
   }
 
-  function openSettings() {
+  // options.focus === "adfree"：広告から開いたとき、利用者 ID の入力欄へすぐ移動する
+  function openSettings(options) {
     const dlg = document.getElementById("settings-dialog");
     if (!dlg) return;
     renderSettings();
     if (!dlg.open) dlg.showModal();
+    if (options && options.focus === "adfree") {
+      const input = document.getElementById("adfree-uid-input");
+      if (input) {
+        input.scrollIntoView({ block: "center" });
+        input.focus({ preventScroll: true });
+      }
+    }
     if (globalThis.AdFree) {
       globalThis.AdFree.reverify(false);
     }
   }
 
   function init() {
-    // 旧ログイン機能の端末内キャッシュを片付ける（学習記録そのものは別のキーなので残る）
+    // 旧ログイン機能の端末内キャッシュと旧テーマ設定を片付ける（学習記録そのものは別のキーなので残る）
     LEGACY_KEYS.forEach(safeRemove);
+    safeRemove(THEME_KEY);
     applyTheme();
-    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => btn.addEventListener("click", toggleTheme));
-    document.querySelectorAll("[data-open-settings]").forEach((btn) => btn.addEventListener("click", openSettings));
+    document.querySelectorAll("[data-open-settings]").forEach((btn) => btn.addEventListener("click", () => openSettings()));
     if (globalThis.AdFree) {
       globalThis.AdFree.onChange(() => {
         const dlg = document.getElementById("settings-dialog");
@@ -538,10 +462,6 @@
   }
 
   globalThis.AppSettings = {
-    THEME_KEY,
-    readThemePref,
-    setThemePref,
-    toggleTheme,
     openSettings,
     collectBackup,
     encodeBackup,

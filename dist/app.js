@@ -113,6 +113,8 @@
   }
 
   let fitFormulaRaf = 0;
+  // 横並びの列ごとのスクロール位置（☆保存や詳細を閉じたあとの再描画でも、見ていた位置のままにする）
+  const rowScrollMemory = new Map();
   function fitFormulaBoxes(root) {
     const scope = root || document;
     const boxes = scope.querySelectorAll(
@@ -279,7 +281,7 @@
     if (!englishFrameLoaded) {
       englishFrameLoaded = true;
       // 学習モードでは枠を画面の高さに合わせ、枠内スクロール＋操作ボタンの画面下固定にする
-      frame.src = "./english/index.html?embedded=1&layout=viewport&v=4";
+      frame.src = "./english/index.html?embedded=1&layout=viewport&v=5";
     } else if (frame.contentWindow) {
       try {
         frame.contentWindow.postMessage({ type: "eijuku-ping-height" }, "*");
@@ -473,6 +475,7 @@
     const dialog = document.getElementById("detail-dialog");
     if (dialog && dialog.open) {
       dialog.close();
+      revealCardInRow(state.detailId);
     }
     if (!fromPopState && state.detailId) {
       state.detailId = null;
@@ -518,6 +521,7 @@
   function resetOpenGroups() {
     state.openGroups.clear();
     state.groupAutoSignature = null;
+    rowScrollMemory.clear();
   }
 
   // ==================== UI 更新 ====================
@@ -833,6 +837,7 @@
     document.getElementById("filter-field-wrap").hidden = !isCatalogList;
     document.getElementById("filter-unit-wrap").hidden = !isCatalogList;
     document.getElementById("grouping-toggle").hidden = !isCatalogList;
+    document.getElementById("card-layout-toggle").hidden = !isCatalogList;
 
     // 科目ドロップダウン
     const courseSel = document.getElementById("filter-course");
@@ -904,6 +909,12 @@
       const activeGrouping = getActiveGrouping();
       document.querySelectorAll("#grouping-toggle .seg-btn").forEach((b) => {
         b.setAttribute("aria-pressed", String(b.dataset.grouping === activeGrouping));
+      });
+
+      // カードの並べ方（横並び／縦並び）
+      const activeLayout = VS.readCardLayout();
+      document.querySelectorAll("#card-layout-toggle .seg-btn").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.cardLayout === activeLayout));
       });
     }
 
@@ -1455,14 +1466,122 @@
     }
   }
 
-  function createCardsGrid(items, snapshot) {
+  function createCardsGrid(items, snapshot, rowKey) {
     const grid = document.createElement("div");
     const hasMiddleMathPlain = snapshot.plainMath && items.some((x) => x.subject === "math" && x.level === "middle");
     grid.className = "cards-grid" + (hasMiddleMathPlain ? " plain-math-active" : "");
     for (const item of items) {
       grid.appendChild(createItemCard(item, snapshot));
     }
-    return grid;
+    return VS.readCardLayout() === "row" ? createCardsRow(grid, items.length, `${state.view}|${rowKey || ""}`) : grid;
+  }
+
+  // 単元ごとにカードを横一列に並べる（スマホは左右スワイプ、PCは ‹ › ボタン・トラックパッドで移動）。
+  // 縦に長く伸びないので、読み終えたあと単元の見出しまでスクロールして戻る必要がない。
+  function createCardsRow(grid, count, rowKey) {
+    grid.classList.add("is-row");
+    grid.dataset.rowKey = rowKey;
+
+    const row = document.createElement("div");
+    row.className = "cards-row";
+
+    const viewport = document.createElement("div");
+    viewport.className = "cards-row-viewport";
+
+    const makeArrow = (dir) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `cards-row-arrow ${dir < 0 ? "is-prev" : "is-next"}`;
+      b.setAttribute("aria-label", dir < 0 ? "前のカードへ" : "次のカードへ");
+      b.innerHTML = `<span aria-hidden="true">${dir < 0 ? "‹" : "›"}</span>`;
+      b.addEventListener("click", () => {
+        const { step, visible } = measure();
+        if (!step) return;
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        grid.scrollBy({ left: dir * step * visible, behavior: reduce ? "auto" : "smooth" });
+      });
+      return b;
+    };
+    const prevBtn = makeArrow(-1);
+    const nextBtn = makeArrow(1);
+    viewport.append(prevBtn, grid, nextBtn);
+
+    const status = document.createElement("div");
+    status.className = "cards-row-status";
+    status.innerHTML = `
+      <span class="cards-row-pos" aria-live="off"></span>
+      <span class="cards-row-track" aria-hidden="true"><span class="cards-row-thumb"></span></span>
+      <span class="cards-row-hint">横にスワイプ</span>
+    `;
+    const posEl = status.querySelector(".cards-row-pos");
+    const thumbEl = status.querySelector(".cards-row-thumb");
+
+    function measure() {
+      const first = grid.firstElementChild;
+      if (!first) return { step: 0, visible: 1 };
+      const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+      const step = first.getBoundingClientRect().width + gap;
+      if (step <= 0) return { step: 0, visible: 1 };
+      const visible = Math.max(1, Math.floor((grid.clientWidth + gap + 1) / step));
+      return { step, visible };
+    }
+
+    let raf = 0;
+    let restored = false;
+    function update() {
+      raf = 0;
+      const { step, visible } = measure();
+      if (!step) return;
+      if (!restored) {
+        // 表示されて幅が決まった最初の 1 回だけ、前回の位置へ戻す
+        restored = true;
+        const saved = rowScrollMemory.get(rowKey);
+        if (saved) grid.scrollLeft = saved;
+      } else {
+        rowScrollMemory.set(rowKey, grid.scrollLeft);
+      }
+      const maxScroll = grid.scrollWidth - grid.clientWidth;
+      const scrollable = maxScroll > 2;
+      const atStart = grid.scrollLeft <= 2;
+      const atEnd = grid.scrollLeft >= maxScroll - 2;
+      const shown = Math.min(visible, count);
+      const firstIdx = atEnd ? count - shown : Math.min(count - shown, Math.max(0, Math.round(grid.scrollLeft / step)));
+      const lastIdx = firstIdx + shown;
+      row.classList.toggle("is-scrollable", scrollable);
+      prevBtn.hidden = !scrollable || atStart;
+      nextBtn.hidden = !scrollable || atEnd;
+      posEl.textContent = shown > 1 ? `${firstIdx + 1}–${lastIdx} / ${count}` : `${firstIdx + 1} / ${count}`;
+      thumbEl.style.width = `${(shown / count) * 100}%`;
+      thumbEl.style.left = `${(firstIdx / count) * 100}%`;
+    }
+    const scheduleUpdate = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    grid.addEventListener("scroll", scheduleUpdate, { passive: true });
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(scheduleUpdate).observe(grid);
+    } else {
+      window.addEventListener("resize", scheduleUpdate);
+      requestAnimationFrame(update);
+    }
+
+    row.append(viewport, status);
+    return row;
+  }
+
+  // 詳細ダイアログで前後に移動したあと閉じたとき、最後に見たカードが横並びの列の中で見えるようにする
+  function revealCardInRow(itemId) {
+    if (!itemId) return;
+    const card = [...document.querySelectorAll(".cards-grid.is-row > .item-card")].find((el) => el.dataset.itemId === itemId);
+    if (!card) return;
+    const grid = card.parentElement; // position: relative の横並び列（offsetLeft はこの列の中での位置）
+    const left = card.offsetLeft;
+    if (left < grid.scrollLeft || left + card.offsetWidth > grid.scrollLeft + grid.clientWidth) {
+      grid.scrollLeft = left;
+    }
+    // 閉じたあと戻る操作で一覧が描き直されても、この位置から表示する
+    rowScrollMemory.set(grid.dataset.rowKey, grid.scrollLeft);
   }
 
   function createSubGroupSection(grp, sub, snapshot) {
@@ -1495,14 +1614,14 @@
     const panel = document.createElement("div");
     panel.className = "subgroup-panel";
     panel.hidden = !isOpen;
-    if (isOpen) panel.appendChild(createCardsGrid(sub.items, snapshot));
+    if (isOpen) panel.appendChild(createCardsGrid(sub.items, snapshot, stateKey));
 
     toggleBtn.addEventListener("click", () => {
       const nowOpen = !state.openGroups.has(stateKey);
       if (nowOpen) {
         state.openGroups.add(stateKey);
         panel.innerHTML = "";
-        panel.appendChild(createCardsGrid(sub.items, snapshot));
+        panel.appendChild(createCardsGrid(sub.items, snapshot, stateKey));
         panel.hidden = false;
         scheduleFitFormulas(panel);
       } else {
@@ -1581,7 +1700,7 @@
         for (const sub of grp.subs) subList.appendChild(createSubGroupSection(grp, sub, snapshot));
         panel.appendChild(subList);
       } else {
-        panel.appendChild(createCardsGrid(grp.items, snapshot));
+        panel.appendChild(createCardsGrid(grp.items, snapshot, grp.key));
       }
     }
 
@@ -2624,6 +2743,15 @@
       b.addEventListener("click", () => {
         VS.writeGrouping(b.dataset.grouping);
         resetOpenGroups();
+        renderAll();
+      });
+    });
+
+    // カードの並べ方切替（開いている単元はそのまま）
+    document.querySelectorAll("#card-layout-toggle .seg-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (VS.readCardLayout() === b.dataset.cardLayout) return;
+        VS.writeCardLayout(b.dataset.cardLayout);
         renderAll();
       });
     });
