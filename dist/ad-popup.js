@@ -152,13 +152,14 @@
     return [...document.querySelectorAll("dialog[open]")].some((d) => d !== dialog);
   }
 
-  // 学習モード（app.js が body に is-focus-mode を付ける）の間は広告で学習をさえぎらない
-  function inFocusMode() {
-    return Boolean(document.body && document.body.classList.contains("is-focus-mode"));
+  // 学習モード（is-focus-mode）や教材詳細ページ（is-detail-page）の間は広告で学習を遮らない
+  function inFocusOrDetailMode() {
+    if (!document.body) return false;
+    return document.body.classList.contains("is-focus-mode") || document.body.classList.contains("is-detail-page");
   }
 
   function mustWait() {
-    return inFocusMode() || otherDialogOpen() || isEditableElement(document.activeElement);
+    return inFocusOrDetailMode() || otherDialogOpen() || isEditableElement(document.activeElement);
   }
 
   function showAd(options) {
@@ -168,7 +169,7 @@
     if (!preview && !manual && isAdFree()) return;
     if (dialog.open) return;
 
-    // 学習モード中・詳細や設定などのダイアログを開いている間・入力中は割り込まず、終わった直後に表示する
+    // 学習モード中・教材詳細ページ表示中・設定などのダイアログを開いている間・入力中は割り込まず、終わった直後に表示する
     if (!preview && !manual && mustWait()) {
       pendingAd = true;
       return;
@@ -257,12 +258,12 @@
     document.addEventListener("focusout", (e) => {
       if (isEditableElement(e.target)) showPendingAdIfAny();
     });
-    // 「学習を終える」で学習モードを抜けたら、待たせていた広告を表示
-    let wasFocus = inFocusMode();
+    // 「学習を終える」や詳細ページから一覧へ戻ったら、待たせていた広告を表示
+    let wasFocusOrDetail = inFocusOrDetailMode();
     new MutationObserver(() => {
-      const nowFocus = inFocusMode();
-      if (wasFocus && !nowFocus) showPendingAdIfAny();
-      wasFocus = nowFocus;
+      const nowFocusOrDetail = inFocusOrDetailMode();
+      if (wasFocusOrDetail && !nowFocusOrDetail) showPendingAdIfAny();
+      wasFocusOrDetail = nowFocusOrDetail;
     }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
     // 別のタブで表示・登録されたら合わせる

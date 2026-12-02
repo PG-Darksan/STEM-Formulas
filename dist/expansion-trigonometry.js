@@ -17,11 +17,11 @@
         math: "\\sin 3\\theta = \\sin 2\\theta\\cos\\theta + \\cos 2\\theta\\sin\\theta"
       },
       {
-        text: "二倍角の公式 sin 2θ = 2sin θ cos θ、cos 2θ = 1 − 2sin²θ と cos²θ = 1 − sin²θ を使って sin θ だけの式にそろえる。",
+        text: "二倍角の公式 sin 2θ = 2sin θ cos θ、cos 2θ = 1 − 2sin²θ と cos²θ = 1 − sin²θ を使って sin θ だけの式に揃える。",
         math: "\\sin 3\\theta = 2\\sin\\theta(1 - \\sin^2\\theta) + (1 - 2\\sin^2\\theta)\\sin\\theta = 3\\sin\\theta - 4\\sin^3\\theta"
       },
       {
-        text: "同様に cos 3θ = cos(2θ + θ) を展開し、cos 2θ = 2cos²θ − 1 と sin²θ = 1 − cos²θ を使って cos θ だけにそろえる。",
+        text: "同様に cos 3θ = cos(2θ + θ) を展開し、cos 2θ = 2cos²θ − 1 と sin²θ = 1 − cos²θ を使って cos θ だけに揃える。",
         math: "\\cos 3\\theta = (2\\cos^2\\theta - 1)\\cos\\theta - 2(1 - \\cos^2\\theta)\\cos\\theta = 4\\cos^3\\theta - 3\\cos\\theta"
       }
     ],

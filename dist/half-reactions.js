@@ -10,7 +10,7 @@
         ["過マンガン酸イオン", "十分な酸性（希硫酸酸性）", "MnO4^- + 8 H^+ + 5 e^- -> Mn^2+ + 4 H2O", "赤紫色の MnO4⁻ がほぼ無色の Mn²⁺ に還元される。酸化数 +7 → +2。", "過マンガン酸カリウム KMnO4"],
         ["過マンガン酸イオン", "中性・弱塩基性", "MnO4^- + 2 H2O + 3 e^- -> MnO2 + 4 OH^-", "中性〜塩基性では黒褐色の MnO2 沈殿が生じる。酸化数 +7 → +4。", "過マンガン酸カリウム KMnO4"],
         ["二クロム酸イオン", "十分な酸性（希硫酸酸性）", "Cr2O7^2- + 14 H^+ + 6 e^- -> 2 Cr^3+ + 7 H2O", "橙赤色の Cr2O7²⁻ が緑色の Cr³⁺ に還元される。Cr 1原子あたり +6 → +3。", "二クロム酸カリウム K2Cr2O7"],
-        ["過酸化水素（酸化剤）", "酸性条件", "H2O2 + 2 H^+ + 2 e^- -> 2 H2O", "通常は酸化剤としてはたらき H2O になる。O の酸化数 -1 → -2。", "オキシドール"],
+        ["過酸化水素（酸化剤）", "酸性条件", "H2O2 + 2 H^+ + 2 e^- -> 2 H2O", "通常は酸化剤として働き H2O になる。O の酸化数 -1 → -2。", "オキシドール"],
         ["塩素（単体）", "水溶液中", "Cl2 + 2 e^- -> 2 Cl^-", "強い酸化力をもち塩化物イオン Cl⁻ に還元される。酸化数 0 → -1。", "ハロゲン"],
         ["ヨウ素（単体）", "水溶液中", "I2 + 2 e^- -> 2 I^-", "酸化剤としてヨウ化物イオン I⁻ になる。酸化数 0 → -1。", "ヨウ素滴定"],
         ["希硝酸", "希硝酸の酸化作用", "NO3^- + 4 H^+ + 3 e^- -> NO + 2 H2O", "銅などと反応し無色の気体 NO を生じる。N の酸化数 +5 → +2。", "HNO3 一酸化窒素"],
@@ -179,10 +179,10 @@
           <li class="step-item"><strong>変化前後の物質を書く</strong>：例）過マンガン酸イオン（酸性）は MnO<sub>4</sub><sup>−</sup> → Mn<sup>2+</sup>。</li>
           <li class="step-item"><strong>O の数を H<sub>2</sub>O で合わせる</strong>：右辺に 4H<sub>2</sub>O を加える。</li>
           <li class="step-item"><strong>H の数を H<sup>+</sup> で合わせる</strong>：左辺に 8H<sup>+</sup> を加える。</li>
-          <li class="step-item"><strong>両辺の電荷を e<sup>−</sup> で合わせる</strong>：左辺 (+7) と右辺 (+2) をそろえるため左辺に 5e<sup>−</sup> を加える。<br>
+          <li class="step-item"><strong>両辺の電荷を e<sup>−</sup> で合わせる</strong>：左辺 (+7) と右辺 (+2) を揃えるため左辺に 5e<sup>−</sup> を加える。<br>
             → MnO<sub>4</sub><sup>−</sup> + 8H<sup>+</sup> + 5e<sup>−</sup> → Mn<sup>2+</sup> + 4H<sub>2</sub>O</li>
           <li class="step-item"><strong>塩基性条件への調整</strong>：両辺に H<sup>+</sup> と同数の OH<sup>−</sup> を加え、H<sup>+</sup> + OH<sup>−</sup> → H<sub>2</sub>O として両辺の H<sub>2</sub>O を消去する。</li>
-          <li class="step-item"><strong>2つの半反応式の合わせ方</strong>：酸化剤側（5e<sup>−</sup>）と還元剤側（例：Fe<sup>2+</sup> → Fe<sup>3+</sup> + e<sup>−</sup> の 1e<sup>−</sup>）の電子数を最小公倍数（5e<sup>−</sup>）にそろえて辺々足し合わせ、e<sup>−</sup> を消去する。</li>
+          <li class="step-item"><strong>2つの半反応式の合わせ方</strong>：酸化剤側（5e<sup>−</sup>）と還元剤側（例：Fe<sup>2+</sup> → Fe<sup>3+</sup> + e<sup>−</sup> の 1e<sup>−</sup>）の電子数を最小公倍数（5e<sup>−</sup>）に揃えて辺々足し合わせ、e<sup>−</sup> を消去する。</li>
         </ol>
         <p class="detail-summary" style="margin-top:8px">
           参考資料：<a href="https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" target="_blank" rel="noopener noreferrer">文部科学省『高等学校学習指導要領解説 理科編』 ↗</a>

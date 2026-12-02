@@ -13,7 +13,7 @@
     conditions: "すべての実数 a₁, …, aₙ と b₁, …, bₙ に対して成り立つ。等号成立は a₁ = … = aₙ = 0、またはある実数 t が存在してすべての k で bₖ = t aₖ（比 a₁ : a₂ : … : aₙ = b₁ : b₂ : … : bₙ が等しい）のとき。",
     steps: [
       {
-        text: "任意の実数 t に対して平方の和 f(t) をつくると、すべての t で f(t) ≥ 0 が成り立つ。",
+        text: "任意の実数 t に対して平方の和 f(t) を作ると、すべての t で f(t) ≥ 0 が成り立つ。",
         math: "f(t) = \\sum_{k=1}^n (a_k t - b_k)^2 = \\left(\\sum_{k=1}^n a_k^2\\right)t^2 - 2\\left(\\sum_{k=1}^n a_k b_k\\right)t + \\left(\\sum_{k=1}^n b_k^2\\right) \\ge 0"
       },
       {

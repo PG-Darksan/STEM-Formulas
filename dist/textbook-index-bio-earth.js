@@ -4,7 +4,7 @@
     // ==================== 生物：中1（2章・7小単元） ====================
     ["middle-1", "植物の生活と種類", [
       ["花のつくりと受粉・種子のでき方", ["bio-mid-flower-seed"]],
-      ["光合成と呼吸のはたらき", ["bio-mid-photosynthesis", "bio-mid-plant-respiration"]],
+      ["光合成と呼吸の働き", ["bio-mid-photosynthesis", "bio-mid-plant-respiration"]],
       ["葉のつくり・気孔と蒸散", ["bio-mid-transpiration", "term-bio-mid-stomata"]],
       ["種子植物（単子葉類・双子葉類）とシダ・コケ植物", ["bio-mid-monocot-dicot", "bio-mid-seedless-plants"]]
     ], "biology"],
@@ -16,9 +16,9 @@
 
     // ==================== 生物：中2（2章・8小単元） ====================
     ["middle-2", "動物の体のつくりとはたらき", [
-      ["消化と消化酵素のはたらき", ["bio-mid-digestion-enzymes"]],
+      ["消化と消化酵素の働き", ["bio-mid-digestion-enzymes"]],
       ["小腸の柔毛と養分の吸収", ["bio-mid-villi-absorption"]],
-      ["肺胞でのガス交換と呼吸のしくみ", ["bio-mid-lungs-breathing"]],
+      ["肺胞でのガス交換と呼吸の仕組み", ["bio-mid-lungs-breathing"]],
       ["血液の成分と心臓・血管の循環", ["bio-mid-blood-components", "bio-mid-blood-circulation"]],
       ["肝臓・腎臓による不要物の排出", ["bio-mid-excretion-kidney"]]
     ], "biology"],
@@ -37,7 +37,7 @@
     ], "biology"],
     ["middle-3", "自然と人間・生物の進化", [
       ["食物連鎖・食物網と生態系ピラミッド", ["bio-mid-food-chain"]],
-      ["分解者のはたらきと炭素の循環", ["bio-mid-decomposers-carbon"]],
+      ["分解者の働きと炭素の循環", ["bio-mid-decomposers-carbon"]],
       ["自然界のつり合いと環境保全", ["bio-mid-natural-balance"]],
       ["相同器官・化石からみる生物の進化", ["bio-mid-fossils-evolution"]]
     ], "biology"],
@@ -102,7 +102,7 @@
       ["火山岩・深成岩の組織と鉱物の色", ["earth-mid-igneous-rocks"]],
       ["地震の伝わり方（P波・S波）と初期微動継続時間", ["earth-mid-earthquake-ps", "term-earth-mid-ps-lag"]],
       ["震度とマグニチュードの違い", ["earth-mid-magnitude-intensity"]],
-      ["流水のはたらきと堆積岩・不整合", ["earth-mid-sedimentary-layers", "term-earth-mid-unconformity"]],
+      ["流水の働きと堆積岩・不整合", ["earth-mid-sedimentary-layers", "term-earth-mid-unconformity"]],
       ["示準化石・示相化石と柱状図の対比", ["earth-mid-index-facies-fossil", "earth-mid-columnar-strata"]]
     ], "earth"],
 
@@ -121,7 +121,7 @@
       ["地球の自転と天体の日周運動", ["earth-mid-diurnal-motion"]],
       ["地球の公転・年周運動と黄道", ["earth-mid-annual-motion", "term-earth-mid-ecliptic"]],
       ["地軸の傾きと季節・太陽の南中高度", ["earth-mid-sun-altitude-seasons"]],
-      ["月の満ち欠けと日食・月食のしくみ", ["earth-mid-moon-phases", "earth-mid-solar-lunar-eclipse"]],
+      ["月の満ち欠けと日食・月食の仕組み", ["earth-mid-moon-phases", "earth-mid-solar-lunar-eclipse"]],
       ["金星の見え方と太陽系の惑星", ["earth-mid-venus-phases", "earth-mid-solar-system"]]
     ], "earth"],
 

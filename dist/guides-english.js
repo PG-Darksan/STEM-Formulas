@@ -115,11 +115,11 @@
       tips: [
         {
           title: "接触節（目的格の省略）は「名詞＋名詞＋動詞」の並びで発見する",
-          text: "The book I bought yesterday was interesting. のように The book の直後に I bought と S+V が現れたら、即座に The book [that I bought yesterday] とカッコでくくる癖をつける。"
+          text: "The book I bought yesterday was interesting. のように The book の直後に I bought と S+V が現れたら、即座に The book [that I bought yesterday] と括弧でくくる癖をつける。"
         },
         {
           title: "連鎖関係代名詞（who I think is 〜）の罠に注意",
-          text: "関係詞の直後に I think / we believe / he says が挟まることがある。これをカッコで外してから残りの文の穴を確認すると、主格の who を誤って whom にするミスが完全に防げる。"
+          text: "関係詞の直後に I think / we believe / he says が挟まることがある。これを括弧で外してから残りの文の穴を確認すると、主格の who を誤って whom にするミスが完全に防げる。"
         }
       ]
     },
@@ -131,7 +131,7 @@
         {
           title: "M 除外 → 要素カウント → イコール検証法",
           steps: [
-            { text: "ステップ1（M をすべてカッコで外す）：副詞（very / fast / yesterday / here 等）と「前置詞＋名詞（in the room / with my friend / to school 等）」を丸ごと (M) として取り除く。" },
+            { text: "ステップ1（M をすべて括弧で外す）：副詞（very / fast / yesterday / here 等）と「前置詞＋名詞（in the room / with my friend / to school 等）」を丸ごと (M) として取り除く。" },
             { text: "ステップ2（V の後ろに残った名詞・形容詞の個数を数える）：0 個なら第1文型（SV）。1 個なら第2文型（SVC）か第3文型（SVO）。2 個なら第4文型（SVOO）か第5文型（SVOC）。" },
             { text: "ステップ3（イコール検証）：1 個残ったとき形容詞なら即 SVC、名詞なら『S ＝ その名詞』が成立するか見て成立なら SVC・不成立なら SVO。2 個残ったとき 2 つ目が形容詞なら即 SVOC、名詞 2 つなら『O₁ ＝ O₂』が成立すれば SVOC・不成立なら SVOO。" }
           ]
@@ -140,7 +140,7 @@
       tips: [
         {
           title: "同じ動詞でも文型が変わると意味がシステマチックに変わる",
-          text: "たとえば find：第3文型（見つける：find a key）、第4文型（O₁にO₂を見つけてあげる：find him a job）、第5文型（OがCだとわかる：find the book easy）。文型から意味を逆算するクセをつけよう。"
+          text: "たとえば find：第3文型（見つける：find a key）、第4文型（O₁にO₂を見つけてあげる：find him a job）、第5文型（OがCだと分かる：find the book easy）。文型から意味を逆算するクセをつけよう。"
         },
         {
           title: "前置詞付きの『look at O / listen to O』は形式上 SV+M、実質 SVO 相当",
@@ -251,7 +251,7 @@
         {
           title: "推量（根拠あり）vs 後悔（反事実）の対照表アプローチ",
           steps: [
-            { text: "第1軸（過去への推量）：今の状況から過去を推測するときは、確信度順に『must have p.p.（〜したにちがいない）』『may/might have p.p.（〜したかもしれない）』『cannot/couldn't have p.p.（〜したはずがない）』を選ぶ。" },
+            { text: "第1軸（過去への推量）：今の状況から過去を推測するときは、確信度順に『must have p.p.（〜したに違いない）』『may/might have p.p.（〜したかもしれない）』『cannot/couldn't have p.p.（〜したはずがない）』を選ぶ。" },
             { text: "第2軸（過去への後悔・非難）：実際に起きなかった過去の行動を振り返るときは『should/ought to have p.p.（〜すべきだったのに）』『shouldn't have p.p.（〜すべきでなかったのに）』『needn't have p.p.（〜する必要はなかったのに）』を使う。" },
             { text: "文中の手がかり語（根拠の文があるか、sorry / regret / fail などの後悔サインがあるか）を見れば、must have と should have の二択で迷わない。" }
           ]
@@ -276,7 +276,7 @@
           title: "比較表現の誤答をゼロにする3チェック法",
           steps: [
             { text: "チェック①（最上級の書き換え）：「最も〜だ」＝「他のどの単数名詞よりも〜だ（比較級 + than any other 単数名詞）」＝「他のどの単数名詞もそれより〜でない／同じくらい〜でない（No other 単数名詞 ...）」。any other と No other の後ろは必ず『単数名詞』！" },
-            { text: "チェック②（比較対象の対等性）：主語が The population of Japan のように『the A of B』なら、than の後ろも必ず『that of C（複数なら those of C）』と形をそろえる。" },
+            { text: "チェック②（比較対象の対等性）：主語が The population of Japan のように『the A of B』なら、than の後ろも必ず『that of C（複数なら those of C）』と形を揃える。" },
             { text: "チェック③（2者限定と強調）：of the two があれば比較級に the をつける（the taller of the two）。比較級を強めるときは much / far / even / a lot / by far を使い、very は絶対に使わない。" }
           ]
         }
@@ -301,7 +301,7 @@
           steps: [
             { text: "まず not 系を数学的に処理する：more than 10 は「＞ 10」なので、その否定『not more than 10』は「≦ 10（せいぜい 10＝at most）」。less than 10 は「＜ 10」なので、その否定『not less than 10』は「≧ 10（少なくとも 10＝at least）」。" },
             { text: "次に no 系を感情の驚きとして整理する：no ＝『ゼロ差・＝』のニュアンス。no more than 10 は「10 より多くない、たった 10 ぽっち（＝only）」、no less than 10 は「10 を下回らない、10 もの多さ（＝as many as）」。" },
-            { text: "クジラ構文『A is no more B than C is D』は、than の後ろに『誰もが明らかに NO とわかる事実（馬は魚ではない）』を置き、「C が D でない（0点）のと差がゼロ＝A も B でない（0点）」と理解する。" }
+            { text: "クジラ構文『A is no more B than C is D』は、than の後ろに『誰もが明らかに NO と分かる事実（馬は魚ではない）』を置き、「C が D でない（0点）のと差がゼロ＝A も B でない（0点）」と理解する。" }
           ]
         }
       ],

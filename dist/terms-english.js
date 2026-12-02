@@ -14,7 +14,7 @@
       definition: "英文の成分を機能ごとに分類した記号で、S（Subject＝主語）、V（Verb＝述語動詞）、O（Object＝目的語）、C（Complement＝補語）の4つを主要素、M（Modifier＝修飾語）を付加要素と呼ぶ。",
       points: [
         { text: "S（主語）は「〜は・〜が」、V（述語動詞）は「〜する・〜である」、O（目的語）は動作の対象「〜を・〜に」、C（補語）は S や O の正体・状態をイコールで補う語。" },
-        { text: "M（修飾語）は副詞や「前置詞＋名詞（in Tokyo / after school など）」であり、文型の判定ではカッコでくくって外して考える。" },
+        { text: "M（修飾語）は副詞や「前置詞＋名詞（in Tokyo / after school など）」であり、文型の判定では括弧でくくって外して考える。" },
         { text: "S・O になれるのは名詞（名詞句・名詞節）だけ、C になれるのは名詞または形容詞だけという品詞の制約を押さえることが最重要。" }
       ],
       example: {
@@ -35,7 +35,7 @@
       definition: "英単語を働きによって分類した『名詞・代名詞・動詞・形容詞・副詞・前置詞・接続詞・間投詞』の8種類を指す（冠詞 a/an/the は形容詞の一種として扱うことが多い）。",
       points: [
         { text: "4大品詞の役割：名詞＝モノ・コトの名前、動詞＝動き・状態、形容詞＝名詞を飾る・C になる、副詞＝名詞以外（動詞・形容詞・副詞・文全体）を飾る。" },
-        { text: "つなぎ役の 2 品詞：前置詞（in / on / for 等）は後ろに『名詞』だけを置き、接続詞（when / because / and 等）は語句や『S+V』どうしをつなぐ。" },
+        { text: "つなぎ役の 2 品詞：前置詞（in / on / for 等）は後ろに『名詞』だけを置き、接続詞（when / because / and 等）は語句や『S+V』同士をつなぐ。" },
         { text: "同じスペルでも複数の品詞をもつ語が多い（例：water は名詞「水」かつ動詞「水をやる」、fast は形容詞「速い」かつ副詞「速く」）。文中の位置で品詞を見抜く。" }
       ],
       example: {
@@ -73,7 +73,7 @@
       course: "english-basic",
       unit: "品詞・句と節・文の種類（中学基礎）",
       title: "句（Phrase）と節（Clause）の違い",
-      summary: "2語以上の単語のかたまりのうち、内部に『主語＋述語動詞（S+V）』を含まないものを『句』、含むものを『節』と呼ぶ。",
+      summary: "2語以上の単語の塊のうち、内部に『主語＋述語動詞（S+V）』を含まないものを『句』、含むものを『節』と呼ぶ。",
       definition: "複数の語が集まって1つの品詞（名詞・形容詞・副詞）のように働くまとまりのうち、S+V の関係をもたないものが『句（Phrase）』、S+V の関係をもつものが『節（Clause）』である。",
       points: [
         { text: "句の例：to study math（不定詞句）、in the library（前置詞句）、playing the piano（動名詞句・分詞句）。いずれも主語＋述語動詞をもたない。" },
@@ -81,7 +81,7 @@
         { text: "文の中心となる節を『主節』、接続詞・関係詞に導かれて主節の一部になる節を『従属節』と呼ぶ。長文読解ではまず主節の S と V を見つけるのが基本。" }
       ],
       example: {
-        question: "次のカッコ内は『句』と『節』のどちらか答えなさい。(1) The boy [running in the park] is Ken. (2) The boy [who is running in the park] is Ken.",
+        question: "次の括弧内は『句』と『節』のどちらか答えなさい。(1) The boy [running in the park] is Ken. (2) The boy [who is running in the park] is Ken.",
         answer: "(1) 句（S+V を含まない分詞の形容詞句） (2) 節（who が S、is running が V なので関係代名詞の形容詞節）"
       },
       related: ["eng-basic-phrases-clauses", "eng-mid2-conjunctions", "eng-mid3-relative-basic"],
@@ -183,7 +183,7 @@
       summary: "動詞＋副詞／前置詞が結びついて1つの他動詞のように働く表現。受動態で末尾の語を残す点と、目的語が代名詞のときの語順が重要。",
       definition: "laugh at（〜を笑う）、take care of（〜の世話をする）、put off（〜を延期する）のように、2〜3語が一体となって1つの動詞の役割を果たす表現を『群動詞（句動詞：Phrasal Verb）』という。",
       points: [
-        { text: "受動態にするときは群動詞を 1 かたまりとして扱い、後ろの前置詞・副詞を必ず残す（例：The meeting was put off. / The baby was taken care of by her.）。" },
+        { text: "受動態にするときは群動詞を 1つの塊として扱い、後ろの前置詞・副詞を必ず残す（例：The meeting was put off. / The baby was taken care of by her.）。" },
         { text: "『動詞 + 副詞』型の群動詞（turn on / put off / give up / look up）では、目的語が it / them などの『代名詞』のとき必ず間に挟む！（○ turn it on ／ × turn on it）。" },
         { text: "一方『動詞 + 前置詞』型（look at / listen to / look after）では代名詞でも必ず前置詞の後ろに置く（○ look after him ／ × look him after）。" }
       ],
@@ -202,15 +202,15 @@
       unit: "受動態・助動詞",
       title: "助動詞の2大機能（根源的意味と推量）",
       summary: "すべての基本助動詞（can / may / must / should / will）は、「許可・義務・能力」などの現実的意味と「確信度の推量」の2つの顔をもつ。",
-      definition: "助動詞が表す意味の2大軸で、義務・許可・能力・意志など行為への働きかけを表す『根源的用法』と、話し手の確信度合い（〜にちがいない／〜かもしれない）を表す『認識的（推量）用法』に大別される。",
+      definition: "助動詞が表す意味の2大軸で、義務・許可・能力・意志など行為への働きかけを表す『根源的用法』と、話し手の確信度合い（〜に違いない／〜かもしれない）を表す『認識的（推量）用法』に大別される。",
       points: [
-        { text: "must：根源的「〜しなければならない（義務）」／ 推量「〜にちがいない（高確信）」。" },
+        { text: "must：根源的「〜しなければならない（義務）」／ 推量「〜に違いない（高確信）」。" },
         { text: "may：根源的「〜してもよい（許可）」／ 推量「〜かもしれない（中確信）」。" },
         { text: "can：根源的「〜できる（能力）・〜してもよい（許可）」／ 推量「〜のはずがない（cannot）・〜であり得るか（疑問文）」。※肯定文の単なる推量にはふつう may / might を使う。" }
       ],
       example: {
         question: "「He must be tired.」と「He must finish this work today.」の must の意味の違いを答えなさい。",
-        answer: "前者は後ろが状態（be tired）なので推量「彼は疲れているにちがいない」。後者は動作（finish）なので義務「彼は今日この仕事を終えなければならない」。"
+        answer: "前者は後ろが状態（be tired）なので推量「彼は疲れているに違いない」。後者は動作（finish）なので義務「彼は今日この仕事を終えなければならない」。"
       },
       related: ["eng-mid2-modals-basic", "eng-basic-modal-have-pp", "eng-basic-modal-idioms"],
       keywords: "助動詞 2大機能 義務 許可 能力 推量 must may can should 確信度"
@@ -317,7 +317,7 @@
       ],
       example: {
         question: "次の誤文を正しく直しなさい：Looking out of the window, Mt. Fuji was seen clearly.",
-        answer: "Looking out of the window, I (we) saw Mt. Fuji clearly.（窓の外を見たのは富士山ではなく「私」なので、主節の主語を I / we にそろえる）"
+        answer: "Looking out of the window, I (we) saw Mt. Fuji clearly.（窓の外を見たのは富士山ではなく「私」なので、主節の主語を I / we に揃える）"
       },
       related: ["eng-adv-participle-clause", "eng-adv-participle-advanced"],
       keywords: "懸垂分詞 独立分詞構文 主語の一致 慣用分詞構文 Dangling Participle generally speaking"
@@ -357,7 +357,7 @@
       points: [
         { text: "接触節の見抜き方：『名詞① + 名詞② + 動詞』と名詞が 2 つ続いたら、間に目的格の関係代名詞（that/which/who）が隠れているサイン！（例：the book [I bought yesterday]）。" },
         { text: "主格の省略は原則不可だが、『関係代名詞（主格）＋ be動詞』をセットで省略すると分詞の後置修飾になる（the girl [who is] playing the piano）。" },
-        { text: "連鎖関係代名詞節の例：She is the woman who [I think] is the best teacher.（I think をカッコで外すと who is ... となるため主格の who！目的格 whom にしないよう超注意！）。" }
+        { text: "連鎖関係代名詞節の例：She is the woman who [I think] is the best teacher.（I think を括弧で外すと who is ... となるため主格の who！目的格 whom にしないよう超注意！）。" }
       ],
       example: {
         question: "空所に who / whom のどちらが入るか答えなさい：He is a man (  ) everyone believes is completely honest.",
@@ -381,7 +381,7 @@
         { text: "however の語順に要注意：必ず『however + 形容詞 / 副詞 + S + V』と直後に形容詞・副詞を引き寄せる（例：However rich you may be, ...）。" }
       ],
       example: {
-        question: "「Whatever you do, do it with all your heart.」の Whatever は名詞節・副詞節のどちらか。また no matter を使って書きかえなさい。",
+        question: "「Whatever you do, do it with all your heart.」の Whatever は名詞節・副詞節のどちらか。また no matter を使って書き換えなさい。",
         answer: "カンマで切れて主節全体にかかる譲歩の副詞節。書き換え：No matter what you do, do it with all your heart."
       },
       related: ["eng-adv-rel-nonrestrictive", "eng-adv-rel-what-prep"],
@@ -415,8 +415,8 @@
       course: "middle-2",
       unit: "比較・最上級",
       title: "比較対象の平行構造と that / those による代用",
-      summary: "比較構文では必ず『同種のものどうし（気候と気候、人口と人口など）』を比べる原則と、重複名詞を that / those で受けるルール。",
-      definition: "as 〜 as や 比較級 + than で 2 つの対象を比べるとき、比較する 2 項目を文法上・意味上で対等にそろえ、前に出た名詞の繰り返しを単数なら that、複数なら those で代用する規則。",
+      summary: "比較構文では必ず『同種のもの同士（気候と気候、人口と人口など）』を比べる原則と、重複名詞を that / those で受けるルール。",
+      definition: "as 〜 as や 比較級 + than で 2 つの対象を比べるとき、比較する 2 項目を文法上・意味上で対等に揃え、前に出た名詞の繰り返しを単数なら that、複数なら those で代用する規則。",
       points: [
         { text: "誤文例：× The climate of Osaka is warmer than Sapporo.（大阪の「気候」と札幌という「都市」を比べてしまっている！）→ 正：... than that of Sapporo." },
         { text: "複数名詞の繰り返しは those で受ける（例：The ears of a rabbit are longer than those of a cat.）。" },

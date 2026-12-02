@@ -10,15 +10,15 @@
     ], "social-middle"],
 
     ["msocial-civics", "民主政治と三権分立・選挙・地方自治", [
-      ["国会のしくみ（二院制・衆議院の優越）と法律ができるまで", ["ms-civ-diet-lawmaking", "term-ms-civ-house-supremacy"]],
-      ["内閣のしくみ（議院内閣制）と行政の役割・行政改革", ["ms-civ-cabinet-parliamentary", "term-ms-civ-parliamentary-cabinet"]],
-      ["裁判所のしくみ（三審制・裁判員制度・違憲審査権）と三権分立", ["ms-civ-courts-separation", "term-ms-civ-judicial-review-layjudge"]],
+      ["国会の仕組み（二院制・衆議院の優越）と法律ができるまで", ["ms-civ-diet-lawmaking", "term-ms-civ-house-supremacy"]],
+      ["内閣の仕組み（議院内閣制）と行政の役割・行政改革", ["ms-civ-cabinet-parliamentary", "term-ms-civ-parliamentary-cabinet"]],
+      ["裁判所の仕組み（三審制・裁判員制度・違憲審査権）と三権分立", ["ms-civ-courts-separation", "term-ms-civ-judicial-review-layjudge"]],
       ["選挙の4原則・小選挙区比例代表並立制と地方自治（直接請求権）", ["ms-civ-election-local", "term-ms-civ-election-direct-demand"]]
     ], "social-middle"],
 
     ["msocial-civics", "消費生活・市場経済・金融と財政", [
       ["消費生活と契約・消費者保護・流通と企業（株式会社）", ["ms-civ-consumer-enterprise", "term-ms-civ-cooling-off-pl"]],
-      ["市場経済のしくみ（需要と供給・均衡価格）と独占禁止法", ["ms-civ-market-price", "term-ms-civ-equilibrium-antitrust"]],
+      ["市場経済の仕組み（需要と供給・均衡価格）と独占禁止法", ["ms-civ-market-price", "term-ms-civ-equilibrium-antitrust"]],
       ["金融と日本銀行の役割・財政と租税（直接税・間接税・累進課税）", ["ms-civ-finance-fiscal", "term-ms-civ-boj-progressive-tax"]]
     ], "social-middle"],
 

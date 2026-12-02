@@ -723,7 +723,7 @@
       ]
     },
     "math-sector": {
-      "caption": "半径 r・中心角 a° のおうぎ形。弧の長さ l = 2πr·(a/360)、面積 S = πr²·(a/360) = (1/2)lr。",
+      "caption": "半径 r・中心角 a° の扇形。弧の長さ l = 2πr·(a/360)、面積 S = πr²·(a/360) = (1/2)lr。",
       "shapes": [
         [
           "path",
@@ -1312,7 +1312,7 @@
           "text",
           386,
           136,
-          "（直角をはさむ2辺の平方和",
+          "（直角を挟む2辺の平方和",
           "muted",
           12,
           "center"
@@ -1329,7 +1329,7 @@
       ]
     },
     "math-jh-cone-net": {
-      "caption": "円錐の側面を展開すると半径が母線 l、弧の長さが底面の円周 2πr のおうぎ形になる。",
+      "caption": "円錐の側面を展開すると半径が母線 l、弧の長さが底面の円周 2πr の扇形になる。",
       "shapes": [
         [
           "path",
@@ -6050,7 +6050,7 @@
       ]
     },
     "math-trig-limit-zero": {
-      "caption": "単位円の面積比較 △OAB < おうぎ形 OAB < △OAT より sin x < x < tan x ⇒ lim (sin x)/x = 1。",
+      "caption": "単位円の面積比較 △OAB < 扇形 OAB < △OAT より sin x < x < tan x ⇒ lim (sin x)/x = 1。",
       "shapes": [
         [
           "path",
@@ -6657,7 +6657,7 @@
       ]
     },
     "math-jh-signed-product": {
-      "caption": "同符号の積は正、異符号の積は負。累乗は (−2)² = +4 と −2² = −4 のかっこの違いに注意する。",
+      "caption": "同符号の積は正、異符号の積は負。累乗は (−2)² = +4 と −2² = −4 の括弧の違いに注意する。",
       "shapes": [
         [
           "rect",
@@ -10985,7 +10985,7 @@
       ]
     },
     "math-jh-monomial": {
-      "caption": "単項式の積は係数どうし・文字どうしを掛ける（2a × 3b = 6ab）。同じ文字の積は指数を足す（xᵐ·xⁿ = xᵐ⁺ⁿ）。",
+      "caption": "単項式の積は係数同士・文字同士を掛ける（2a × 3b = 6ab）。同じ文字の積は指数を足す（xᵐ·xⁿ = xᵐ⁺ⁿ）。",
       "shapes": [
         [
           "rect",
@@ -11189,7 +11189,7 @@
           "text",
           352,
           156,
-          "係数どうし・指数どうし計算",
+          "係数同士・指数同士計算",
           "muted",
           12,
           "center"
@@ -11362,7 +11362,7 @@
       ]
     },
     "math-simultaneous-equations": {
-      "caption": "連立方程式の加減法は係数をそろえて 1 文字を消去する。得られた解 (x, y) は 2 つの式を同時に満たす。",
+      "caption": "連立方程式の加減法は係数を揃えて 1 文字を消去する。得られた解 (x, y) は 2 つの式を同時に満たす。",
       "shapes": [
         [
           "rect",
@@ -15018,7 +15018,7 @@
       ]
     },
     "math-jh-root-sum": {
-      "caption": "根号の乗法は中身どうしを掛け（√a·√b = √ab）、加減は同じ根号どうしをまとめる。分母の根号は同じ√を掛けて有理化。",
+      "caption": "根号の乗法は中身同士を掛け（√a·√b = √ab）、加減は同じ根号同士をまとめる。分母の根号は同じ√を掛けて有理化。",
       "shapes": [
         [
           "rect",
@@ -15518,7 +15518,7 @@
           "text",
           240,
           167,
-          "有効数字3けたの表示：1.23 × 10¹",
+          "有効数字3桁の表示：1.23 × 10¹",
           "blue",
           13,
           "center"
@@ -27077,7 +27077,7 @@
       ]
     },
     "math-a-multiset-permutations": {
-      caption: "同じものを含む順列は、すべて区別した n! 通りを同じ文字どうしの並び替え p!q!… で割る。",
+      caption: "同じものを含む順列は、すべて区別した n! 通りを同じ文字同士の並び替え p!q!… で割る。",
       shapes: [
         ["rect",48,36,46,36,"transparent","blue-fill"],
         ["rect",104,36,46,36,"transparent","blue-fill"],
@@ -27123,7 +27123,7 @@
       ]
     },
     "math-a-equal-size-groups": {
-      caption: "同じ人数の k 組に名前（区別）がないときは、組どうしの入れ替え k! 通りで割って重複を除く。",
+      caption: "同じ人数の k 組に名前（区別）がないときは、組同士の入れ替え k! 通りで割って重複を除く。",
       shapes: [
         ["rect",34,42,116,44,"transparent","blue-fill"],
         ["rect",182,42,116,44,"transparent","green-fill"],
@@ -28334,7 +28334,7 @@
       ]
     },
     "math-binomial": {
-      caption: "二項定理 (a+b)ⁿ の係数 nCr はパスカルの三角形の各段にあたり、n 個のカッコから b を r 回選ぶ総数。",
+      caption: "二項定理 (a+b)ⁿ の係数 nCr はパスカルの三角形の各段にあたり、n 個の括弧から b を r 回選ぶ総数。",
       shapes: [
         ["rect",26,156,214,30,"transparent","green-fill"],
         ["rect",264,52,46,36,"transparent","blue-fill"],
@@ -28368,7 +28368,7 @@
         ["text",391,104,"a","blue",13,"center"],
         ["text",441,104,"b","purple",13,"center"],
         ["text",363,154,"一般項：nCr aⁿ⁻ʳ bʳ","amber",14,"center"],
-        ["text",363,174,"b を選ぶカッコが nCr 通り","text",12,"center"]
+        ["text",363,174,"b を選ぶ括弧が nCr 通り","text",12,"center"]
       ]
     },
     "math-rational-expressions": {
@@ -34795,7 +34795,7 @@
       ]
     },
     "math-standard-antiderivatives": {
-      "caption": "不定積分は微分の逆演算。傾きが等しい原始関数は上下に平行移動した族 F(x) + C をつくる。",
+      "caption": "不定積分は微分の逆演算。傾きが等しい原始関数は上下に平行移動した族 F(x) + C を作る。",
       "shapes": [
         [
           "rect",
@@ -37675,7 +37675,7 @@
       ]
     },
     "math-complex-transform-angle": {
-      "caption": "点 α を中心とする角 θ の回転は (cosθ+i sinθ) 倍。3 点がつくる有向角 は商 (γ−α)/(β−α) の偏角で求まる。",
+      "caption": "点 α を中心とする角 θ の回転は (cosθ+i sinθ) 倍。3 点が作る有向角 は商 (γ−α)/(β−α) の偏角で求まる。",
       "shapes": [
         [
           "path",
