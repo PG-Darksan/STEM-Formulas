@@ -272,6 +272,7 @@
   };
 
   let catalog = null;
+  let allEntries = []; // 公式・要点＋用語（学習する教科・科目ダイアログの件数表示に使う）
   let undoTimer = null;
   let englishFrameLoaded = false;
 
@@ -554,13 +555,21 @@
     return VS.getStageMode(snapshot);
   }
 
-  // 初回のみ「中学生／高校生」選択カードを表示（すべて表示中で、まだ一度も選んでいない場合）
-  function updateStageChooser(snapshot) {
-    const chooser = document.getElementById("stage-chooser");
-    if (!chooser) return;
-    const listLikeView = state.view === "formulas" || state.view === "terms" || state.view === "textbook";
-    const { mode } = getStageVisibility(snapshot);
-    chooser.hidden = !(listLikeView && !state.savedOnly && mode === "all" && !VS.readStageChosen());
+  // 教科・科目の表示設定が変わったあと、表示中の教科を選び直す（内容のある最初の教科へ）
+  function resetToFirstSubject() {
+    state.subject = pickDefaultSubject(computeAllowedCounts(VS.getSnapshot()));
+    state.course = "all";
+    state.field = "all";
+    state.unit = "all";
+    state.savedOnly = false;
+    if (!ITEM_BASED_VIEWS.has(state.view)) state.view = "formulas";
+    resetOpenGroups();
+  }
+
+  // 内容のある最初の教科（数学を外した場合などの既定の教科）
+  function pickDefaultSubject(counts) {
+    if (!counts) return "math";
+    return Object.keys(C.subjects).find((subj) => (counts.bySubject.get(subj) || 0) > 0) || "math";
   }
 
   // 学年・科目の表示設定で残る項目数（分野・項目の個別非表示は含めない）を教科・科目ごとに数える
@@ -569,7 +578,7 @@
     const byCourse = new Map();
     for (const list of [catalog.formulas, catalog.terms]) {
       for (const it of list) {
-        if (!VS.isEntryAllowedByGradeCourse(it, snapshot.visibleGrades, snapshot.hiddenCourses)) continue;
+        if (!VS.isEntryAllowedByGradeCourse(it, snapshot.visibleGrades, snapshot.hiddenCourses, snapshot.hiddenSubjects)) continue;
         bySubject.set(it.subject, (bySubject.get(it.subject) || 0) + 1);
         const key = `${it.subject}::${C.resolveCourse(it)}`;
         byCourse.set(key, (byCourse.get(key) || 0) + 1);
@@ -595,11 +604,15 @@
       btn.setAttribute("aria-pressed", String(btn.dataset.stageMode === mode));
     });
 
-    // 表示する学年・科目に内容が1件もない教科・科目のボタンは隠す（左サイドバー・スマホの教科ボタン）
+    // 学習する教科・科目に内容が1件もない教科・科目のボタンは隠す（左サイドバー・スマホの教科ボタン）
     const subjectHasItems = (subj) => (counts.bySubject.get(subj) || 0) > 0;
+    // 英単語アプリ・古典文学史年表・古文単語は、親の教科（英語・国語）を外したら一緒に隠す
+    const TOOL_NAV_PARENT = { "english-vocab": "english", "classics-timeline": "japanese", "kobun-vocab": "japanese" };
     document.querySelectorAll(".side-nav-btn[data-nav]").forEach((btn) => {
       const nav = btn.dataset.nav;
-      if (SUB_COURSE_NAV_MAP[nav]) {
+      if (TOOL_NAV_PARENT[nav]) {
+        btn.hidden = !subjectHasItems(TOOL_NAV_PARENT[nav]);
+      } else if (SUB_COURSE_NAV_MAP[nav]) {
         const cfg = SUB_COURSE_NAV_MAP[nav];
         btn.hidden = !isCourseAvailable(cfg.subject, cfg.course, counts);
       } else if (C.subjects[nav]) {
@@ -656,7 +669,7 @@
       const it = catalog.byId.get(id);
       return it && VS.isEntryVisible(it, snapshot);
     }).length;
-    const hiddenCount = snapshot.hidden.fields.size + snapshot.hidden.items.size;
+    const hiddenCount = snapshot.hidden.fields.size + snapshot.hidden.units.size + snapshot.hidden.items.size;
 
     const counts = {
       math: countSubject("math"),
@@ -737,7 +750,7 @@
     // 教科ボタン（用語集・入試対策のみ全教科を表示。PC版ではCSSで非表示）
     const allowAll = !isVocab && !isTimeline && !isOtherApps && (state.view === "terms" || state.view === "exam");
     if (!allowAll && state.subject === "all") {
-      state.subject = "math";
+      state.subject = pickDefaultSubject(counts);
     }
     const subjBar = document.getElementById("subject-bar");
     const allBtn = subjBar.querySelector('[data-subject-btn="all"]');
@@ -754,7 +767,7 @@
     const hideCourseBar = isVocab || isTimeline || isOtherApps || state.view === "colors" || state.view === "half-reactions" || state.subject === "all";
     courseBar.hidden = hideCourseBar;
     if (!hideCourseBar) {
-      // 表示する学年・科目で内容が残る科目だけを並べる（ペアは片方でも残れば表示）
+      // 学習する教科・科目で内容が残る科目だけを並べる（ペアは片方でも残れば表示）
       const buttons = (C.subjectCourseButtons[state.subject] || []).filter((b) => !counts || isCourseAvailable(state.subject, b.id, counts));
       let prevLevel = null;
       for (const b of buttons) {
@@ -1169,7 +1182,7 @@
       empty.className = "empty-state";
       const p = document.createElement("p");
       p.style.margin = "0";
-      p.textContent = `${scopeLabel}に該当する項目は 0 件です。検索語や「表示する学年・科目」「非表示の項目」をご確認ください。`;
+      p.textContent = `${scopeLabel}に該当する項目は 0 件です。検索語や「学習する教科・科目」「非表示の項目」をご確認ください。`;
       empty.appendChild(p);
 
       if (state.search || state.field !== "all" || state.unit !== "all" || state.savedOnly) {
@@ -1406,12 +1419,21 @@
       }
 
       if (!stage.groupMap.has(gKey)) {
-        stage.groupMap.set(gKey, { key: gKey, label: gLabel, order: gOrder, fieldId, items: [], subMap: new Map() });
+        stage.groupMap.set(gKey, {
+          key: gKey,
+          label: gLabel,
+          order: gOrder,
+          fieldId,
+          subject: item.subject,
+          course: grouping === "grade" ? crs : null, // 学年・科目別のときは見出し＝科目（数学Ⅰ・中1 など）
+          items: [],
+          subMap: new Map()
+        });
       }
       const grp = stage.groupMap.get(gKey);
       grp.items.push(item);
       if (!grp.subMap.has(sKey)) {
-        grp.subMap.set(sKey, { key: sKey, label: sLabel, tag: sTag, order: sOrder, items: [] });
+        grp.subMap.set(sKey, { key: sKey, label: sLabel, tag: sTag, order: sOrder, subject: item.subject, course: crs, unit, items: [] });
       }
       grp.subMap.get(sKey).items.push(item);
     }
@@ -1611,6 +1633,28 @@
       <span class="group-count-badge">${sub.items.length}件</span>
     `;
 
+    // 単元ごと隠す（同じ名前の単元でも、ほかの科目（中学・高校）には影響しない）
+    const headRow = document.createElement("div");
+    headRow.className = "subgroup-head-row";
+    headRow.appendChild(toggleBtn);
+    if (sub.unit && sub.unit !== "その他" && !state.savedOnly) {
+      const uKey = VS.unitKey(sub.subject, sub.course, sub.unit);
+      const hideUnitBtn = document.createElement("button");
+      hideUnitBtn.type = "button";
+      hideUnitBtn.className = "group-hide-btn subgroup-hide-btn";
+      hideUnitBtn.innerHTML = `<span class="hide-on-phone">単元を</span>隠す`;
+      hideUnitBtn.setAttribute("aria-label", `単元「${sub.label}」を隠す`);
+      hideUnitBtn.addEventListener("click", () => {
+        VS.updateHidden((h) => h.units.add(uKey));
+        showUndoToast(`単元「${sub.label}」を非表示にしました。`, () => {
+          VS.updateHidden((h) => h.units.delete(uKey));
+          renderAll();
+        });
+        renderAll();
+      });
+      headRow.appendChild(hideUnitBtn);
+    }
+
     const panel = document.createElement("div");
     panel.className = "subgroup-panel";
     panel.hidden = !isOpen;
@@ -1632,7 +1676,7 @@
       toggleBtn.setAttribute("aria-expanded", String(nowOpen));
     });
 
-    sec.append(toggleBtn, panel);
+    sec.append(headRow, panel);
     return sec;
   }
 
@@ -1684,6 +1728,25 @@
         renderAll();
       });
       headRow.appendChild(hideFieldBtn);
+    } else if (grp.course && C.subjects[grp.subject] && !state.savedOnly) {
+      // 科目ごと隠す（数学Ⅰ・物理基礎・数学の中1 など）。戻すときは「学習する教科・科目」から
+      const cKey = VS.courseKey(grp.subject, grp.course);
+      const courseName = `${C.subjects[grp.subject].label}・${C.getCourseLabel(grp.course)}`;
+      const hideCourseBtn = document.createElement("button");
+      hideCourseBtn.type = "button";
+      hideCourseBtn.className = "group-hide-btn";
+      hideCourseBtn.innerHTML = `<span class="hide-on-phone">科目を</span>隠す`;
+      hideCourseBtn.setAttribute("aria-label", `「${courseName}」を隠す`);
+      hideCourseBtn.addEventListener("click", () => {
+        VS.updateHiddenCourses((set) => set.add(cKey));
+        showUndoToast(`「${courseName}」を非表示にしました（「学習する教科・科目」で戻せます）。`, () => {
+          VS.updateHiddenCourses((set) => set.delete(cKey));
+          resetOpenGroups();
+          renderAll();
+        });
+        renderAll();
+      });
+      headRow.appendChild(hideCourseBtn);
     }
 
     sec.appendChild(headRow);
@@ -1792,7 +1855,7 @@
     if (totalSubunits === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.textContent = `${scopeText}に該当する小単元は 0 件です。表示する学年・科目や検索語をご確認ください。`;
+      empty.textContent = `${scopeText}に該当する小単元は 0 件です。「学習する教科・科目」や検索語をご確認ください。`;
       main.appendChild(empty);
       return;
     }
@@ -1900,11 +1963,9 @@
   // ==================== 教材詳細ダイアログ ====================
   function renderDetailDialog() {
     const dialog = document.getElementById("detail-dialog");
-    const badgesEl = document.getElementById("detail-badges");
     const body = document.getElementById("detail-body");
     const plainBtn = document.getElementById("detail-plain-toggle");
     const saveBtn = document.getElementById("detail-save-btn");
-    const aiBtn = document.getElementById("detail-ai-btn");
     const hideBtn = document.getElementById("detail-hide-btn");
     const prevBtn = document.getElementById("detail-prev-btn");
     const nextBtn = document.getElementById("detail-next-btn");
@@ -1941,13 +2002,15 @@
     const field = C.resolveField(item);
     const unitName = C.resolveUnit(item);
 
-    // バッジ
+    // 教科・科目・単元のバッジ（ヘッダーを1行に抑えるため、本文の先頭に小さく表示）
+    const badgesEl = document.createElement("div");
+    badgesEl.className = "detail-badges";
     badgesEl.innerHTML = `
       <span class="badge badge-${item.subject}">${escapeHtml(C.subjects[item.subject].label)}</span>
       <span class="badge">${escapeHtml(courseLabel)}</span>
       ${yearNote ? `<span class="badge">${escapeHtml(yearNote)}</span>` : ""}
       ${field ? `<span class="badge">${escapeHtml(field.name)}</span>` : ""}
-      <span class="badge">${escapeHtml(unitName)}</span>
+      ${unitName ? `<span class="badge">${escapeHtml(unitName)}</span>` : ""}
       ${item.kind === "term" ? `<span class="badge badge-term">用語</span>` : ""}
       ${item.advanced ? `<span class="badge badge-advanced">発展</span>` : ""}
     `;
@@ -1976,11 +2039,6 @@
       saveBtn.hidden = true;
     }
 
-    aiBtn.onclick = () => {
-      const rangeStr = `${C.subjects[item.subject].label}・${courseLabel}${yearNote ? `（${yearNote}）` : ""}`;
-      globalThis.AIStudy.openDialog({ entry: item, range: rangeStr });
-    };
-
     hideBtn.onclick = () => {
       VS.updateHidden((h) => h.items.add(item.id));
       closeDetail(false);
@@ -1993,6 +2051,7 @@
 
     // 本文構築
     body.innerHTML = "";
+    body.appendChild(badgesEl);
 
     const h2 = document.createElement("h2");
     h2.id = "detail-title";
@@ -2417,7 +2476,6 @@
     updateSidebarCounts(snapshot);
     renderTopBars(snapshot, allowedCounts);
     renderFilterBar(snapshot, allowedCounts);
-    updateStageChooser(snapshot);
     syncFocusMode();
 
     const main = document.getElementById("main-content");
@@ -2762,18 +2820,30 @@
       renderAll();
     });
 
-    // 表示する学年・科目ダイアログ
+    // 学習する教科・科目ダイアログ（スマホは教科ボタンの「教科を編集」からも開く）
     function openVisibilityDialog() {
       const dlg = document.getElementById("visibility-dialog");
       VS.renderVisibilityDialog(document.getElementById("visibility-dialog-body"), () => {
-        VS.markStageChosen();
         resetOpenGroups();
         renderAll();
-      });
+      }, { entries: allEntries });
       if (!dlg.open) dlg.showModal();
     }
     document.getElementById("side-visibility-btn").addEventListener("click", openVisibilityDialog);
     document.getElementById("filter-visibility-btn").addEventListener("click", openVisibilityDialog);
+    document.getElementById("subject-edit-btn").addEventListener("click", openVisibilityDialog);
+
+    // 初回の「学習する内容を選ぶ」（閉じた・あとでを押した場合は、これまでどおりすべて表示）
+    const setupDialog = document.getElementById("setup-dialog");
+    const skipSetup = () => {
+      VS.markSetupDone();
+      if (setupDialog.open) setupDialog.close();
+    };
+    document.getElementById("setup-later-btn").addEventListener("click", skipSetup);
+    setupDialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      skipSetup();
+    });
 
     // 非表示管理ダイアログ
     document.getElementById("filter-hidden-btn").addEventListener("click", () => {
@@ -2869,7 +2939,7 @@
       }
     });
 
-    // 「中学 / 高校 / すべて」切替（PC：左サイドバー上部、スマホ：検索欄の下）と初回の選択カード
+    // 「中学 / 高校 / すべて」切替（PC：左サイドバー上部、スマホ：検索欄の下）
     function switchStage(mode) {
       VS.setStageMode(mode);
       resetOpenGroups();
@@ -2877,9 +2947,6 @@
     }
     document.querySelectorAll(".stage-btn[data-stage-mode]").forEach((btn) => {
       btn.addEventListener("click", () => switchStage(btn.dataset.stageMode));
-    });
-    document.querySelectorAll("[data-stage-choice]").forEach((btn) => {
-      btn.addEventListener("click", () => switchStage(btn.dataset.stageChoice));
     });
 
     // 暗記シートトグル
@@ -2999,8 +3066,29 @@
     });
   }
 
+  function openSetupDialog() {
+    const dlg = document.getElementById("setup-dialog");
+    if (!dlg || dlg.open) return;
+    VS.renderSetupDialog(document.getElementById("setup-dialog-body"), document.getElementById("setup-dialog-footer"), {
+      entries: allEntries,
+      onFinish() {
+        if (dlg.open) dlg.close();
+        resetToFirstSubject();
+        syncUrlToView(true);
+        renderAll();
+        window.scrollTo(0, 0);
+      },
+      onSkip() {
+        VS.markSetupDone();
+        if (dlg.open) dlg.close();
+      }
+    });
+    dlg.showModal();
+  }
+
   function init() {
     catalog = buildCatalog();
+    allEntries = [...catalog.formulas, ...catalog.terms];
     bindEvents();
     applyHashRoute(window.location.hash, true);
 
@@ -3021,12 +3109,18 @@
     }
 
     renderAll();
+
+    // 初回だけ、学習する内容（中学生／高校生 → 教科・科目）を選んでもらう。リンクで項目を直接開いた場合は出さない
+    if (!VS.readSetupDone() && !state.detailId) {
+      openSetupDialog();
+    }
   }
 
   globalThis.FormulaAtlasApp = {
     getState: () => ({ ...state }),
     getCatalog: () => catalog,
     openDetail,
+    openSetupDialog,
     renderAll
   };
 
