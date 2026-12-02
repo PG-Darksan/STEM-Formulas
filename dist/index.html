@@ -9,7 +9,7 @@
   <meta name="description" content="中学から大学入試までの数学・物理・化学・生物・地学・英語（5文型など文法＋英単語11,009語）・国語（教科書作品要点・古典文学史年表・文法）・中学社会（地理・歴史・公民）・日本史・世界史・地理・公民（公共・政治経済・倫理）・情報（情報Ⅰ）を、教科書目次・図解・解説・例題で学ぶ学習アプリ「StudyLab」。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Ctext x='28' y='43' text-anchor='middle' font-size='29' font-weight='800' letter-spacing='-1.5' font-family='system-ui,sans-serif' fill='%23d4f989'%3ESL%3C/text%3E%3Ccircle cx='53' cy='15' r='4.2' fill='%235eead4'/%3E%3Ccircle cx='53' cy='27' r='3.8' fill='%23fda4af'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=26">
+  <link rel="stylesheet" href="./styles.css?v=27">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
@@ -141,16 +141,15 @@
   <script defer src="./ad-popup.js?v=4"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=25"></script>
+  <script defer src="./app.js?v=26"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
 
-  <!-- 学習モード中だけ表示する上部バー（ほかのメニュー・広告は隠して学習内容だけを表示） -->
+  <!-- 学習モード中だけ表示する最小限の案内行（ほかのメニュー・広告を隠して学習内容だけを表示） -->
   <div class="focus-bar" id="focus-bar" role="region" aria-label="学習モード" hidden>
     <button type="button" class="focus-exit-btn" id="focus-exit-btn"><span aria-hidden="true">←</span> 学習を終える</button>
     <div class="focus-title-wrap">
-      <span class="focus-badge">学習モード</span>
       <span class="focus-title" id="focus-title"></span>
     </div>
     <div class="focus-bar-actions" id="focus-bar-actions"></div>
@@ -525,27 +524,17 @@
     <button type="button" class="icon-btn" id="undo-toast-close" aria-label="通知を閉じる">×</button>
   </div>
 
-  <!-- 教材詳細ページ（ポップアップではなく独立ページへ切り替え） -->
+  <!-- 教材詳細ページ（固定ヘッダーなし・学習に専念できる独立ページ） -->
   <section class="detail-page" id="detail-page" aria-labelledby="detail-title" hidden>
-    <header class="detail-page-bar">
-      <div class="detail-page-bar-inner">
-        <button type="button" class="detail-back-btn" id="detail-close-btn" aria-label="一覧へ戻る" title="一覧へ戻る (Esc)">
-          <span aria-hidden="true">←</span><span class="detail-back-label"> 一覧へ戻る</span><span class="detail-back-short"> 戻る</span>
+    <div class="detail-page-shell">
+      <div class="detail-top-nav">
+        <button type="button" class="detail-back-link" id="detail-close-btn" aria-label="一覧へ戻る" title="一覧へ戻る (Esc)">
+          <span aria-hidden="true">←</span> 一覧へ戻る
         </button>
-        <div class="detail-header-actions">
-          <div class="detail-nav-group" role="group" aria-label="前後の項目へ移動">
-            <button type="button" class="btn btn-sm btn-ghost" id="detail-prev-btn" title="前の項目 (←キー)" aria-label="前の項目">← 前</button>
-            <span class="detail-nav-pos" id="detail-nav-pos" hidden></span>
-            <button type="button" class="btn btn-sm btn-ghost" id="detail-next-btn" title="次の項目 (→キー)" aria-label="次の項目">次 →</button>
-          </div>
-          <button type="button" class="btn btn-sm btn-toggle" id="detail-plain-toggle" aria-pressed="true" hidden>やさしい表記</button>
-          <button type="button" class="btn btn-sm btn-ghost detail-master-btn" id="detail-master-btn" title="覚えた印を切り替え (Mキー)" aria-pressed="false">✓ 覚えた</button>
-          <button type="button" class="btn btn-sm btn-ghost" id="detail-save-btn" title="保存を切り替え (Sキー)" aria-pressed="false">☆ 保存</button>
-          <button type="button" class="btn btn-sm btn-ghost" id="detail-hide-btn">非表示</button>
-        </div>
+        <button type="button" class="detail-plain-link" id="detail-plain-toggle" aria-pressed="true" hidden>やさしい表記</button>
       </div>
-    </header>
-    <article class="detail-page-content" id="detail-body"></article>
+      <article class="detail-page-content" id="detail-body"></article>
+    </div>
   </section>
 
   <!-- 学習する教科・科目ダイアログ -->
