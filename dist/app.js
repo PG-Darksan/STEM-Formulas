@@ -2144,12 +2144,6 @@
     const page = document.getElementById("detail-page");
     const body = document.getElementById("detail-body");
     const plainBtn = document.getElementById("detail-plain-toggle");
-    const masterBtn = document.getElementById("detail-master-btn");
-    const saveBtn = document.getElementById("detail-save-btn");
-    const hideBtn = document.getElementById("detail-hide-btn");
-    const prevBtn = document.getElementById("detail-prev-btn");
-    const nextBtn = document.getElementById("detail-next-btn");
-    const posEl = document.getElementById("detail-nav-pos");
 
     if (!state.detailId || !catalog.byId.has(state.detailId)) {
       if (page) page.hidden = true;
@@ -2161,31 +2155,13 @@
     const item = catalog.byId.get(state.detailId);
     const isItemSwitch = state.renderedDetailId !== item.id;
 
-    // 一覧の並び順で前後の項目へ移動（一覧に無い項目を直接開いた場合は無効）
+    // 一覧の並び順で前後の項目へ移動（ページ下部ナビゲーションと ←/→ キーで使用）
     const navIdx = state.lastRenderedIds.indexOf(item.id);
     const hasPrev = navIdx > 0;
     const hasNext = navIdx >= 0 && navIdx < state.lastRenderedIds.length - 1;
     const prevItemId = hasPrev ? state.lastRenderedIds[navIdx - 1] : null;
     const nextItemId = hasNext ? state.lastRenderedIds[navIdx + 1] : null;
 
-    if (prevBtn && nextBtn) {
-      prevBtn.disabled = !hasPrev;
-      nextBtn.disabled = !hasNext;
-      prevBtn.onclick = () => {
-        if (prevItemId) openDetail(prevItemId, { replaceHistory: true });
-      };
-      nextBtn.onclick = () => {
-        if (nextItemId) openDetail(nextItemId, { replaceHistory: true });
-      };
-      if (posEl) {
-        if (navIdx >= 0 && state.lastRenderedIds.length > 1) {
-          posEl.textContent = `${navIdx + 1} / ${state.lastRenderedIds.length}`;
-          posEl.hidden = false;
-        } else {
-          posEl.hidden = true;
-        }
-      }
-    }
     const snapshot = VS.getSnapshot();
     const presented = globalThis.PlainMath
       ? globalThis.PlainMath.present(item, snapshot.plainMath)
@@ -2197,69 +2173,34 @@
     const field = C.resolveField(item);
     const unitName = C.resolveUnit(item);
 
-    // 教科・科目・単元のバッジ（本文の先頭に表示）
-    const badgesEl = document.createElement("div");
-    badgesEl.className = "detail-badges";
-    badgesEl.innerHTML = `
-      <span class="badge badge-${item.subject}">${escapeHtml(C.subjects[item.subject].label)}</span>
-      <span class="badge">${escapeHtml(courseLabel)}</span>
-      ${yearNote ? `<span class="badge">${escapeHtml(yearNote)}</span>` : ""}
-      ${field ? `<span class="badge">${escapeHtml(field.name)}</span>` : ""}
-      ${unitName ? `<span class="badge">${escapeHtml(unitName)}</span>` : ""}
+    // 教科・科目・単元の控えめな位置表示（学習の邪魔にならない最小限のパンくず）
+    const metaParts = [courseLabel];
+    if (yearNote) metaParts.push(yearNote);
+    if (field) metaParts.push(field.name);
+    if (unitName) metaParts.push(unitName);
+    const metaEl = document.createElement("div");
+    metaEl.className = "detail-meta-path";
+    metaEl.innerHTML = `
+      <span class="detail-meta-subj badge-${item.subject}">${escapeHtml(C.subjects[item.subject].label)}</span>
+      <span class="detail-meta-trail">${metaParts.map(escapeHtml).join(" / ")}</span>
       ${item.kind === "term" ? `<span class="badge badge-term">用語</span>` : ""}
       ${item.advanced ? `<span class="badge badge-advanced">発展</span>` : ""}
     `;
 
-    // ヘッダーボタン設定
-    const isMidMath = globalThis.PlainMath && globalThis.PlainMath.isMiddleMath(item);
-    plainBtn.hidden = !isMidMath;
-    plainBtn.setAttribute("aria-pressed", String(snapshot.plainMath));
-    plainBtn.onclick = () => {
-      VS.writePlainMath(!VS.readPlainMath());
-      renderAll();
-    };
-
-    if (masterBtn) {
-      if (item.kind === "formula") {
-        masterBtn.hidden = false;
-        const isMastered = Boolean(snapshot.mastered && snapshot.mastered.has(item.id));
-        masterBtn.setAttribute("aria-pressed", String(isMastered));
-        masterBtn.textContent = isMastered ? "✓ 習得済み" : "✓ 覚えた";
-        masterBtn.onclick = () => {
-          VS.toggleMasteredId(item.id);
-          renderAll();
-        };
-      } else {
-        masterBtn.hidden = true;
-      }
-    }
-
-    if (item.kind === "formula") {
-      saveBtn.hidden = false;
-      const isSaved = snapshot.saved.has(item.id);
-      saveBtn.setAttribute("aria-pressed", String(isSaved));
-      saveBtn.textContent = isSaved ? "★ 保存済み" : "☆ 保存";
-      saveBtn.onclick = () => {
-        VS.toggleSavedId(item.id);
+    // 中学数学の「やさしい表記」切替だけ上部に控えめに配置
+    if (plainBtn) {
+      const isMidMath = globalThis.PlainMath && globalThis.PlainMath.isMiddleMath(item);
+      plainBtn.hidden = !isMidMath;
+      plainBtn.setAttribute("aria-pressed", String(snapshot.plainMath));
+      plainBtn.onclick = () => {
+        VS.writePlainMath(!VS.readPlainMath());
         renderAll();
       };
-    } else {
-      saveBtn.hidden = true;
     }
-
-    hideBtn.onclick = () => {
-      VS.updateHidden((h) => h.items.add(item.id));
-      closeDetail(false);
-      showUndoToast(`「${item.title}」を非表示にしました。`, () => {
-        VS.updateHidden((h) => h.items.delete(item.id));
-        renderAll();
-      });
-      renderAll();
-    };
 
     // 本文構築
     body.innerHTML = "";
-    body.appendChild(badgesEl);
+    body.appendChild(metaEl);
 
     const h1 = document.createElement("h1");
     h1.id = "detail-title";
@@ -2514,6 +2455,59 @@
       body.appendChild(noteSec);
     }
 
+    // 学習後の記録・整理アクション（上部固定バーではなく本文を読み終えた位置に配置）
+    const actionBar = document.createElement("div");
+    actionBar.className = "detail-study-actions";
+    actionBar.setAttribute("role", "group");
+    actionBar.setAttribute("aria-label", "学習状況の記録");
+
+    if (item.kind === "formula") {
+      const isMastered = Boolean(snapshot.mastered && snapshot.mastered.has(item.id));
+      const masterBtn = document.createElement("button");
+      masterBtn.type = "button";
+      masterBtn.id = "detail-master-btn";
+      masterBtn.className = "btn detail-action-btn detail-master-btn";
+      masterBtn.title = "覚えた印を切り替え (Mキー)";
+      masterBtn.setAttribute("aria-pressed", String(isMastered));
+      masterBtn.textContent = isMastered ? "✓ 習得済み" : "✓ 覚えた";
+      masterBtn.addEventListener("click", () => {
+        VS.toggleMasteredId(item.id);
+        renderAll();
+      });
+      actionBar.appendChild(masterBtn);
+
+      const isSaved = snapshot.saved.has(item.id);
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.id = "detail-save-btn";
+      saveBtn.className = "btn detail-action-btn detail-save-btn";
+      saveBtn.title = "保存を切り替え (Sキー)";
+      saveBtn.setAttribute("aria-pressed", String(isSaved));
+      saveBtn.textContent = isSaved ? "★ 保存済み" : "☆ 保存";
+      saveBtn.addEventListener("click", () => {
+        VS.toggleSavedId(item.id);
+        renderAll();
+      });
+      actionBar.appendChild(saveBtn);
+    }
+
+    const hideBtn = document.createElement("button");
+    hideBtn.type = "button";
+    hideBtn.id = "detail-hide-btn";
+    hideBtn.className = "detail-hide-link";
+    hideBtn.textContent = "この項目を非表示";
+    hideBtn.addEventListener("click", () => {
+      VS.updateHidden((h) => h.items.add(item.id));
+      closeDetail(false);
+      showUndoToast(`「${item.title}」を非表示にしました。`, () => {
+        VS.updateHidden((h) => h.items.delete(item.id));
+        renderAll();
+      });
+      renderAll();
+    });
+    actionBar.appendChild(hideBtn);
+    body.appendChild(actionBar);
+
     // 関連教材（非表示の学年・項目は除外、移動時は履歴置換）
     const relatedEntries = [];
     const seenRel = new Set([item.id]);
@@ -2544,7 +2538,7 @@
 
     if (relatedEntries.length > 0) {
       const relSec = document.createElement("section");
-      relSec.className = "detail-section";
+      relSec.className = "detail-section detail-section-quiet";
       const h = document.createElement("h3");
       h.className = "detail-section-title";
       h.textContent = item.kind === "term" ? "関連する公式" : "関連する用語・教材";
@@ -2566,7 +2560,7 @@
     const mext = C.mextSources[item.subject] && C.mextSources[item.subject][item.level];
     if (item.source || mext) {
       const srcSec = document.createElement("section");
-      srcSec.className = "detail-section";
+      srcSec.className = "detail-section detail-section-quiet";
       const h = document.createElement("h3");
       h.className = "detail-section-title";
       h.textContent = "出典・参照資料";
@@ -2593,6 +2587,7 @@
 
     const footPrev = document.createElement("button");
     footPrev.type = "button";
+    footPrev.id = "detail-prev-btn";
     footPrev.className = "detail-foot-btn detail-foot-prev";
     if (prevItemId && catalog.byId.has(prevItemId)) {
       const prevEntry = catalog.byId.get(prevItemId);
@@ -2612,6 +2607,7 @@
 
     const footNext = document.createElement("button");
     footNext.type = "button";
+    footNext.id = "detail-next-btn";
     footNext.className = "detail-foot-btn detail-foot-next";
     if (nextItemId && catalog.byId.has(nextItemId)) {
       const nextEntry = catalog.byId.get(nextItemId);
