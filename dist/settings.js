@@ -163,10 +163,12 @@
       }
     };
     const saved = parse("formula-atlas.saved.v1");
+    const mastered = parse("formula-atlas.mastered.v1");
     const study = parse("eijuku-study-v1");
     const kobun = parse("formula-atlas.kobun-vocab.v1");
     const kobunKnown = kobun && typeof kobun === "object" ? Object.values(kobun).filter((v) => v === "known").length : 0;
     const parts = [];
+    parts.push(`習得した公式 ${Array.isArray(mastered) ? mastered.length : 0}件`);
     parts.push(`保存した公式 ${Array.isArray(saved) ? saved.length : 0}件`);
     parts.push(`英単語の習得 ${study && Array.isArray(study.known) ? study.known.length : 0}語`);
     parts.push(`古文単語の習得 ${kobunKnown}語`);
@@ -229,7 +231,7 @@
 
     let desc;
     if (st.isAdFree) {
-      desc = `HisatorNotebook ${planLabel(st.plan)} の利用者 ID で広告を非表示にしています。左下・画面下の PR カードと30分ごとの広告は表示されません。`;
+      desc = `HisatorNotebook ${planLabel(st.plan)} の利用者 ID で広告を非表示にしています。ヘッダーの広告アイコンと30分ごとの広告は表示されません。`;
     } else if (st.reason === "lapsed") {
       desc = "登録した利用者 ID が Pro 以上のプランではなくなったため、広告表示に戻りました。";
     } else if (st.reason === "unverified") {

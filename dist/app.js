@@ -14,7 +14,8 @@
   // ==================== KaTeX 描画 ====================
   function splitTopLevelEquations(tex) {
     const src = String(tex || "").trim();
-    if (!src || src.indexOf("\\qquad") === -1) return [src];
+    if (!src || (src.indexOf("\\qquad") === -1 && src.indexOf("\\quad") === -1)) return [src];
+    const allowSingleQuad = src.length > 42 || /[,、;；]\s*\\quad(?![A-Za-z])/.test(src);
     const parts = [];
     let start = 0;
     let braceDepth = 0;
@@ -46,7 +47,7 @@
           continue;
         }
         if (braceDepth === 0 && envDepth === 0 && lrDepth === 0) {
-          const m = src.slice(i).match(/^\\qquad(?![A-Za-z])\s*/);
+          const m = src.slice(i).match(allowSingleQuad ? /^\\q?quad(?![A-Za-z])\s*/ : /^\\qquad(?![A-Za-z])\s*/);
           if (m) {
             const seg = src.slice(start, i).replace(/[,、;；\s]+$/, "").trim();
             if (seg) parts.push(seg);
@@ -83,7 +84,7 @@
     return `<code>${escapeHtml(tex)}</code>`;
   }
 
-  // 公式枠向け：複数式(\qquad区切り)はきれいな複数行に分け、1つの式は途中で変な改行をしない
+  // 公式枠向け：複数式(\qquad・\quad区切り)はきれいな複数行に分け、1つの式は途中で変な改行をしない
   function renderFormulaBlock(tex) {
     if (!tex) return "";
     if (!(globalThis.katex && typeof globalThis.katex.renderToString === "function")) {
@@ -133,11 +134,11 @@
         const naturalW = katexEl.scrollWidth;
         if (naturalW > availW + 1) {
           let ratio = (availW / naturalW) * 0.96;
-          ratio = Math.max(0.46, Math.min(1, ratio));
+          ratio = Math.max(0.68, Math.min(1, ratio));
           katexEl.style.fontSize = `${ratio.toFixed(3)}em`;
           const afterW = katexEl.scrollWidth;
           if (afterW > availW + 1) {
-            const ratio2 = Math.max(0.42, ratio * (availW / afterW) * 0.97);
+            const ratio2 = Math.max(0.64, ratio * (availW / afterW) * 0.97);
             katexEl.style.fontSize = `${ratio2.toFixed(3)}em`;
           }
         }
@@ -258,6 +259,7 @@
     field: "all",
     unit: "all",
     savedOnly: false,
+    masteryFilter: "all", // "all" | "unmastered"
     search: "",
     detailId: null,
     openGroups: new Set(),
@@ -496,13 +498,15 @@
   }
 
   // ==================== フィルタリング ====================
-  function filterEntries(list, snapshot) {
+  function filterEntries(list, snapshot, options) {
+    const ignoreMastery = Boolean(options && options.ignoreMastery);
     const expandedCourses = C.expandCourseFilter(state.course);
     const tokens = normalizeSearch(state.search).trim().split(/\s+/).filter(Boolean);
 
     return list.filter((item) => {
       if (!VS.isEntryVisible(item, snapshot)) return false;
       if (state.savedOnly && !snapshot.saved.has(item.id)) return false;
+      if (!ignoreMastery && state.view === "formulas" && state.masteryFilter === "unmastered" && snapshot.mastered && snapshot.mastered.has(item.id)) return false;
       if (state.subject !== "all" && item.subject !== state.subject) return false;
       const itemCourse = C.resolveCourse(item);
       if (expandedCourses && !expandedCourses.includes(itemCourse)) return false;
@@ -842,15 +846,23 @@
 
   function renderFilterBar(snapshot, counts) {
     const filterBar = document.getElementById("filter-bar");
-    const showFilterBar = state.view === "formulas" || state.view === "terms" || state.view === "textbook";
-    filterBar.hidden = !showFilterBar;
-    if (!showFilterBar) return;
-
     const isCatalogList = state.view === "formulas" || state.view === "terms";
-    document.getElementById("filter-field-wrap").hidden = !isCatalogList;
-    document.getElementById("filter-unit-wrap").hidden = !isCatalogList;
-    document.getElementById("grouping-toggle").hidden = !isCatalogList;
-    document.getElementById("card-layout-toggle").hidden = !isCatalogList;
+    filterBar.hidden = !isCatalogList;
+
+    // 暗記シートトグル（ビューバーに配置しているため filter-bar の表示有無に関わらず同期）
+    const maskBtn = document.getElementById("study-mask-toggle");
+    if (maskBtn) {
+      maskBtn.hidden = state.view !== "formulas";
+      maskBtn.setAttribute("aria-pressed", String(state.studyMask));
+    }
+    document.body.classList.toggle("is-study-mask", state.studyMask && state.view === "formulas");
+
+    if (!isCatalogList) return;
+
+    document.getElementById("filter-field-wrap").hidden = false;
+    document.getElementById("filter-unit-wrap").hidden = false;
+    document.getElementById("grouping-toggle").hidden = false;
+    document.getElementById("card-layout-toggle").hidden = false;
 
     // 科目ドロップダウン
     const courseSel = document.getElementById("filter-course");
@@ -867,89 +879,83 @@
       courseSel.appendChild(opt);
     }
 
-    if (isCatalogList) {
-      // 分野ドロップダウン（選択中教科に従う）
-      const fieldSel = document.getElementById("filter-field");
-      fieldSel.innerHTML = "";
-      const allF = document.createElement("option");
-      allF.value = "all";
-      allF.textContent = "すべての分野";
-      fieldSel.appendChild(allF);
+    // 分野ドロップダウン（選択中教科に従う）
+    const fieldSel = document.getElementById("filter-field");
+    fieldSel.innerHTML = "";
+    const allF = document.createElement("option");
+    allF.value = "all";
+    allF.textContent = "すべての分野";
+    fieldSel.appendChild(allF);
 
-      const candidateFields = C.fields.filter(([, subj]) => state.subject === "all" || subj === state.subject);
-      let fieldStillValid = state.field === "all";
-      for (const [fid, subj, fname] of candidateFields) {
-        const opt = document.createElement("option");
-        opt.value = fid;
-        opt.textContent = state.subject === "all" ? `${C.subjects[subj].label}：${fname}` : fname;
-        if (state.field === fid) {
-          opt.selected = true;
-          fieldStillValid = true;
-        }
-        fieldSel.appendChild(opt);
+    const candidateFields = C.fields.filter(([, subj]) => state.subject === "all" || subj === state.subject);
+    let fieldStillValid = state.field === "all";
+    for (const [fid, subj, fname] of candidateFields) {
+      const opt = document.createElement("option");
+      opt.value = fid;
+      opt.textContent = state.subject === "all" ? `${C.subjects[subj].label}：${fname}` : fname;
+      if (state.field === fid) {
+        opt.selected = true;
+        fieldStillValid = true;
       }
-      if (!fieldStillValid) state.field = "all";
-
-      // 単元ドロップダウン（選択中の教科・分野に従う）
-      const unitSel = document.getElementById("filter-unit");
-      unitSel.innerHTML = "";
-      const allU = document.createElement("option");
-      allU.value = "all";
-      allU.textContent = "すべての単元";
-      unitSel.appendChild(allU);
-
-      const unitList = [];
-      for (const [fid, subj, , units] of candidateFields) {
-        if (state.field !== "all" && fid !== state.field) continue;
-        for (const u of units) {
-          if (!unitList.includes(u)) unitList.push(u);
-        }
-      }
-      let unitStillValid = state.unit === "all";
-      for (const u of unitList) {
-        const opt = document.createElement("option");
-        opt.value = u;
-        opt.textContent = u;
-        if (state.unit === u) {
-          opt.selected = true;
-          unitStillValid = true;
-        }
-        unitSel.appendChild(opt);
-      }
-      if (!unitStillValid) state.unit = "all";
-
-      // 並び分けトグル
-      const activeGrouping = getActiveGrouping();
-      document.querySelectorAll("#grouping-toggle .seg-btn").forEach((b) => {
-        b.setAttribute("aria-pressed", String(b.dataset.grouping === activeGrouping));
-      });
-
-      // カードの並べ方（横並び／縦並び）
-      const activeLayout = VS.readCardLayout();
-      document.querySelectorAll("#card-layout-toggle .seg-btn").forEach((b) => {
-        b.setAttribute("aria-pressed", String(b.dataset.cardLayout === activeLayout));
-      });
+      fieldSel.appendChild(opt);
     }
+    if (!fieldStillValid) state.field = "all";
 
-    // やさしい表記トグル
+    // 単元ドロップダウン（選択中の教科・分野に従う）
+    const unitSel = document.getElementById("filter-unit");
+    unitSel.innerHTML = "";
+    const allU = document.createElement("option");
+    allU.value = "all";
+    allU.textContent = "すべての単元";
+    unitSel.appendChild(allU);
+
+    const unitList = [];
+    for (const [fid, subj, , units] of candidateFields) {
+      if (state.field !== "all" && fid !== state.field) continue;
+      for (const u of units) {
+        if (!unitList.includes(u)) unitList.push(u);
+      }
+    }
+    let unitStillValid = state.unit === "all";
+    for (const u of unitList) {
+      const opt = document.createElement("option");
+      opt.value = u;
+      opt.textContent = u;
+      if (state.unit === u) {
+        opt.selected = true;
+        unitStillValid = true;
+      }
+      unitSel.appendChild(opt);
+    }
+    if (!unitStillValid) state.unit = "all";
+
+    // 並び分けトグル
+    const activeGrouping = getActiveGrouping();
+    document.querySelectorAll("#grouping-toggle .seg-btn").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.grouping === activeGrouping));
+    });
+
+    // カードの並べ方（横並び／縦並び）
+    const activeLayout = VS.readCardLayout();
+    document.querySelectorAll("#card-layout-toggle .seg-btn").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.cardLayout === activeLayout));
+    });
+
+    // やさしい表記トグル（中学数学が表示対象のときだけ表示し、無関係な教科の画面をすっきりさせる）
     const plainBtn = document.getElementById("plain-math-toggle");
+    const stageVis = getStageVisibility(snapshot);
+    const isHighOnlyMathCourse = state.course !== "all" && !(C.courses[state.course] && C.courses[state.course].level === "middle");
+    const showPlainMath = state.subject === "math" && stageVis.hasMiddle && !isHighOnlyMathCourse;
+    plainBtn.hidden = !showPlainMath;
     plainBtn.setAttribute("aria-pressed", String(snapshot.plainMath));
-
-    // 暗記シートトグル
-    const maskBtn = document.getElementById("study-mask-toggle");
-    if (maskBtn) {
-      maskBtn.hidden = state.view !== "formulas";
-      maskBtn.setAttribute("aria-pressed", String(state.studyMask));
-    }
-    document.body.classList.toggle("is-study-mask", state.studyMask && state.view === "formulas");
 
     // モバイル絞り込みバッジ更新
     const mobBadge = document.getElementById("mobile-filter-badge");
     if (mobBadge) {
       let activeCount = 0;
       if (state.course !== "all") activeCount++;
-      if (isCatalogList && state.field !== "all") activeCount++;
-      if (isCatalogList && state.unit !== "all") activeCount++;
+      if (state.field !== "all") activeCount++;
+      if (state.unit !== "all") activeCount++;
       if (activeCount > 0) {
         mobBadge.textContent = `${activeCount}件適用中`;
         mobBadge.hidden = false;
@@ -960,13 +966,16 @@
   }
 
   // ==================== 公式集・用語集レンダリング ====================
+  const HIDE_EYE_SVG = `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 2.5l15 15"/><path d="M8.6 8.6a2 2 0 0 0 2.8 2.8"/><path d="M6.4 5.3A8.3 8.3 0 0 1 10 4.5c4.2 0 7.2 3.3 8 5.5-.4 1.1-1.3 2.5-2.7 3.6"/><path d="M12.6 14.9A8 8 0 0 1 10 15.5c-4.2 0-7.2-3.3-8-5.5.4-1.2 1.4-2.6 2.9-3.7"/></svg>`;
+
   function createItemCard(item, snapshot) {
     const presented = globalThis.PlainMath
       ? globalThis.PlainMath.present(item, snapshot.plainMath)
       : { isPlain: false, title: item.title, formula: item.formula, plainFormula: null, summary: item.summary };
 
+    const isMastered = item.kind === "formula" && Boolean(snapshot.mastered && snapshot.mastered.has(item.id));
     const card = document.createElement("article");
-    card.className = "item-card";
+    card.className = "item-card" + (isMastered ? " is-mastered" : "");
     card.dataset.itemId = item.id;
     card.dataset.itemSubject = item.subject;
 
@@ -991,10 +1000,24 @@
     actions.className = "card-quick-actions";
 
     if (item.kind === "formula") {
+      const masterBtn = document.createElement("button");
+      masterBtn.type = "button";
+      masterBtn.className = "card-icon-btn card-master-btn";
+      masterBtn.setAttribute("aria-pressed", String(isMastered));
+      masterBtn.setAttribute("aria-label", isMastered ? "習得済みを解除" : "覚えたとして記録");
+      masterBtn.title = isMastered ? "習得済み（クリックで解除）" : "覚えたとして記録";
+      masterBtn.textContent = "✓";
+      masterBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        VS.toggleMasteredId(item.id);
+        renderAll();
+      });
+      actions.appendChild(masterBtn);
+
       const isSaved = snapshot.saved.has(item.id);
       const saveBtn = document.createElement("button");
       saveBtn.type = "button";
-      saveBtn.className = "card-icon-btn";
+      saveBtn.className = "card-icon-btn card-save-btn";
       saveBtn.setAttribute("aria-pressed", String(isSaved));
       saveBtn.setAttribute("aria-label", isSaved ? "保存を解除" : "保存する");
       saveBtn.title = isSaved ? "保存済み" : "保存する";
@@ -1009,10 +1032,10 @@
 
     const hideBtn = document.createElement("button");
     hideBtn.type = "button";
-    hideBtn.className = "card-icon-btn";
+    hideBtn.className = "card-icon-btn card-hide-btn";
     hideBtn.setAttribute("aria-label", `${item.title} を非表示にする`);
     hideBtn.title = "この項目を非表示";
-    hideBtn.textContent = "×";
+    hideBtn.innerHTML = HIDE_EYE_SVG;
     hideBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       VS.updateHidden((h) => h.items.add(item.id));
@@ -1051,6 +1074,7 @@
         if (!state.studyMask) return;
         e.stopPropagation();
         fBox.classList.toggle("is-revealed");
+        syncMaskRevealButton();
       });
       openBtn.appendChild(fBox);
     }
@@ -1083,9 +1107,10 @@
     footer.className = "card-footer-meta";
     const guide = catalog.guides[item.id];
     const methodCount = guide && Array.isArray(guide.methods) ? 1 + guide.methods.length : 1;
+    const ctaText = item.kind === "formula" ? (methodCount > 1 ? `導出 ${methodCount}通り →` : "詳細・例題 →") : "定義・具体例 →";
     footer.innerHTML = `
-      <span>${escapeHtml(unitName)}</span>
-      <span>${item.kind === "formula" ? (methodCount > 1 ? `導出 ${methodCount}通り` : "詳細・例題") : "定義・具体例"}</span>
+      <span class="card-footer-unit">${escapeHtml(unitName)}</span>
+      <span class="card-footer-cta">${ctaText}</span>
     `;
     card.appendChild(footer);
 
@@ -1141,9 +1166,11 @@
   function renderCatalogView(main, snapshot) {
     const isTerms = state.view === "terms";
     const source = isTerms ? catalog.terms : catalog.formulas;
+    const baseItems = isTerms ? filterEntries(source, snapshot, { ignoreMastery: true }) : filterEntries(source, snapshot, { ignoreMastery: true });
     const items = filterEntries(source, snapshot);
 
     const statusEl = document.getElementById("result-status");
+    const statusProgress = document.getElementById("status-progress");
     const statusRight = document.getElementById("status-right");
     statusRight.innerHTML = "";
 
@@ -1157,8 +1184,38 @@
       : (state.subject === "all" || STEM_SUBJECTS.has(state.subject) ? "公式・定理" : "要点・項目");
     statusEl.innerHTML = `${escapeHtml(scopeLabel)}｜<strong>${items.length}</strong> 件の${unitNoun}`;
 
+    // 公式集では現在の表示範囲の習得進捗バーを表示
+    if (statusProgress) {
+      if (!isTerms && baseItems.length > 0 && snapshot.mastered) {
+        const masteredInScope = baseItems.filter((it) => snapshot.mastered.has(it.id)).length;
+        const pct = Math.round((masteredInScope / baseItems.length) * 100);
+        statusProgress.hidden = false;
+        statusProgress.innerHTML = `
+          <span class="status-progress-label">習得 <strong>${masteredInScope}</strong> / ${baseItems.length}</span>
+          <span class="status-progress-track" aria-hidden="true"><span class="status-progress-fill" style="width:${pct}%"></span></span>
+        `;
+      } else {
+        statusProgress.hidden = true;
+        statusProgress.innerHTML = "";
+      }
+    }
+
     if (isTerms && !state.savedOnly) {
       appendDesktopAllToggle(statusRight);
+    }
+    if (!isTerms && !state.savedOnly && baseItems.length > 0) {
+      const unmasteredBtn = document.createElement("button");
+      unmasteredBtn.type = "button";
+      unmasteredBtn.className = "btn btn-sm btn-toggle status-unmastered-btn";
+      const isOnlyUnmastered = state.masteryFilter === "unmastered";
+      unmasteredBtn.setAttribute("aria-pressed", String(isOnlyUnmastered));
+      unmasteredBtn.textContent = "未習得のみ";
+      unmasteredBtn.title = "まだ「覚えた (✓)」を付けていない項目だけを表示";
+      unmasteredBtn.addEventListener("click", () => {
+        state.masteryFilter = isOnlyUnmastered ? "all" : "unmastered";
+        renderAll();
+      });
+      statusRight.appendChild(unmasteredBtn);
     }
     appendStatusGroupingToggle(statusRight);
 
@@ -1182,10 +1239,14 @@
       empty.className = "empty-state";
       const p = document.createElement("p");
       p.style.margin = "0";
-      p.textContent = `${scopeLabel}に該当する項目は 0 件です。検索語や「学習する教科・科目」「非表示の項目」をご確認ください。`;
+      if (!isTerms && state.masteryFilter === "unmastered" && baseItems.length > 0) {
+        p.textContent = `${scopeLabel}の ${baseItems.length} 件はすべて習得済みです！素晴らしい進捗です。`;
+      } else {
+        p.textContent = `${scopeLabel}に該当する項目は 0 件です。検索語や「学習する教科・科目」「非表示の項目」をご確認ください。`;
+      }
       empty.appendChild(p);
 
-      if (state.search || state.field !== "all" || state.unit !== "all" || state.savedOnly) {
+      if (state.search || state.field !== "all" || state.unit !== "all" || state.savedOnly || state.masteryFilter !== "all") {
         // 検索語があるのに現在の教科で0件だった場合、他教科や古文単語からヒット候補を案内
         if (state.search.trim() && state.subject !== "all") {
           const tokens = normalizeSearch(state.search).trim().split(/\s+/).filter(Boolean);
@@ -1248,12 +1309,15 @@
         const clearBtn = document.createElement("button");
         clearBtn.type = "button";
         clearBtn.className = "btn btn-sm btn-accent";
-        clearBtn.textContent = "絞り込み条件をリセット";
+        clearBtn.textContent = !isTerms && state.masteryFilter === "unmastered" && baseItems.length > 0
+          ? "習得済みも含めてすべて表示"
+          : "絞り込み条件をリセット";
         clearBtn.addEventListener("click", () => {
           state.search = "";
           state.field = "all";
           state.unit = "all";
           state.savedOnly = false;
+          state.masteryFilter = "all";
           resetOpenGroups();
           renderAll();
         });
@@ -1270,6 +1334,46 @@
     state.lastRenderedIds = allGroups.flatMap((g) => g.items.map((it) => it.id));
 
     applyAutoOpenGroups(allGroups, items.length, grouping, stagesArr);
+
+    // 暗記シート中なのに開いているカードが1つもない場合は、先頭の科目・単元を自動で開く
+    if (state.studyMask && !isTerms && allGroups.length > 0) {
+      const hasOpenCards = allGroups.some((g) => {
+        if (!state.openGroups.has(g.key)) return false;
+        return !g.useSub || g.subs.some((sub) => state.openGroups.has(subGroupStateKey(g, sub)));
+      });
+      if (!hasOpenCards) {
+        const first = allGroups[0];
+        state.openGroups.add(first.key);
+        if (first.useSub && first.subs.length > 0) {
+          state.openGroups.add(subGroupStateKey(first, first.subs[0]));
+        }
+      }
+    }
+
+    // すべて展開／すべて閉じるボタン（複数グループまたは単元があるとき）
+    const expandableKeys = [];
+    for (const g of allGroups) {
+      expandableKeys.push(g.key);
+      if (g.useSub) {
+        for (const sub of g.subs) expandableKeys.push(subGroupStateKey(g, sub));
+      }
+    }
+    if (expandableKeys.length >= 2) {
+      const allOpened = expandableKeys.every((k) => state.openGroups.has(k));
+      const expBtn = document.createElement("button");
+      expBtn.type = "button";
+      expBtn.className = "btn btn-sm btn-ghost status-expand-btn";
+      expBtn.textContent = allOpened ? "すべて閉じる" : "すべて開く";
+      expBtn.addEventListener("click", () => {
+        if (allOpened) {
+          state.openGroups.clear();
+        } else {
+          for (const k of expandableKeys) state.openGroups.add(k);
+        }
+        renderAll();
+      });
+      statusRight.appendChild(expBtn);
+    }
 
     const listEl = document.createElement("div");
     listEl.className = "group-list";
@@ -1606,6 +1710,17 @@
     rowScrollMemory.set(grid.dataset.rowKey, grid.scrollLeft);
   }
 
+  function formatMasteryBadge(items, snapshot) {
+    if (state.view !== "formulas" || !snapshot.mastered || items.length === 0) return "";
+    let masteredCount = 0;
+    for (const it of items) {
+      if (snapshot.mastered.has(it.id)) masteredCount++;
+    }
+    if (masteredCount === 0) return "";
+    const allDone = masteredCount === items.length;
+    return `<span class="group-mastery-badge${allDone ? " is-complete" : ""}" title="習得済み ${masteredCount} / ${items.length}件">✓ ${allDone ? "完了" : `${masteredCount}/${items.length}`}</span>`;
+  }
+
   function createSubGroupSection(grp, sub, snapshot) {
     const stateKey = subGroupStateKey(grp, sub);
     const isOpen = state.openGroups.has(stateKey);
@@ -1619,6 +1734,7 @@
     toggleBtn.setAttribute("aria-expanded", String(isOpen));
 
     const preview = sub.items.slice(0, 4).map((it) => it.title).join("・") + (sub.items.length > 4 ? " ほか" : "");
+    const masteryBadge = formatMasteryBadge(sub.items, snapshot);
     toggleBtn.innerHTML = `
       <span class="subgroup-main">
         <span class="group-chevron" aria-hidden="true">▸</span>
@@ -1630,7 +1746,7 @@
           <span class="subgroup-preview">${escapeHtml(preview)}</span>
         </span>
       </span>
-      <span class="group-count-badge">${sub.items.length}件</span>
+      <span class="group-meta">${masteryBadge}<span class="group-count-badge">${sub.items.length}件</span></span>
     `;
 
     // 単元ごと隠す（同じ名前の単元でも、ほかの科目（中学・高校）には影響しない）
@@ -1674,6 +1790,7 @@
         panel.innerHTML = "";
       }
       toggleBtn.setAttribute("aria-expanded", String(nowOpen));
+      syncMaskRevealButton();
     });
 
     sec.append(headRow, panel);
@@ -1708,7 +1825,7 @@
 
     const meta = document.createElement("span");
     meta.className = "group-meta";
-    meta.innerHTML = `<span class="group-count-badge">${grp.items.length}件</span>`;
+    meta.innerHTML = `${formatMasteryBadge(grp.items, snapshot)}<span class="group-count-badge">${grp.items.length}件</span>`;
 
     toggleBtn.append(left, meta);
     headRow.appendChild(toggleBtn);
@@ -1782,6 +1899,7 @@
         panel.innerHTML = "";
       }
       toggleBtn.setAttribute("aria-expanded", String(nowOpen));
+      syncMaskRevealButton();
     });
 
     sec.appendChild(panel);
@@ -1838,21 +1956,27 @@
     }
 
     const statusEl = document.getElementById("result-status");
+    const statusProgress = document.getElementById("status-progress");
     const statusRight = document.getElementById("status-right");
     const scopeText = `${C.subjects[subj].label}${state.course !== "all" ? `・${C.getCourseLabel(state.course)}` : ""}`;
     statusEl.innerHTML = `${escapeHtml(scopeText)}｜<strong>${totalChapters}</strong> 章・<strong>${totalSubunits}</strong> 小単元`;
+    if (statusProgress) {
+      statusProgress.hidden = true;
+      statusProgress.innerHTML = "";
+    }
 
     statusRight.innerHTML = "";
-    const srcBtn = document.createElement("button");
-    srcBtn.type = "button";
-    srcBtn.className = "btn btn-sm btn-ghost";
-    srcBtn.textContent = "照合した教科書・資料";
-    srcBtn.addEventListener("click", () => openSourcesDialog(subj));
-    statusRight.appendChild(srcBtn);
 
     main.innerHTML = "";
 
     if (totalSubunits === 0) {
+      const srcBtn = document.createElement("button");
+      srcBtn.type = "button";
+      srcBtn.className = "btn btn-sm btn-ghost";
+      srcBtn.textContent = "照合した教科書・資料";
+      srcBtn.addEventListener("click", () => openSourcesDialog(subj));
+      statusRight.appendChild(srcBtn);
+
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = `${scopeText}に該当する小単元は 0 件です。「学習する教科・科目」や検索語をご確認ください。`;
@@ -1864,6 +1988,7 @@
     const courseLevel = (cid) => (C.courses[cid] && C.courses[cid].level === "middle" ? "middle" : "high");
     const showStageHeadings = new Set(orderedCourses.map(courseLevel)).size > 1;
     let lastLevel = null;
+    const chapterDetailsEls = [];
 
     for (const courseId of orderedCourses) {
       const chapters = byCourse.get(courseId);
@@ -1891,6 +2016,7 @@
         det.className = "chapter-details";
         // 初期状態は閉じる。検索語があるときは一致した章を自動展開
         if (searchTokens.length > 0) det.open = true;
+        chapterDetailsEls.push(det);
 
         const sum = document.createElement("summary");
         sum.className = "chapter-summary";
@@ -1913,11 +2039,13 @@
           const itemsWrap = document.createElement("div");
           itemsWrap.className = "subunit-items";
           for (const it of su.items) {
+            const isMastered = snapshot.mastered && snapshot.mastered.has(it.id);
+            const isSaved = snapshot.saved && snapshot.saved.has(it.id);
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "subunit-item-btn";
+            btn.className = "subunit-item-btn" + (isMastered ? " is-mastered" : "");
             btn.dataset.openId = it.id;
-            btn.innerHTML = `${escapeHtml(it.title)}<span class="subunit-item-tag">${it.kind === "term" ? "用語" : "公式"}</span>`;
+            btn.innerHTML = `${isMastered ? `<span class="subunit-item-check" title="習得済み" aria-hidden="true">✓</span>` : ""}${isSaved ? `<span class="subunit-item-star" title="保存済み" aria-hidden="true">★</span>` : ""}<span>${escapeHtml(it.title)}</span><span class="subunit-item-tag${it.kind === "term" ? " is-term" : ""}">${it.kind === "term" ? "用語" : "公式"}</span>`;
             btn.addEventListener("click", () => openDetail(it.id));
             itemsWrap.appendChild(btn);
           }
@@ -1931,6 +2059,31 @@
 
       main.appendChild(sec);
     }
+
+    if (chapterDetailsEls.length >= 2) {
+      const expBtn = document.createElement("button");
+      expBtn.type = "button";
+      expBtn.className = "btn btn-sm btn-ghost";
+      const syncExpLabel = () => {
+        const allOpen = chapterDetailsEls.every((d) => d.open);
+        expBtn.textContent = allOpen ? "すべて閉じる" : "すべて開く";
+      };
+      syncExpLabel();
+      expBtn.addEventListener("click", () => {
+        const allOpen = chapterDetailsEls.every((d) => d.open);
+        chapterDetailsEls.forEach((d) => { d.open = !allOpen; });
+        syncExpLabel();
+      });
+      chapterDetailsEls.forEach((d) => d.addEventListener("toggle", syncExpLabel));
+      statusRight.appendChild(expBtn);
+    }
+
+    const srcBtn = document.createElement("button");
+    srcBtn.type = "button";
+    srcBtn.className = "btn btn-sm btn-ghost";
+    srcBtn.textContent = "照合した教科書・資料";
+    srcBtn.addEventListener("click", () => openSourcesDialog(subj));
+    statusRight.appendChild(srcBtn);
   }
 
   function openSourcesDialog(subject) {
@@ -1965,10 +2118,12 @@
     const dialog = document.getElementById("detail-dialog");
     const body = document.getElementById("detail-body");
     const plainBtn = document.getElementById("detail-plain-toggle");
+    const masterBtn = document.getElementById("detail-master-btn");
     const saveBtn = document.getElementById("detail-save-btn");
     const hideBtn = document.getElementById("detail-hide-btn");
     const prevBtn = document.getElementById("detail-prev-btn");
     const nextBtn = document.getElementById("detail-next-btn");
+    const posEl = document.getElementById("detail-nav-pos");
 
     if (!state.detailId || !catalog.byId.has(state.detailId)) {
       if (dialog.open) dialog.close();
@@ -1990,6 +2145,14 @@
       nextBtn.onclick = () => {
         if (hasNext) openDetail(state.lastRenderedIds[idx + 1], { replaceHistory: true });
       };
+      if (posEl) {
+        if (idx >= 0 && state.lastRenderedIds.length > 1) {
+          posEl.textContent = `${idx + 1} / ${state.lastRenderedIds.length}`;
+          posEl.hidden = false;
+        } else {
+          posEl.hidden = true;
+        }
+      }
     }
     const snapshot = VS.getSnapshot();
     const presented = globalThis.PlainMath
@@ -2024,6 +2187,22 @@
       renderAll();
       renderDetailDialog();
     };
+
+    if (masterBtn) {
+      if (item.kind === "formula") {
+        masterBtn.hidden = false;
+        const isMastered = Boolean(snapshot.mastered && snapshot.mastered.has(item.id));
+        masterBtn.setAttribute("aria-pressed", String(isMastered));
+        masterBtn.textContent = isMastered ? "✓ 習得済み" : "✓ 覚えた";
+        masterBtn.onclick = () => {
+          VS.toggleMasteredId(item.id);
+          renderAll();
+          renderDetailDialog();
+        };
+      } else {
+        masterBtn.hidden = true;
+      }
+    }
 
     if (item.kind === "formula") {
       saveBtn.hidden = false;
@@ -2377,6 +2556,11 @@
       body.appendChild(srcSec);
     }
 
+    const kbdHint = document.createElement("p");
+    kbdHint.className = "detail-kbd-hint";
+    kbdHint.textContent = "ショートカット：← / → で前後移動 · M で覚えた · S で保存 · Esc で閉じる";
+    body.appendChild(kbdHint);
+
     if (!dialog.open) {
       dialog.showModal();
     }
@@ -2386,6 +2570,20 @@
 
   // ==================== 学習モード（集中表示） ====================
   // 暗記・演習をしている間はメニュー・教科ボタン・広告などを隠し、学習内容と「学習を終える」だけを表示する
+  function syncMaskRevealButton() {
+    const btn = document.getElementById("focus-mask-reveal-btn");
+    if (!btn) return;
+    const boxes = [...document.querySelectorAll("#main-content .card-formula-box")];
+    if (boxes.length === 0) {
+      btn.hidden = true;
+      return;
+    }
+    btn.hidden = false;
+    const allRevealed = boxes.every((b) => b.classList.contains("is-revealed"));
+    btn.textContent = allRevealed ? "すべて隠す" : "すべて表示";
+    btn.setAttribute("aria-pressed", String(allRevealed));
+  }
+
   function getStudyActivity() {
     const subjLabel = state.subject !== "all" && C.subjects[state.subject] ? C.subjects[state.subject].label : "全教科";
     if (state.view === "vocab") {
@@ -2423,6 +2621,30 @@
     }
     const titleEl = document.getElementById("focus-title");
     if (titleEl) titleEl.textContent = isFocus ? activity.title : "";
+
+    const actionsEl = document.getElementById("focus-bar-actions");
+    if (actionsEl) {
+      if (isFocus && activity.id === "mask") {
+        if (!document.getElementById("focus-mask-reveal-btn")) {
+          actionsEl.innerHTML = "";
+          const revealAllBtn = document.createElement("button");
+          revealAllBtn.type = "button";
+          revealAllBtn.id = "focus-mask-reveal-btn";
+          revealAllBtn.className = "btn btn-sm btn-ghost";
+          revealAllBtn.addEventListener("click", () => {
+            const boxes = [...document.querySelectorAll("#main-content .card-formula-box")];
+            const allRevealed = boxes.length > 0 && boxes.every((b) => b.classList.contains("is-revealed"));
+            boxes.forEach((b) => b.classList.toggle("is-revealed", !allRevealed));
+            syncMaskRevealButton();
+          });
+          actionsEl.appendChild(revealAllBtn);
+        }
+        syncMaskRevealButton();
+      } else {
+        actionsEl.innerHTML = "";
+      }
+    }
+
     state.focusActivity = isFocus ? activity.id : null;
     if (!isFocus) {
       state.lastNonFocus = { view: state.view, subject: state.subject, course: state.course };
@@ -2480,6 +2702,7 @@
 
     const main = document.getElementById("main-content");
     const statusEl = document.getElementById("result-status");
+    const statusProgress = document.getElementById("status-progress");
     const statusRight = document.getElementById("status-right");
     const statusStrip = document.getElementById("status-strip");
     const englishHost = document.getElementById("english-host");
@@ -2487,6 +2710,10 @@
     const isOtherApps = state.view === "other-apps";
 
     if (statusStrip) statusStrip.hidden = isVocab || isOtherApps;
+    if (statusProgress && state.view !== "formulas") {
+      statusProgress.hidden = true;
+      statusProgress.innerHTML = "";
+    }
     if (main) main.hidden = isVocab;
     if (englishHost) englishHost.hidden = !isVocab;
 
@@ -2581,6 +2808,7 @@
       });
     }
 
+    syncMaskRevealButton();
     if (state.detailId) {
       renderDetailDialog();
     }
@@ -2865,9 +3093,9 @@
       } else if (state.view === "half-reactions") {
         globalThis.AIStudy.openDialog({ range: "化学", presetTopic: "覚えるべき半反応式" });
       } else if (state.view === "other-apps") {
-        globalThis.AIStudy.openDialog({ range: "全12教科" });
+        globalThis.AIStudy.openDialog({ range: "全13教科" });
       } else {
-        const subj = state.subject === "all" ? "全12教科" : (C.subjects[state.subject] ? C.subjects[state.subject].label : state.subject);
+        const subj = state.subject === "all" ? "全13教科" : (C.subjects[state.subject] ? C.subjects[state.subject].label : state.subject);
         const crs = state.course !== "all" ? `・${C.getCourseLabel(state.course)}` : "";
         globalThis.AIStudy.openDialog({ range: `${subj}${crs}` });
       }
@@ -2949,15 +3177,12 @@
       btn.addEventListener("click", () => switchStage(btn.dataset.stageMode));
     });
 
-    // 暗記シートトグル
+    // 暗記シートトグル（開いている単元が無い場合は自動で先頭の単元を開き、すぐ暗記テストを始められるようにする）
     const studyMaskBtn = document.getElementById("study-mask-toggle");
     if (studyMaskBtn) {
       studyMaskBtn.addEventListener("click", () => {
         state.studyMask = !state.studyMask;
-        studyMaskBtn.setAttribute("aria-pressed", String(state.studyMask));
-        document.body.classList.toggle("is-study-mask", state.studyMask && state.view === "formulas");
-        document.querySelectorAll(".card-formula-box.is-revealed").forEach((el) => el.classList.remove("is-revealed"));
-        syncFocusMode();
+        renderAll();
       });
     }
 
@@ -3027,7 +3252,7 @@
           return;
         }
       }
-      // 詳細モーダルが開いているときのキーボード操作（←/→で前後移動、Sで保存）
+      // 詳細モーダルが開いているときのキーボード操作（←/→で前後移動、Mで覚えた、Sで保存）
       const detailDlg = document.getElementById("detail-dialog");
       if (detailDlg && detailDlg.open && state.detailId) {
         const tag = (e.target && e.target.tagName) || "";
@@ -3040,6 +3265,11 @@
           if (e.key === "ArrowRight") {
             const nb = document.getElementById("detail-next-btn");
             if (nb && !nb.disabled) { e.preventDefault(); nb.click(); }
+            return;
+          }
+          if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            const mb = document.getElementById("detail-master-btn");
+            if (mb && !mb.hidden) { e.preventDefault(); mb.click(); }
             return;
           }
           if (e.key.toLowerCase() === "s" && !e.ctrlKey && !e.metaKey && !e.altKey) {

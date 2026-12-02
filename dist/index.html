@@ -9,7 +9,7 @@
   <meta name="description" content="中学から大学入試までの数学・物理・化学・生物・地学・英語（5文型など文法＋英単語11,009語）・国語（教科書作品要点・古典文学史年表・文法）・中学社会（地理・歴史・公民）・日本史・世界史・地理・公民（公共・政治経済・倫理）・情報（情報Ⅰ）を、教科書目次・図解・解説・例題で学ぶ総合学習アプリ。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-weight='800' font-family='sans-serif' fill='%23d4f989'%3E%E5%AD%A6%3C/text%3E%3Ccircle cx='51' cy='15' r='4.5' fill='%235eead4'/%3E%3Ccircle cx='51' cy='27' r='4' fill='%23fda4af'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=23">
+  <link rel="stylesheet" href="./styles.css?v=24">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
@@ -128,21 +128,21 @@
   <script defer src="./diagram.js?v=13"></script>
   <script defer src="./area-previews.js"></script>
   <script defer src="./plain-math.js?v=5"></script>
-  <script defer src="./visibility-settings.js?v=17"></script>
+  <script defer src="./visibility-settings.js?v=18"></script>
   <script defer src="./ai-study.js"></script>
-  <script defer src="./study-plan.js?v=14"></script>
-  <script defer src="./color-study.js?v=3"></script>
+  <script defer src="./study-plan.js?v=15"></script>
+  <script defer src="./color-study.js?v=4"></script>
   <script defer src="./half-reactions.js"></script>
-  <script defer src="./classics-timeline.js?v=11"></script>
+  <script defer src="./classics-timeline.js?v=12"></script>
   <script defer src="./data-kobun-vocab.js?v=15"></script>
-  <script defer src="./kobun-vocab.js?v=19"></script>
+  <script defer src="./kobun-vocab.js?v=20"></script>
   <script defer src="./other-apps.js?v=13"></script>
-  <script defer src="./adfree.js?v=1"></script>
-  <script defer src="./settings.js?v=3"></script>
-  <script defer src="./ad-popup.js?v=2"></script>
+  <script defer src="./adfree.js?v=2"></script>
+  <script defer src="./settings.js?v=4"></script>
+  <script defer src="./ad-popup.js?v=3"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=23"></script>
+  <script defer src="./app.js?v=24"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -154,6 +154,7 @@
       <span class="focus-badge">学習モード</span>
       <span class="focus-title" id="focus-title"></span>
     </div>
+    <div class="focus-bar-actions" id="focus-bar-actions"></div>
   </div>
 
   <div class="app-shell" id="app-shell">
@@ -334,6 +335,9 @@
             <span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
             <span class="quick-label">設定</span>
           </button>
+          <button type="button" class="ad-header-btn ad-header-btn-mobile" id="header-ad-btn-mobile" data-open-ad aria-label="広告：HisatorNotebook のご紹介を見る" title="広告：HisatorNotebook のご紹介を見る">
+            <img class="ad-header-logo" src="./assets/hisator-icon.png" width="22" height="22" alt="" decoding="async">
+          </button>
         </div>
         <button type="button" class="btn btn-ai-side" id="side-ai-btn">
           <span aria-hidden="true">✦</span> <span class="ai-side-text">AI学習</span>
@@ -346,24 +350,6 @@
           <span class="other-apps-nav-label">その他のアプリ</span>
           <span class="other-apps-nav-arrow" aria-hidden="true">›</span>
         </button>
-
-        <a
-          class="promo-card promo-card-sidebar"
-          href="https://hisator-notebook.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="HisatorNotebook 公式サイトを開く（新しいタブ）"
-        >
-          <div class="promo-head">
-            <img class="promo-icon" src="./assets/hisator-icon.png" alt="HisatorNotebook アイコン" width="36" height="36" loading="lazy">
-            <div class="promo-title-wrap">
-              <span class="promo-tag">PR · 開発アプリ</span>
-              <strong class="promo-name">HisatorNotebook</strong>
-            </div>
-          </div>
-          <p class="promo-desc">マップ・ノート・PDF・暗記を1つに。Windows / Android 対応</p>
-          <span class="promo-cta">公式サイトを見る <span aria-hidden="true">↗</span></span>
-        </a>
       </div>
     </aside>
 
@@ -378,21 +364,26 @@
         <div class="top-row">
           <div class="top-title-block">
             <h1 class="app-heading">総合学習帳</h1>
-            <p class="app-tagline">中学〜大学入試の全12教科（数学・理科・英語・国語・中学社会・日本史・世界史・地理・公民）を図解と要点で学ぶ</p>
+            <p class="app-tagline">中学〜大学入試の全13教科（数学・理科・英語・国語・社会・情報Ⅰ）を図解と要点で学ぶ</p>
           </div>
 
-          <div class="search-wrap">
-            <label for="global-search" class="sr-only">教材を検索</label>
-            <input
-              type="search"
-              id="global-search"
-              class="search-input"
-              placeholder="公式・用語・作品・歴史などを検索"
-              autocomplete="off"
-              spellcheck="false"
-            >
-            <button type="button" class="search-clear" id="search-clear-btn" aria-label="検索語を消去" hidden>×</button>
-            <kbd class="search-kbd" id="search-kbd" aria-hidden="true">Ctrl+K</kbd>
+          <div class="top-row-right">
+            <div class="search-wrap">
+              <label for="global-search" class="sr-only">教材を検索</label>
+              <input
+                type="search"
+                id="global-search"
+                class="search-input"
+                placeholder="公式・用語・作品・歴史などを検索"
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <button type="button" class="search-clear" id="search-clear-btn" aria-label="検索語を消去" hidden>×</button>
+              <kbd class="search-kbd" id="search-kbd" aria-hidden="true">Ctrl+K</kbd>
+            </div>
+            <button type="button" class="ad-header-btn ad-header-btn-desktop" id="header-ad-btn" data-open-ad aria-label="広告：HisatorNotebook のご紹介を見る" title="広告：HisatorNotebook のご紹介を見る">
+              <img class="ad-header-logo" src="./assets/hisator-icon.png" width="24" height="24" alt="" decoding="async">
+            </button>
           </div>
         </div>
 
@@ -425,7 +416,7 @@
         <!-- 科目・学年ボタン -->
         <div class="course-bar" id="course-bar" role="group" aria-label="科目・学年の選択"></div>
 
-        <!-- ビュー切替タブ + AI学習ボタン -->
+        <!-- ビュー切替タブ + 暗記シート・AI学習ボタン -->
         <div class="view-bar">
           <div class="view-tabs" id="view-tabs" role="tablist" aria-label="表示モード">
             <button type="button" class="view-tab" role="tab" data-view="formulas" id="view-tab-formulas" aria-selected="true" aria-pressed="true">公式集</button>
@@ -438,9 +429,14 @@
             <button type="button" class="view-tab" role="tab" data-view="half-reactions" aria-selected="false" aria-pressed="false">半反応式一覧</button>
             <button type="button" class="view-tab" role="tab" data-view="exam" aria-selected="false" aria-pressed="false">入試対策</button>
           </div>
-          <button type="button" class="btn btn-ai" id="header-ai-btn">
-            <span aria-hidden="true">✦</span> AI学習
-          </button>
+          <div class="view-bar-actions">
+            <button type="button" class="btn btn-sm btn-mask-launch" id="study-mask-toggle" aria-pressed="false" title="公式・要点を隠して赤シートのように暗記テスト">
+              <span aria-hidden="true">▤</span> 暗記シート
+            </button>
+            <button type="button" class="btn btn-sm btn-ai" id="header-ai-btn">
+              <span aria-hidden="true">✦</span> AI学習
+            </button>
+          </div>
         </div>
       </header>
 
@@ -456,17 +452,17 @@
 
         <div class="filter-bar-body" id="filter-bar-body">
           <div class="filter-selects" id="filter-selects">
-            <label class="filter-field">
+            <label class="filter-field filter-field-course" id="filter-course-wrap">
               <span class="filter-label">学年・科目</span>
-              <select id="filter-course" class="select-input"></select>
+              <select id="filter-course" class="select-input" aria-label="学年・科目で絞り込み"></select>
             </label>
             <label class="filter-field" id="filter-field-wrap">
               <span class="filter-label">分野</span>
-              <select id="filter-field" class="select-input"></select>
+              <select id="filter-field" class="select-input" aria-label="分野で絞り込み"></select>
             </label>
             <label class="filter-field" id="filter-unit-wrap">
               <span class="filter-label">単元</span>
-              <select id="filter-unit" class="select-input"></select>
+              <select id="filter-unit" class="select-input" aria-label="単元で絞り込み"></select>
             </label>
           </div>
 
@@ -481,19 +477,15 @@
               <button type="button" class="seg-btn" data-card-layout="grid" aria-pressed="false" title="カードを縦に流れる一覧で表示">縦並び</button>
             </div>
 
-            <button type="button" class="btn btn-toggle" id="plain-math-toggle" aria-pressed="true" title="中学数学をわかりやすい表記に切り替え">
+            <button type="button" class="btn btn-sm btn-toggle" id="plain-math-toggle" aria-pressed="true" title="中学数学をわかりやすい表記に切り替え">
               やさしい表記
             </button>
 
-            <button type="button" class="btn btn-toggle" id="study-mask-toggle" aria-pressed="false" title="公式・要点を隠して赤シートのように暗記テスト">
-              暗記シート
-            </button>
-
-            <button type="button" class="btn btn-ghost btn-sm" id="filter-visibility-btn">
+            <button type="button" class="btn btn-ghost btn-sm filter-mobile-only-btn" id="filter-visibility-btn">
               学習する教科・科目
             </button>
 
-            <button type="button" class="btn btn-ghost btn-sm" id="filter-hidden-btn">
+            <button type="button" class="btn btn-ghost btn-sm filter-mobile-only-btn" id="filter-hidden-btn">
               非表示を管理
             </button>
           </div>
@@ -502,7 +494,10 @@
 
       <!-- 状態ステータス行 -->
       <div class="status-strip" id="status-strip">
-        <div class="status-count" id="result-status" role="status" aria-live="polite">読み込み中…</div>
+        <div class="status-left">
+          <div class="status-count" id="result-status" role="status" aria-live="polite">読み込み中…</div>
+          <div class="status-progress" id="status-progress" hidden></div>
+        </div>
         <div class="status-right" id="status-right"></div>
       </div>
 
@@ -529,28 +524,6 @@
           <span class="other-apps-nav-arrow" aria-hidden="true">›</span>
         </button>
       </div>
-
-      <!-- モバイル向けフッター広告（デスクトップでは左サイドバー下部に表示） -->
-      <footer class="mobile-promo-footer" aria-label="関連アプリのご案内">
-        <a
-          class="promo-card promo-card-mobile"
-          href="https://hisator-notebook.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="HisatorNotebook 公式サイトを開く（新しいタブ）"
-        >
-          <img class="promo-icon" src="./assets/hisator-icon.png" alt="HisatorNotebook アイコン" width="42" height="42" loading="lazy">
-          <div class="promo-mobile-body">
-            <div class="promo-mobile-top">
-              <span class="promo-tag">PR · 開発アプリ</span>
-              <span class="promo-platform">Windows / Android</span>
-            </div>
-            <strong class="promo-name">HisatorNotebook</strong>
-            <p class="promo-desc">マインドマップ・ノート・PDF・暗記を1つにまとめた学習ノートアプリ</p>
-          </div>
-          <span class="promo-mobile-arrow" aria-hidden="true">↗</span>
-        </a>
-      </footer>
     </div>
   </div>
 
@@ -571,10 +544,12 @@
         <div class="detail-header-actions">
           <div class="detail-nav-group" role="group" aria-label="前後の項目へ移動">
             <button type="button" class="btn btn-sm btn-ghost" id="detail-prev-btn" title="前の項目 (←キー)" aria-label="前の項目">← 前</button>
+            <span class="detail-nav-pos" id="detail-nav-pos" hidden></span>
             <button type="button" class="btn btn-sm btn-ghost" id="detail-next-btn" title="次の項目 (→キー)" aria-label="次の項目">次 →</button>
           </div>
           <button type="button" class="btn btn-sm btn-toggle" id="detail-plain-toggle" aria-pressed="true" hidden>やさしい表記</button>
-          <button type="button" class="btn btn-sm btn-ghost" id="detail-save-btn" aria-pressed="false">☆ 保存</button>
+          <button type="button" class="btn btn-sm btn-ghost detail-master-btn" id="detail-master-btn" title="覚えた印を切り替え (Mキー)" aria-pressed="false">✓ 覚えた</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="detail-save-btn" title="保存を切り替え (Sキー)" aria-pressed="false">☆ 保存</button>
           <button type="button" class="btn btn-sm btn-ghost" id="detail-hide-btn">非表示</button>
         </div>
         <button type="button" class="btn btn-sm btn-close" id="detail-close-btn" aria-label="閉じる" title="閉じる (Esc)"><span class="close-x" aria-hidden="true">×</span><span class="close-text">閉じる</span></button>
@@ -680,7 +655,7 @@
         <a class="btn btn-ad-visit" href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook を詳しく見る ↗</a>
         <button type="button" class="btn" id="ad-popup-adfree-btn">HisatorNotebook Pro / Max で広告を非表示</button>
       </div>
-      <p class="ad-note">HisatorNotebook の <strong>Pro 以上（Pro / Max）</strong> をご利用中の方は、「設定」→「広告非表示」で利用者 ID を登録すると、この広告と PR カードが非表示になります。</p>
+      <p class="ad-note">HisatorNotebook の <strong>Pro 以上（Pro / Max）</strong> をご利用中の方は、「設定」→「広告非表示」で利用者 ID を登録すると、この広告とヘッダーの広告アイコンが非表示になります。</p>
       <div class="ad-footer">
         <button type="button" class="btn btn-ghost btn-sm" id="ad-popup-dismiss-btn" data-ad-close>閉じる（次は30分後）</button>
       </div>

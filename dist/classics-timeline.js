@@ -7,7 +7,7 @@
       short: "奈良（上代）",
       period: "〜794年",
       aesthetic: "ますらをぶり・素朴と力強さ",
-      color: "#ffd27d",
+      color: "#b45309",
       summary: "口承の神話や歴史が漢字・万葉仮名で文字化され、天皇から防人まで幅広い層が率直な感情を詠んだ時代。"
     },
     {
@@ -16,7 +16,7 @@
       short: "平安（中古）",
       period: "794〜1185年",
       aesthetic: "もののあはれ・をかし・たをやめぶり",
-      color: "#fda4af",
+      color: "#be123c",
       summary: "かな文字の成立により宮廷貴族・女房文学が開花。物語・日記・随筆・勅撰和歌集という日本文学の骨格が完成。"
     },
     {
@@ -25,7 +25,7 @@
       short: "鎌倉",
       period: "1185〜1333年",
       aesthetic: "幽玄・無常観・和漢混交文",
-      color: "#93c5fd",
+      color: "#1d4ed8",
       summary: "源平の争乱と武家政権の誕生を背景に、仏教的な無常観・軍記物語・隠者による随筆が生まれた時代。"
     },
     {
@@ -34,7 +34,7 @@
       short: "室町",
       period: "1336〜1573年",
       aesthetic: "幽玄・わび・庶民への広がり",
-      color: "#e7aaf5",
+      color: "#7e22ce",
       summary: "能・狂言などの舞台芸能や連歌が洗練される一方、御伽草子など武士・庶民へ文学の担い手が広がった時代。"
     },
     {
@@ -43,7 +43,7 @@
       short: "江戸（近世）",
       period: "1603〜1867年",
       aesthetic: "わびさび・粋・町人文化と出版",
-      color: "#5eead4",
+      color: "#0f766e",
       summary: "木版印刷と出版文化の発達により、俳諧・浮世草子・浄瑠璃・歌舞伎・読本など町人中心の多彩な文芸が花開いた。"
     }
   ];
@@ -87,17 +87,20 @@
       .filter((f) => f.subject === "japanese" && f.classicMeta)
       .sort((a, b) => (a.classicMeta.order || 999) - (b.classicMeta.order || 999));
 
-    // 美意識・時代変遷ストリップ
+    // 美意識・時代変遷ストリップ（クリックで時代絞り込み・再クリックで全時代へ戻る）
     const flowCard = document.createElement("section");
     flowCard.className = "timeline-overview-card";
     flowCard.innerHTML = `
       <div class="timeline-overview-head">
         <h2 class="timeline-overview-title">古典文学史の大きな流れ（上代 → 近世）</h2>
-        <span class="group-count-badge">全 ${allClassicEntries.length} 時代区分・代表作まとめ</span>
+        <div class="timeline-overview-actions">
+          ${uiState.era !== "all" ? `<button type="button" class="btn btn-sm btn-ghost" data-era-reset>全時代を表示</button>` : ""}
+          <span class="group-count-badge">全 ${allClassicEntries.length} 時代区分・代表作</span>
+        </div>
       </div>
       <div class="timeline-era-flow">
         ${ERA_META.map((e) => `
-          <button type="button" class="era-flow-chip ${uiState.era === e.id ? "is-active" : ""}" data-era-chip="${e.id}" style="--era-color:${e.color}">
+          <button type="button" class="era-flow-chip ${uiState.era === e.id ? "is-active" : ""}" data-era-chip="${e.id}" aria-pressed="${uiState.era === e.id}" style="--era-color:${e.color}">
             <span class="era-flow-name">${escapeHtml(e.short)}</span>
             <span class="era-flow-period">${escapeHtml(e.period)}</span>
             <span class="era-flow-aesthetic">${escapeHtml(e.aesthetic)}</span>
@@ -112,34 +115,22 @@
         render(container, ctx);
       });
     });
-    panel.appendChild(flowCard);
-
-    // フィルターバー
-    const toolbar = document.createElement("div");
-    toolbar.className = "tool-toolbar";
-
-    const eraSeg = document.createElement("div");
-    eraSeg.className = "segmented timeline-era-tabs";
-    eraSeg.setAttribute("role", "group");
-    eraSeg.setAttribute("aria-label", "時代で絞り込み");
-
-    const eraOpts = [{ id: "all", short: "全時代" }, ...ERA_META];
-    for (const eo of eraOpts) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "seg-btn";
-      b.textContent = eo.short;
-      b.setAttribute("aria-pressed", String(uiState.era === eo.id));
-      b.addEventListener("click", () => {
-        uiState.era = eo.id;
+    const resetEraBtn = flowCard.querySelector("[data-era-reset]");
+    if (resetEraBtn) {
+      resetEraBtn.addEventListener("click", () => {
+        uiState.era = "all";
         render(container, ctx);
       });
-      eraSeg.appendChild(b);
     }
+    panel.appendChild(flowCard);
+
+    // フィルターバー（ジャンル・キーワード検索）
+    const toolbar = document.createElement("div");
+    toolbar.className = "tool-toolbar timeline-toolbar";
 
     const genreSel = document.createElement("select");
     genreSel.className = "select-input";
-    genreSel.style.maxWidth = "210px";
+    genreSel.style.maxWidth = "240px";
     genreSel.setAttribute("aria-label", "ジャンルで絞り込み");
     const genres = [
       ["all", "すべてのジャンル"],
@@ -164,7 +155,8 @@
     const searchInput = document.createElement("input");
     searchInput.type = "search";
     searchInput.className = "text-input";
-    searchInput.style.maxWidth = "260px";
+    searchInput.style.flex = "1 1 240px";
+    searchInput.style.maxWidth = "340px";
     searchInput.placeholder = "作品名・作者・美意識で検索…";
     searchInput.value = uiState.query;
     searchInput.addEventListener("input", () => {
@@ -172,7 +164,7 @@
       renderTimelineItems();
     });
 
-    toolbar.append(eraSeg, genreSel, searchInput);
+    toolbar.append(genreSel, searchInput);
     panel.appendChild(toolbar);
 
     const listHost = document.createElement("div");

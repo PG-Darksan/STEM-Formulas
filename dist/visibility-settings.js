@@ -3,6 +3,7 @@
   const PREFIX = "formula-atlas.";
   const KEYS = {
     saved: PREFIX + "saved.v1",
+    mastered: PREFIX + "mastered.v1",
     visibleGrades: PREFIX + "visible-grades.v1",
     visibleMathCourses: PREFIX + "visible-math-courses.v1", // 旧形式（高校数学のみ）。移行と旧版向け同期のためだけに参照
     hiddenCourses: PREFIX + "hidden-courses.v1",
@@ -62,6 +63,20 @@
     else set.delete(id);
     safeSet(KEYS.saved, JSON.stringify([...set]));
     return { saved: added, set };
+  }
+
+  function readMasteredSet() {
+    const arr = parseJson(safeGet(KEYS.mastered), []);
+    return new Set(Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : []);
+  }
+
+  function toggleMasteredId(id) {
+    const set = readMasteredSet();
+    const added = !set.has(id);
+    if (added) set.add(id);
+    else set.delete(id);
+    safeSet(KEYS.mastered, JSON.stringify([...set]));
+    return { mastered: added, set };
   }
 
   function readVisibleGrades() {
@@ -354,6 +369,7 @@
   function getSnapshot() {
     return {
       saved: readSavedSet(),
+      mastered: readMasteredSet(),
       visibleGrades: readVisibleGrades(),
       hiddenCourses: readHiddenCourses(),
       hiddenSubjects: readHiddenSubjects(),
@@ -994,6 +1010,8 @@
     isStorageRestricted: () => storageRestricted,
     readSavedSet,
     toggleSavedId,
+    readMasteredSet,
+    toggleMasteredId,
     readVisibleGrades,
     updateVisibleGrades,
     readHiddenCourses,
