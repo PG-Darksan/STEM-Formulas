@@ -281,7 +281,7 @@
     }, delayMs);
   }
 
-  // 総合学習帳・雑学ページと共通の「広告非表示（HisatorNotebook の利用者 ID）」の登録が有効なら広告を出さない。
+  // StudyLab・雑学ページと共通の「広告非表示（HisatorNotebook の利用者 ID）」の登録が有効なら広告を出さない。
   // 判定は親ページ／雑学ページと同じ（Pro・Max、最後の確認から14日以内、解約済みでない）。確認の通信は親ページが行う。
   function isAdFreeRegistered() {
     try {

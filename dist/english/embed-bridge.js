@@ -1,5 +1,5 @@
 "use strict";
-// 表示テーマ：総合学習帳に合わせてライトモードのみ（ダークモードは廃止）
+// 表示テーマ：StudyLabに合わせてライトモードのみ（ダークモードは廃止）
 (function () {
   document.documentElement.classList.add("theme-light");
 })();
