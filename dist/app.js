@@ -281,7 +281,7 @@
     if (!englishFrameLoaded) {
       englishFrameLoaded = true;
       // 学習モードでは枠を画面の高さに合わせ、枠内スクロール＋操作ボタンの画面下固定にする
-      frame.src = "./english/index.html?embedded=1&layout=viewport&v=4";
+      frame.src = "./english/index.html?embedded=1&layout=viewport&v=5";
     } else if (frame.contentWindow) {
       try {
         frame.contentWindow.postMessage({ type: "eijuku-ping-height" }, "*");

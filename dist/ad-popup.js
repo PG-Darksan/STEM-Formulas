@@ -4,6 +4,7 @@
 //   ・広告が画面に出た時刻から数えて 30 分ごとに表示（閉じた時刻ではなく表示した時刻から数える）
 //   ・この 30 分以内に一度も表示していなければ（初回訪問を含む）、ページを開いて 5 秒後に表示
 //   ・タブが裏にある間は出さず、表に戻ったときに表示
+//   ・学習モード（英単語・古文単語4択・色カード・問題演習・暗記シート）の間は出さず、学習を終えた直後に表示
 //   ・ほかのダイアログを開いている間や文字を入力している間は待ち、閉じた／入力欄を離れた直後に表示
 //   ・複数のタブで開いていても、どれか 1 つで表示すれば他のタブの次回表示も 30 分後へ進む
 //   ・HisatorNotebook Pro / Max の利用者 ID を登録している場合（AdFree）は表示しない
@@ -151,14 +152,23 @@
     return [...document.querySelectorAll("dialog[open]")].some((d) => d !== dialog);
   }
 
+  // 学習モード（app.js が body に is-focus-mode を付ける）の間は広告で学習をさえぎらない
+  function inFocusMode() {
+    return Boolean(document.body && document.body.classList.contains("is-focus-mode"));
+  }
+
+  function mustWait() {
+    return inFocusMode() || otherDialogOpen() || isEditableElement(document.activeElement);
+  }
+
   function showAd(options) {
     if (!dialog) return;
     const preview = Boolean(options && options.preview);
     if (!preview && isAdFree()) return;
     if (dialog.open) return;
 
-    // 詳細・設定などのダイアログを開いている間や入力中は割り込まず、終わった直後に表示する
-    if (!preview && (otherDialogOpen() || isEditableElement(document.activeElement))) {
+    // 学習モード中・詳細や設定などのダイアログを開いている間・入力中は割り込まず、終わった直後に表示する
+    if (!preview && mustWait()) {
       pendingAd = true;
       return;
     }
@@ -186,7 +196,7 @@
     if (!pendingAd) return;
     window.setTimeout(() => {
       if (!pendingAd || isAdFree()) return;
-      if (otherDialogOpen() || isEditableElement(document.activeElement)) return;
+      if (mustWait()) return;
       if (document.visibilityState === "hidden") return; // 表に戻ったときに確認し直す
       pendingAd = false;
       fireAdIfEligible();
@@ -233,6 +243,13 @@
     document.addEventListener("focusout", (e) => {
       if (isEditableElement(e.target)) showPendingAdIfAny();
     });
+    // 「学習を終える」で学習モードを抜けたら、待たせていた広告を表示
+    let wasFocus = inFocusMode();
+    new MutationObserver(() => {
+      const nowFocus = inFocusMode();
+      if (wasFocus && !nowFocus) showPendingAdIfAny();
+      wasFocus = nowFocus;
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
     // 別のタブで表示・登録されたら合わせる
     window.addEventListener("storage", (event) => {

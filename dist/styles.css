@@ -493,7 +493,7 @@ button {
   border-top: 1px solid var(--border);
 }
 
-/* テーマ切替・設定（PC：サイドバー下部に2つ並べる／スマホ：上部バーのアイコン） */
+/* 設定ボタン（PC：サイドバー下部／スマホ：上部バーのアイコン） */
 .sidebar-quick-row {
   display: flex;
   gap: 6px;
@@ -1051,7 +1051,8 @@ body.hide-promo-ads .mobile-promo-footer {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  flex: 1 1 320px;
+  /* 3つの選択欄（最小140px）が1行に収まる幅を確保し、入りきらないときはボタン群のほうを次の行へ送る */
+  flex: 1 1 460px;
 }
 .filter-field {
   display: flex;
