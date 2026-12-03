@@ -4952,7 +4952,7 @@ body.is-study-mask .card-formula-box.is-revealed {
 }
 
 /* ==================== 30分に1回、画面中央に表示する広告（HisatorNotebook） ==================== */
-/* 雑学Webアプリ「ひらめきラボ」と同じ内容・同じ間隔。Pro / Max の利用者 ID を登録すると表示しない */
+/* 雑学Webアプリ「ひらめきラボ」と同じ内容・同じ間隔。HisatorNotebook の利用者 ID を登録すると表示しない */
 .ad-dialog {
   --ad-navy: #12264a;
   --ad-gold: #e3c27e;

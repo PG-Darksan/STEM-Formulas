@@ -282,12 +282,12 @@
   }
 
   // StudyLab・雑学ページと共通の「広告非表示（HisatorNotebook の利用者 ID）」の登録が有効なら広告を出さない。
-  // 判定は親ページ／雑学ページと同じ（Pro・Max、最後の確認から14日以内、解約済みでない）。確認の通信は親ページが行う。
+  // 判定は親ページ／雑学ページと同じ（ログイン済みなら Free・Pro・Max、最後の確認から14日以内、解約済みでない）。確認の通信は親ページが行う。
   function isAdFreeRegistered() {
     try {
       const rec = JSON.parse(global.localStorage.getItem('trivia-lab.adfree-uid.v1') || 'null');
       if (!rec || typeof rec.uid !== 'string' || rec.lapsed === true) return false;
-      if (rec.plan !== 'pro' && rec.plan !== 'max') return false;
+      if (rec.plan !== 'free' && rec.plan !== 'pro' && rec.plan !== 'max') return false;
       return Number.isFinite(rec.verifiedAt) && Date.now() - rec.verifiedAt <= 14 * 24 * 60 * 60 * 1000;
     } catch {
       return false;

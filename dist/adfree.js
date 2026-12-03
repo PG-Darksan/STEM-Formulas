@@ -2,10 +2,10 @@
 // 広告非表示（HisatorNotebook の利用者 ID）
 // 雑学Webアプリ（https://pg-darksan.github.io/Trivia/）の license.js と同じ判定・同じ保存キーを使う。
 // どちらのページで登録しても同じブラウザなら両方の広告が消える（同じオリジンのため保存領域を共有）。
-//   GET https://api.hisator-notebook.com/adfree?uid=… → { adFree, plan }（Pro 以上かどうかとプラン名のみ）
-//   ・Pro / Max なら広告（ヘッダーの広告アイコン・30分ごとの広告）を非表示
+//   GET https://api.hisator-notebook.com/adfree?uid=… → { adFree, plan }（広告非表示にできるかとプラン名のみ）
+//   ・Pro / Max、または Free でもログイン済みのアカウントなら広告（ヘッダーの広告アイコン・30分ごとの広告）を非表示
 //   ・結果はブラウザに保存（オフラインでも有効）し、12時間ごとに再確認
-//   ・解約などで Pro 以上でなくなると広告表示に戻る。14日間確認できない場合も広告表示に戻る
+//   ・アカウントの削除などで確認できなくなると広告表示に戻る。14日間確認できない場合も広告表示に戻る
 {
   const ADFREE_ENDPOINT = "https://api.hisator-notebook.com/adfree";
   const ADFREE_STORAGE_KEY = "trivia-lab.adfree-uid.v1";
@@ -13,7 +13,8 @@
   const OFFLINE_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
   const REQUEST_TIMEOUT_MS = 15000;
   const UID_PATTERN = /^[A-Za-z0-9._-]{1,128}$/;
-  const AD_FREE_PLANS = new Set(["pro", "max"]);
+  // Any plan can be ad-free: since 2026-12 a signed-in (non-anonymous) Free account counts too.
+  const AD_FREE_PLANS = new Set(["free", "pro", "max"]);
 
   let currentStatus = createFreeStatus(null, null);
   let verifying = null;
@@ -101,7 +102,7 @@
       const data = await res.json().catch(() => null);
       if (!data || typeof data.adFree !== "boolean") return { ok: false, reason: "network" };
       const plan = AD_FREE_PLANS.has(data.plan) ? data.plan : "free";
-      return { ok: true, adFree: data.adFree === true && plan !== "free", plan };
+      return { ok: true, adFree: data.adFree === true, plan };
     } catch {
       return { ok: false, reason: "network" };
     } finally {
@@ -143,7 +144,7 @@
     if (!UID_PATTERN.test(uid)) return { ok: false, reason: "format" };
     const result = await lookupUid(uid);
     if (!result.ok) return result;
-    if (!result.adFree) return { ok: false, reason: "not-pro" };
+    if (!result.adFree) return { ok: false, reason: "not-pro" /* not a signed-in account */ };
     const now = Date.now();
     if (!writeRecord({ uid, plan: result.plan, verifiedAt: now, checkedAt: now, lapsed: false })) {
       return { ok: false, reason: "storage" };

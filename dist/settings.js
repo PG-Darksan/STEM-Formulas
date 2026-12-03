@@ -213,14 +213,14 @@
   const AD_ERRORS = {
     empty: "利用者 ID (UID) を入力してください。",
     format: "利用者 ID の形式が正しくありません。HisatorNotebook からコピーした ID をそのまま貼り付けてください。",
-    "not-pro": "この利用者 ID は Pro 以上のプランではありません。HisatorNotebook でプランをご確認ください。",
+    "not-pro": "この利用者 ID はログイン済みのアカウントではありません。HisatorNotebook の設定 →「Google アカウント」でログインしてから、そこに表示される利用者 ID を入力してください。",
     "rate-limit": "確認の回数が多すぎます。1分ほど待ってから再度お試しください。",
     storage: "ブラウザの保存領域が利用できないため、登録できません。",
     network: "確認できませんでした。インターネット接続を確認して、しばらくしてから再度お試しください。"
   };
 
   function planLabel(plan) {
-    return plan === "max" ? "Max" : "Pro";
+    return plan === "max" ? "Max" : plan === "pro" ? "Pro" : "Free";
   }
 
   function renderAdFreeSection(body, message) {
@@ -233,11 +233,11 @@
     if (st.isAdFree) {
       desc = `HisatorNotebook ${planLabel(st.plan)} の利用者 ID で広告を非表示にしています。ヘッダーの広告アイコンと30分ごとの広告は表示されません。`;
     } else if (st.reason === "lapsed") {
-      desc = "登録した利用者 ID が Pro 以上のプランではなくなったため、広告表示に戻りました。";
+      desc = "登録した利用者 ID をログイン済みのアカウントとして確認できなくなったため、広告表示に戻りました。";
     } else if (st.reason === "unverified") {
-      desc = "しばらくプランを確認できていないため、広告表示に戻っています。インターネットに接続すると自動で再確認します。";
+      desc = "しばらく利用者 ID を確認できていないため、広告表示に戻っています。インターネットに接続すると自動で再確認します。";
     } else {
-      desc = "HisatorNotebook の Pro 以上（Pro / Max）をご利用中の方は、利用者 ID (UID) を入力すると広告が非表示になります。";
+      desc = "HisatorNotebook に Google アカウントでログインしている方は、Free プランでも利用者 ID (UID) を入力すると広告が非表示になります。";
     }
 
     sec.innerHTML = `

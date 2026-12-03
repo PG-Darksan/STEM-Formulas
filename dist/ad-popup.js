@@ -7,7 +7,7 @@
 //   ・学習モード（英単語・古文単語4択・色カード・問題演習・暗記シート）の間は出さず、学習を終えた直後に表示
 //   ・ほかのダイアログを開いている間や文字を入力している間は待ち、閉じた／入力欄を離れた直後に表示
 //   ・複数のタブで開いていても、どれか 1 つで表示すれば他のタブの次回表示も 30 分後へ進む
-//   ・HisatorNotebook Pro / Max の利用者 ID を登録している場合（AdFree）は表示しない
+//   ・HisatorNotebook の利用者 ID（ログイン済みなら Free でも可）を登録している場合（AdFree）は表示しない
 //   ・URL に ?previewAd=1 を付けると確認用に表示（表示回数・スケジュールには数えない）
 {
   // 引き継ぎ・バックアップ（"formula-atlas." で始まるキー）の対象にしないため別の接頭辞にする
@@ -279,7 +279,7 @@
       }
     });
 
-    // 広告非表示（Pro / Max）の登録・解除に合わせる
+    // 広告非表示（HisatorNotebook の利用者 ID）の登録・解除に合わせる
     if (globalThis.AdFree) {
       globalThis.AdFree.onChange((status) => {
         if (status.isAdFree) {
