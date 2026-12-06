@@ -2588,6 +2588,12 @@ button {
   gap: 8px;
   font-size: 13px;
 }
+.plan-original-note {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .stat-chip {
   padding: 4px 10px;
   border-radius: 999px;

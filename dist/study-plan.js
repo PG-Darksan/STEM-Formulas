@@ -108,6 +108,11 @@
 
     panel.appendChild(topBar);
 
+    const originalNote = document.createElement("p");
+    originalNote.className = "plan-original-note";
+    originalNote.textContent = "入試演習・例題はすべてオリジナルの問題で、実際の入試問題の転載ではない";
+    panel.appendChild(originalNote);
+
     if (planState.tab === "syllabus") {
       renderSyllabus(panel, ctx);
     } else {
