@@ -374,7 +374,7 @@
     },
     {
       "title": "帝国書院『社会科 中学生の地理・歴史・公民』教科書のご案内",
-      "url": "https://www.teikokushoin.co.jp/textbook/junior_high/"
+      "url": "https://www.teikokushoin.co.jp/junior/"
     },
     {
       "title": "教育出版『中学社会（地理・歴史・公民）』教科書のご案内",

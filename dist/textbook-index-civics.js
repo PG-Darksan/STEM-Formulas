@@ -79,11 +79,11 @@
   globalThis.TextbookSources = globalThis.TextbookSources || {};
   globalThis.TextbookSources["civics"] = [
     { title: "文部科学省『高等学校学習指導要領解説 公民編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" },
-    { title: "東京書籍『公共』『政治・経済』『倫理』教科書のご案内", url: "https://ten.tokyo-shoseki.co.jp/text/hs/komin/" },
-    { title: "実教出版『公共』『政治・経済』『倫理』教科書のご案内", url: "https://www.jikkyo.co.jp/book/textbook/civics/" },
-    { title: "清水書院『高等学校 公共』『政治・経済』『倫理』教科書のご案内", url: "https://www.shimizushoin.co.jp/textbook/" },
-    { title: "第一学習社『高等学校 公共』『政治・経済』『倫理』教科書のご案内", url: "https://www.daiichi-g.co.jp/textbook/koumin/" },
+    { title: "東京書籍『公共』『政治・経済』『倫理』教科書のご案内", url: "https://ten.tokyo-shoseki.co.jp/text/hs/shakai/" },
+    { title: "実教出版『公共』『政治・経済』『倫理』教科書のご案内", url: "https://www.jikkyo.co.jp/highschool/chireki/koumin/" },
+    { title: "清水書院『高等学校 公共』『政治・経済』『倫理』教科書のご案内", url: "https://www.shimizushoin.co.jp/textbook.html" },
+    { title: "第一学習社『高等学校 公共』『政治・経済』『倫理』教科書のご案内", url: "https://www.daiichi-g.co.jp/komin/" },
     { title: "山川出版社『詳説公共』『詳説政治・経済』『倫理』教科書のご案内", url: "https://www.yamakawa.co.jp/textbook/" },
-    { title: "数研出版『新編 公共』『政治・経済』『倫理』教科書のご案内", url: "https://www.chart.co.jp/goods/kyokasho/komin.html" }
+    { title: "数研出版『新編 公共』『政治・経済』『倫理』教科書のご案内", url: "https://www.chart.co.jp/kyokasho/22kou/shakai/" }
   ];
 }

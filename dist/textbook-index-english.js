@@ -83,9 +83,9 @@
   globalThis.TextbookSources = globalThis.TextbookSources || {};
   globalThis.TextbookSources.english = [
     { title: "東京書籍『NEW HORIZON English Course』年間指導計画", url: "https://ten.tokyo-shoseki.co.jp/text/chu/eigo/" },
-    { title: "三省堂『NEW CROWN English Series』中学校英語", url: "https://tb.sanseido-publ.co.jp/english/j/" },
+    { title: "三省堂『NEW CROWN English Series』中学校英語", url: "https://tb.sanseido-publ.co.jp/j-school/js-english/" },
     { title: "啓林館『Vision Quest / LANDMARK』高等学校英語", url: "https://www.shinko-keirin.co.jp/keirinkan/kou/english/" },
-    { title: "数研出版『BIG DIPPER / EARTHRISE』高等学校英語", url: "https://www.chart.co.jp/kyokasho/" },
+    { title: "数研出版『BIG DIPPER / EARTHRISE』高等学校英語", url: "https://www.chart.co.jp/kyokasho/22kou/eigo/" },
     { title: "文部科学省『中学校学習指導要領解説 外国語編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
     { title: "文部科学省『高等学校学習指導要領解説 外国語編・英語編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
   ];

@@ -154,14 +154,14 @@
   globalThis.TextbookSources.biology = [
     { title: "啓林館『未来へひろがるサイエンス』", url: "https://www.shinko-keirin.co.jp/keirinkan/chu_r7/science/feature/qr.html" },
     { title: "東京書籍『新編 新しい科学』年間指導計画", url: "https://ten.tokyo-shoseki.co.jp/text/chu/rika/download/" },
-    { title: "数研出版『生物基礎』『生物』教科書のご案内", url: "https://www.chart.co.jp/kyokasho/" },
+    { title: "数研出版『生物基礎』『生物』教科書のご案内", url: "https://www.chart.co.jp/kyokasho/22kou/seibutsu/" },
     { title: "文部科学省『中学校学習指導要領解説 理科編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
     { title: "文部科学省『高等学校学習指導要領解説 理科編・理数編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
   ];
   globalThis.TextbookSources.earth = [
     { title: "啓林館『未来へひろがるサイエンス』", url: "https://www.shinko-keirin.co.jp/keirinkan/chu_r7/science/feature/qr.html" },
     { title: "東京書籍『新編 新しい科学』年間指導計画", url: "https://ten.tokyo-shoseki.co.jp/text/chu/rika/download/" },
-    { title: "数研出版『地学基礎』教科書のご案内", url: "https://www.chart.co.jp/kyokasho/" },
+    { title: "数研出版『地学基礎』教科書のご案内", url: "https://www.chart.co.jp/kyokasho/22kou/chigaku/" },
     { title: "文部科学省『中学校学習指導要領解説 理科編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" },
     { title: "文部科学省『高等学校学習指導要領解説 理科編・理数編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1407074.htm" }
   ];

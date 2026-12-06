@@ -35,7 +35,7 @@
   const existing = globalThis.TextbookSources["social-middle"] || [];
   const candidates = [
     { title: "東京書籍『新編 新しい社会 地理・歴史・公民』教科書のご案内", url: "https://ten.tokyo-shoseki.co.jp/text/chu/shakai/" },
-    { title: "帝国書院『社会科 中学生の公民』教科書のご案内", url: "https://www.teikokushoin.co.jp/textbook/junior_civics/" },
+    { title: "帝国書院『社会科 中学生の公民』教科書のご案内", url: "https://www.teikokushoin.co.jp/junior/" },
     { title: "教育出版『中学社会 公民』教科書のご案内", url: "https://www.kyoiku-shuppan.co.jp/textbook/chuu/shakai/" },
     { title: "文部科学省『中学校学習指導要領解説 社会編』", url: "https://www.mext.go.jp/a_menu/shotou/new-cs/1387016.htm" }
   ];

@@ -235,7 +235,7 @@
   globalThis.TextbookSources["geography"] = [
     {
       "title": "帝国書院『新詳地理総合』『新詳地理探究』",
-      "url": "https://www.teikokushoin.co.jp/textbook/high_school/"
+      "url": "https://www.teikokushoin.co.jp/high/"
     },
     {
       "title": "二宮書店『新編 地理総合』『新編 地理探究』『詳解現代地図』",
