@@ -138,7 +138,6 @@
   <script defer src="./other-apps.js?v=14"></script>
   <script defer src="./adfree.js?v=2"></script>
   <script defer src="./settings.js?v=5"></script>
-  <script defer src="./ad-popup.js?v=4"></script>
 
   <!-- 8. 画面制御 -->
   <script defer src="./app.js?v=26"></script>
@@ -333,9 +332,6 @@
             <span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
             <span class="quick-label">設定</span>
           </button>
-          <button type="button" class="ad-header-btn ad-header-btn-mobile" id="header-ad-btn-mobile" data-open-ad aria-label="広告：HisatorNotebook のご紹介を見る" title="広告：HisatorNotebook のご紹介を見る">
-            <img class="ad-header-logo" src="./assets/hisator-icon.png" width="22" height="22" alt="" decoding="async">
-          </button>
         </div>
         <button type="button" class="btn btn-ghost btn-sm side-visibility-desktop" id="side-visibility-btn">
           学習する教科・科目
@@ -371,9 +367,6 @@
               <button type="button" class="search-clear" id="search-clear-btn" aria-label="検索語を消去" hidden>×</button>
               <kbd class="search-kbd" id="search-kbd" aria-hidden="true">Ctrl+K</kbd>
             </div>
-            <button type="button" class="ad-header-btn ad-header-btn-desktop" id="header-ad-btn" data-open-ad aria-label="広告：HisatorNotebook のご紹介を見る" title="広告：HisatorNotebook のご紹介を見る">
-              <img class="ad-header-logo" src="./assets/hisator-icon.png" width="24" height="24" alt="" decoding="async">
-            </button>
           </div>
         </div>
 
@@ -503,6 +496,22 @@
         ></iframe>
       </section>
 
+      <!-- 広告（本文の後の 1 枠）。HisatorNotebook にログイン済みなら設定で非表示にできる -->
+      <aside class="site-ad" aria-label="広告">
+        <a class="site-ad-card" href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">
+          <img class="site-ad-icon" src="./assets/hisator-icon.png" width="36" height="36" alt="" loading="lazy" decoding="async">
+          <div class="site-ad-body">
+            <div class="site-ad-top"><span class="site-ad-badge">PR</span><strong>HisatorNotebook</strong></div>
+            <p class="site-ad-desc">マインドマップ・ノート・PDF・AI を 1 つのアプリに</p>
+          </div>
+          <span class="site-ad-cta">公式サイト ↗</span>
+        </a>
+      </aside>
+
+      <footer class="site-footer">
+        <a class="site-footer-ad" href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook (PR)</a>
+      </footer>
+
       <!-- モバイル向け「その他のアプリ」ショートカット -->
       <div class="mobile-apps-footer" id="mobile-apps-footer">
         <button type="button" class="btn btn-other-apps-mobile" id="mobile-other-apps-btn">
@@ -590,43 +599,6 @@
         <button type="button" class="btn btn-sm btn-close" data-close-dialog="settings-dialog">閉じる</button>
       </header>
       <div class="dialog-body" id="settings-dialog-body"></div>
-    </div>
-  </dialog>
-
-  <!-- 30分に1回、画面中央に表示する広告（雑学Webアプリと同じ。HisatorNotebook の利用者 ID を登録すると表示しない） -->
-  <dialog class="ad-dialog" id="ad-popup-dialog" aria-labelledby="ad-popup-title">
-    <div class="ad-hero">
-      <div class="ad-hero-top">
-        <span class="ad-label">広告 · 30分に1回表示</span>
-        <button type="button" class="ad-close" data-ad-close aria-label="広告を閉じる">
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
-        </button>
-      </div>
-      <div class="ad-hero-brand">
-        <img class="ad-hero-logo" src="./assets/hisator-icon.png" width="64" height="64" alt="HisatorNotebook" decoding="async">
-        <div>
-          <span class="ad-eyebrow">SPONSORED</span>
-          <p class="ad-hero-name">HisatorNotebook</p>
-        </div>
-      </div>
-      <h2 class="ad-title" id="ad-popup-title" tabindex="-1">知識を整理する&#8203;オールインワンAIワークスペース</h2>
-    </div>
-    <div class="ad-body">
-      <p class="ad-desc"><strong>HisatorNotebook</strong> は、マインドマップ・ノート・PDF/文書編集・動画メモ・AI連携を一つにまとめた学習・仕事向けワークスペースです。</p>
-      <ul class="ad-features">
-        <li>マインドマップ</li>
-        <li>ノート・PDF編集</li>
-        <li>動画メモ</li>
-        <li>AI連携</li>
-      </ul>
-      <div class="ad-actions">
-        <a class="btn btn-ad-visit" href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook を詳しく見る ↗</a>
-        <button type="button" class="btn" id="ad-popup-adfree-btn">HisatorNotebook のログインで広告を非表示</button>
-      </div>
-      <p class="ad-note">HisatorNotebook に <strong>ログイン</strong> している方は（Free プランでも可）、「設定」→「広告非表示」で利用者 ID を登録すると、この広告とヘッダーの広告アイコンが非表示になります。</p>
-      <div class="ad-footer">
-        <button type="button" class="btn btn-ghost btn-sm" id="ad-popup-dismiss-btn" data-ad-close>閉じる（次は30分後）</button>
-      </div>
     </div>
   </dialog>
 </body>

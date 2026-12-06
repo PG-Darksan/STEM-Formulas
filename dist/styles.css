@@ -533,44 +533,6 @@ button {
   color: var(--amber);
 }
 
-/* ==================== ヘッダー広告アイコン（雑学ページと同じアイコン配置） ==================== */
-.ad-header-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3px;
-  border-radius: 999px;
-  border: 1.5px solid #0e1f3d;
-  background-color: #12264a;
-  background-image: linear-gradient(135deg, #0e1f3d 0%, #1b3a6b 100%);
-  box-shadow: 0 2px 6px rgba(14, 31, 61, 0.18);
-  flex-shrink: 0;
-  transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-}
-.ad-header-btn:hover {
-  filter: brightness(1.14);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(14, 31, 61, 0.25);
-}
-.ad-header-btn:active {
-  transform: translateY(0);
-}
-.ad-header-logo {
-  display: block;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex-shrink: 0;
-  box-shadow: 0 0 0 1.5px rgba(214, 170, 92, 0.92);
-}
-.ad-header-btn-mobile {
-  display: none;
-}
-body.hide-promo-ads .ad-header-btn {
-  display: none !important;
-}
-
 /* ==================== Main Container ==================== */
 .main-wrap {
   width: 100%;
@@ -3685,17 +3647,6 @@ body.is-focus-mode.is-vocab-view .back-to-top-btn {
   .btn-quick .quick-label {
     display: none;
   }
-  .ad-header-btn-desktop {
-    display: none;
-  }
-  .ad-header-btn-mobile {
-    display: inline-flex;
-    padding: 2px;
-  }
-  .ad-header-btn-mobile .ad-header-logo {
-    width: 24px;
-    height: 24px;
-  }
 
   /* モバイルでは見出し・タグラインを省略し即座に検索・教材へ */
   .top-title-block {
@@ -4152,10 +4103,6 @@ body.is-focus-mode.is-vocab-view .back-to-top-btn {
     width: 32px;
     min-height: 32px;
   }
-  .ad-header-btn-mobile .ad-header-logo {
-    width: 22px;
-    height: 22px;
-  }
   .focus-bar {
     gap: 8px;
     padding: 8px 10px;
@@ -4250,10 +4197,6 @@ body.is-focus-mode.is-vocab-view .back-to-top-btn {
   .btn-quick {
     width: 30px;
     min-height: 30px;
-  }
-  .ad-header-btn-mobile .ad-header-logo {
-    width: 20px;
-    height: 20px;
   }
 }
 
@@ -4951,242 +4894,6 @@ body.is-study-mask .card-formula-box.is-revealed {
   }
 }
 
-/* ==================== 30分に1回、画面中央に表示する広告（HisatorNotebook） ==================== */
-/* 雑学Webアプリ「ひらめきラボ」と同じ内容・同じ間隔。HisatorNotebook の利用者 ID を登録すると表示しない */
-.ad-dialog {
-  --ad-navy: #12264a;
-  --ad-gold: #e3c27e;
-  --ad-chip-bg: #eef2f8;
-  --ad-chip-border: #c9d4e6;
-  --ad-chip-text: #12264a;
-  width: min(460px, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
-  margin: auto;
-  padding: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
-  background: var(--bg-elev);
-  color: var(--text);
-  box-shadow: 0 22px 56px rgba(15, 23, 42, 0.24);
-}
-:root[data-theme="light"] .ad-dialog {
-  --ad-chip-bg: #eef2f8;
-  --ad-chip-border: #c9d4e6;
-  --ad-chip-text: #12264a;
-}
-.ad-dialog[open] {
-  animation: ad-pop-in 0.22s ease-out;
-}
-.ad-dialog::backdrop {
-  background: rgba(15, 23, 42, 0.52);
-  backdrop-filter: blur(3px);
-}
-@keyframes ad-pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ad-dialog[open] {
-    animation: none;
-  }
-}
-
-.ad-hero {
-  padding: 14px 18px 18px;
-  color: #ffffff;
-  background-color: var(--ad-navy);
-  background-image: radial-gradient(circle at 92% -10%, rgba(214, 170, 92, 0.22) 0 20%, transparent 21%),
-    linear-gradient(135deg, #0e1f3d 0%, #1b3a6b 100%);
-}
-.ad-hero-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.ad-label {
-  display: inline-block;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-.ad-close {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-}
-.ad-close:hover {
-  background: rgba(255, 255, 255, 0.22);
-}
-.ad-hero-brand {
-  margin-top: 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.ad-hero-logo {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  object-fit: cover;
-  box-shadow: 0 0 0 2px rgba(214, 170, 92, 0.85), 0 6px 18px rgba(0, 0, 0, 0.35);
-}
-.ad-eyebrow {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  color: var(--ad-gold);
-}
-.ad-hero-name {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 900;
-  line-height: 1.2;
-  color: #ffffff;
-}
-.ad-title {
-  margin: 12px 0 0;
-  font-size: 18.5px;
-  font-weight: 900;
-  line-height: 1.4;
-  color: #ffffff;
-  /* 「ワークスペース」のような語の途中では折り返さない（ゼロ幅スペースの位置で改行） */
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-.ad-title:focus {
-  outline: none;
-}
-
-.ad-body {
-  padding: 18px;
-}
-.ad-desc {
-  margin: 0 0 12px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--text);
-}
-.ad-features {
-  margin: 0 0 16px;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.ad-features li {
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: var(--ad-chip-bg);
-  border: 1px solid var(--ad-chip-border);
-  color: var(--ad-chip-text);
-  font-size: 12.5px;
-  font-weight: 800;
-}
-.ad-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.ad-actions .btn {
-  width: 100%;
-  padding: 11px 14px;
-  font-size: 14px;
-  white-space: normal;
-  text-align: center;
-}
-.btn-ad-visit {
-  background: var(--ad-gold);
-  border-color: transparent;
-  color: var(--ad-navy);
-  font-weight: 800;
-}
-.btn-ad-visit:hover:not(:disabled) {
-  background: var(--ad-gold);
-  filter: brightness(1.06);
-}
-.ad-note {
-  margin: 14px 0 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: rgba(var(--ink-rgb), 0.04);
-  border: 1px solid var(--border);
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--muted);
-}
-.ad-note strong {
-  color: var(--text);
-}
-.ad-footer {
-  margin-top: 14px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-@media (max-width: 460px) {
-  .ad-hero {
-    padding: 12px 14px 14px;
-  }
-  .ad-hero-brand {
-    margin-top: 10px;
-  }
-  .ad-hero-logo {
-    width: 54px;
-    height: 54px;
-  }
-  .ad-title {
-    margin-top: 10px;
-    font-size: 17px;
-  }
-  .ad-body {
-    padding: 14px;
-  }
-  .ad-desc {
-    margin-bottom: 10px;
-    font-size: 13.5px;
-    line-height: 1.65;
-  }
-  .ad-features {
-    margin-bottom: 14px;
-  }
-  .ad-actions .btn {
-    padding: 10px 12px;
-  }
-  .ad-note {
-    margin-top: 12px;
-    padding: 8px 10px;
-    font-size: 12px;
-  }
-  .ad-footer {
-    margin-top: 10px;
-  }
-}
-
 /* ==================== 学習する教科・科目（設定ダイアログと初回セットアップで共通） ==================== */
 .pick-chip-list {
   display: flex;
@@ -5525,4 +5232,76 @@ body.is-study-mask .card-formula-box.is-revealed {
   .group-hide-btn.subgroup-hide-btn {
     padding: 0 10px 0 4px;
   }
+}
+
+/* ==================== 広告（本文の後の 1 枠）とフッター ==================== */
+.site-ad {
+  max-width: 560px;
+  margin: 28px auto 12px;
+  padding: 0 14px;
+}
+.site-ad-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  text-decoration: none;
+}
+.site-ad-card:hover {
+  border-color: var(--amber);
+  text-decoration: none;
+}
+.site-ad-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.site-ad-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.site-ad-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.site-ad-badge {
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.site-ad-desc {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.site-ad-cta {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.site-footer {
+  padding: 4px 14px 24px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.site-footer a {
+  color: inherit;
+}
+body.hide-promo-ads .site-ad,
+body.hide-promo-ads .site-footer-ad {
+  display: none !important;
 }

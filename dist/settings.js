@@ -212,11 +212,11 @@
   // ==================== 設定ダイアログ ====================
   const AD_ERRORS = {
     empty: "利用者 ID (UID) を入力してください。",
-    format: "利用者 ID の形式が正しくありません。HisatorNotebook からコピーした ID をそのまま貼り付けてください。",
-    "not-pro": "この利用者 ID はログイン済みのアカウントではありません。HisatorNotebook の設定 →「Google アカウント」でログインしてから、そこに表示される利用者 ID を入力してください。",
-    "rate-limit": "確認の回数が多すぎます。1分ほど待ってから再度お試しください。",
-    storage: "ブラウザの保存領域が利用できないため、登録できません。",
-    network: "確認できませんでした。インターネット接続を確認して、しばらくしてから再度お試しください。"
+    format: "利用者 ID の形式が正しくありません。HisatorNotebook からコピーした ID を貼り付けてください",
+    "not-pro": "ログイン済みのアカウントの ID ではありません。HisatorNotebook の設定 →「Google アカウント」でログインし、表示される利用者 ID を入力",
+    "rate-limit": "確認回数が上限を超えた。1 分ほど待って再度試す",
+    storage: "ブラウザの保存領域が使えず登録できない",
+    network: "確認できなかった。接続を確かめて、しばらくして再度試す"
   };
 
   function planLabel(plan) {
@@ -231,13 +231,13 @@
 
     let desc;
     if (st.isAdFree) {
-      desc = `HisatorNotebook ${planLabel(st.plan)} の利用者 ID で広告を非表示にしています。ヘッダーの広告アイコンと30分ごとの広告は表示されません。`;
+      desc = `HisatorNotebook ${planLabel(st.plan)} の利用者 ID で広告を非表示にしている`;
     } else if (st.reason === "lapsed") {
-      desc = "登録した利用者 ID をログイン済みのアカウントとして確認できなくなったため、広告表示に戻りました。";
+      desc = "登録した利用者 ID を確認できなくなり、広告表示に戻った";
     } else if (st.reason === "unverified") {
-      desc = "しばらく利用者 ID を確認できていないため、広告表示に戻っています。インターネットに接続すると自動で再確認します。";
+      desc = "しばらく利用者 ID を確認できず、広告表示に戻っている。接続すると自動で再確認する";
     } else {
-      desc = "HisatorNotebook に Google アカウントでログインしている方は、Free プランでも利用者 ID (UID) を入力すると広告が非表示になります。";
+      desc = "HisatorNotebook にログイン済みなら Free プランでも、利用者 ID (UID) の登録で広告を非表示にできる";
     }
 
     sec.innerHTML = `
@@ -267,7 +267,7 @@
       removeBtn.textContent = "登録を解除";
       removeBtn.addEventListener("click", () => {
         if (AF) AF.clearUid();
-        renderSettings({ ad: { type: "info", text: "登録を解除しました。広告が表示されます。" } });
+        renderSettings({ ad: { type: "info", text: "登録を解除した。広告を表示する" } });
       });
       row.appendChild(removeBtn);
       sec.appendChild(row);
@@ -280,7 +280,7 @@
           <input type="text" id="adfree-uid-input" class="text-input" placeholder="利用者 ID を貼り付け" autocomplete="off" autocapitalize="off" spellcheck="false" value="${escapeHtml(st.uid || "")}">
           <button type="submit" class="btn btn-accent" id="adfree-submit-btn">確認して広告を非表示にする</button>
         </div>
-        <p class="settings-note">HisatorNotebook の設定 →「Google アカウント」にある「利用者 ID (UID)」をコピーして貼り付けてください。</p>
+        <p class="settings-note">HisatorNotebook の設定 →「Google アカウント」の「利用者 ID (UID)」をコピーして貼り付け</p>
       `;
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -291,7 +291,7 @@
         submitBtn.textContent = "確認中...";
         const result = await AF.applyUid(input.value);
         if (result.ok) {
-          renderSettings({ ad: { type: "ok", text: `HisatorNotebook ${planLabel(result.status.plan)} を確認しました！広告を非表示にしました。` } });
+          renderSettings({ ad: { type: "ok", text: `HisatorNotebook ${planLabel(result.status.plan)} を確認。広告を非表示にした` } });
         } else {
           renderSettings({ ad: { type: "error", text: AD_ERRORS[result.reason] || AD_ERRORS.network }, uid: input.value });
         }
@@ -313,7 +313,7 @@
 
     const shared = document.createElement("p");
     shared.className = "settings-note";
-    shared.textContent = "雑学Webアプリ「ひらめきラボ」と共通の登録です。どちらかで登録すると、このブラウザでは両方の広告が非表示になります。";
+    shared.textContent = "雑学Webアプリ「ひらめきラボ」と共通の登録。どちらかで登録すると、このブラウザでは両方で非表示になる";
     sec.appendChild(shared);
     body.appendChild(sec);
   }
@@ -342,7 +342,7 @@
         </label>
         <button type="button" class="btn btn-accent btn-sm" id="transfer-restore-btn">上書き復元する</button>
       </div>
-      <p class="settings-note">復元すると、この端末の記録は読み込んだ内容に置き換わります（広告非表示の登録はそのまま）。</p>
+      <p class="settings-note">復元すると、この端末の記録は読み込んだ内容に置き換わる（広告非表示の登録はそのまま）</p>
     `;
 
     const msgEl = document.createElement("p");
