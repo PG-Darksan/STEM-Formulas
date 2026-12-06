@@ -363,14 +363,14 @@
       try {
         out.value = await encodeBackup(collectBackup());
         copyBtn.disabled = false;
-        showMsg("ok", "引き継ぎコードを発行しました。別の端末で「読み込む」に貼り付けて復元できます。");
+        showMsg("ok", "引き継ぎコードを発行した。別の端末の「読み込む」に貼り付けると復元できる");
       } catch {
-        showMsg("error", "引き継ぎコードの発行に失敗しました。JSONファイルの保存をお試しください。");
+        showMsg("error", "引き継ぎコードを発行できなかった。JSONファイルで保存");
       }
     });
     copyBtn.addEventListener("click", async () => {
       const ok = await copyText(out);
-      showMsg(ok ? "ok" : "error", ok ? "引き継ぎコードをクリップボードにコピーしました。" : "自動コピーに失敗しました。枠内を選択して手動でコピーしてください。");
+      showMsg(ok ? "ok" : "error", ok ? "引き継ぎコードをクリップボードにコピーしました。" : "自動コピーに失敗。枠内を選択して手動でコピー");
     });
     sec.querySelector("#transfer-download-btn").addEventListener("click", () => {
       downloadJson(collectBackup());
@@ -383,15 +383,15 @@
       if (!file) return;
       try {
         input.value = await file.text();
-        showMsg("info", "ファイルを読み込みました。「上書き復元する」を押してください。");
+        showMsg("info", "ファイルを読み込んだ。「上書き復元する」を押す");
       } catch {
-        showMsg("error", "ファイルの読み込みに失敗しました。ファイル内容をご確認のうえ再度お試しください。");
+        showMsg("error", "ファイルを読み込めなかった。内容を確認して再試行");
       }
       e.target.value = "";
     });
     sec.querySelector("#transfer-restore-btn").addEventListener("click", async () => {
       if (!input.value.trim()) {
-        showMsg("error", "引き継ぎコードまたはバックアップJSONを入力してください。");
+        showMsg("error", "引き継ぎコードかバックアップJSONを入力");
         return;
       }
       let parsed;
@@ -399,15 +399,15 @@
         parsed = await decodeBackupText(input.value);
       } catch (err) {
         showMsg("error", err && err.message === "unsupported"
-          ? "このブラウザでは圧縮された引き継ぎコードを読み込めません。JSONファイルでお試しください。"
-          : "引き継ぎコードまたはJSONの形式が正しくありません。コピー漏れがないかご確認ください。");
+          ? "このブラウザは圧縮した引き継ぎコードに非対応。JSONファイルを使用"
+          : "引き継ぎコードかJSONの形式が不正。コピー漏れを確認");
         return;
       }
       const summary = summarizeBackup(parsed.data);
       const when = parsed.exportedAt ? `（${formatDateTime(Date.parse(parsed.exportedAt))} に書き出し）` : "";
-      if (!window.confirm(`この端末の記録を、読み込んだ内容${when}で置き換えます。\n${summary}\nよろしいですか？`)) return;
+      if (!window.confirm(`この端末の記録を、読み込んだ内容${when}で置き換える。\n${summary}\nよろしいですか？`)) return;
       if (!restoreBackup(parsed.data)) {
-        showMsg("error", "ブラウザの保存領域が利用できないため、復元できませんでした。");
+        showMsg("error", "ブラウザの保存領域が使えず復元できなかった");
         return;
       }
       showMsg("ok", "復元しました。画面を読み込み直します…");

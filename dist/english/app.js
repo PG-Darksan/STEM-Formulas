@@ -909,7 +909,7 @@
       await loadScriptTag('data/expressions.js');
     }
     if (!Array.isArray(global.EIJUKU_EXPRESSIONS)) {
-      throw new Error('熟語・群動詞データ（expressions.js）を読み込めませんでした。');
+      throw new Error('熟語・群動詞データ（expressions.js）を読み込めなかった');
     }
     return global.EIJUKU_EXPRESSIONS;
   }

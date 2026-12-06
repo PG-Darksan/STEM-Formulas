@@ -616,7 +616,7 @@
     if (shown === 0) {
       const p = document.createElement("p");
       p.className = "vis-note";
-      p.textContent = "学年が1つも選ばれていません。学年を選ぶと、その学年で学ぶ教科がここに並びます。";
+      p.textContent = "学年が未選択。選ぶと、その学年の教科が並ぶ";
       wrap.appendChild(p);
     }
     return wrap;
@@ -652,7 +652,7 @@
 
     const intro = document.createElement("p");
     intro.className = "vis-intro";
-    intro.textContent = "学習する教科・科目だけを選ぶと、教科ボタン・公式集・用語集・教科書目次・入試対策がすっきりします。変更はすぐに反映されます。";
+    intro.textContent = "選んだ教科・科目だけが、教科ボタン・公式集・用語集・教科書目次・入試対策に表示される。変更はすぐ反映";
     container.appendChild(intro);
 
     function makeHeadBtn(label, pressed, focusKey, onClick) {
@@ -702,7 +702,7 @@
       makeHeadBtn("すべて", stage.mode === "all", "stage:all", setGrades([...MIDDLE_GRADE_IDS, ...HIGH_GRADE_IDS], "stage:all"))
     ]);
     gradeGroup.appendChild(renderGradeChips(model, commit));
-    gradeGroup.appendChild(makeNote("学年は全教科に共通です。高校の学年は履修の目安です（数学Ⅰ・A＝高1、数学Ⅱ・B＝高2、数学Ⅲ＝高3、理科の「基礎」科目＝高1 など）。"));
+    gradeGroup.appendChild(makeNote("学年は全教科共通。高校の学年は履修の目安（数学Ⅰ・A＝高1、数学Ⅱ・B＝高2、数学Ⅲ＝高3、理科の「基礎」科目＝高1 など）。"));
     container.appendChild(gradeGroup);
 
     // ---- 教科・科目 ----
@@ -716,7 +716,7 @@
         commit("subjects:none");
       })
     ]);
-    subjGroup.appendChild(makeNote("教科をタップすると表示・非表示を切り替えます。表示中の教科は、科目（中1・数学Ⅰ・物理基礎など）ごとにも外せます。単元だけを隠すときは、公式集の単元の見出しにある「隠す」を使います。"));
+    subjGroup.appendChild(makeNote("教科をタップで表示・非表示を切替。表示中の教科は、科目（中1・数学Ⅰ・物理基礎など）ごとにも外せる。単元だけを隠すときは、公式集の単元の見出しの「隠す」を使う"));
     subjGroup.appendChild(renderSubjectEditor(model, index, commit));
     container.appendChild(subjGroup);
   }
@@ -763,7 +763,7 @@
     }
 
     function renderStep1() {
-      bodyEl.appendChild(head("はじめに（1 / 2）", "あなたに合うものを選んでください", "選んだ学年の内容だけを表示します。あとから「学習する教科・科目」でいつでも変更できます。"));
+      bodyEl.appendChild(head("はじめに（1 / 2）", "あなたに合うものを選んでください", "選んだ学年の内容だけを表示。「学習する教科・科目」でいつでも変更できる"));
       const list = document.createElement("div");
       list.className = "setup-options";
       for (const st of STAGES) {
@@ -797,7 +797,7 @@
     function renderStep2() {
       const model = flow.model;
       const onModelChange = (focusKey) => render(focusKey);
-      bodyEl.appendChild(head("はじめに（2 / 2）", "学習する教科を選んでください", "選んだ教科だけが表示されます。教科を選ぶと、その中の科目（数学Ⅰ・物理基礎など）も個別に外せます。"));
+      bodyEl.appendChild(head("はじめに（2 / 2）", "学習する教科を選んでください", "選んだ教科だけを表示。科目（数学Ⅰ・物理基礎など）は個別にも外せる"));
 
       const gradeBox = document.createElement("section");
       gradeBox.className = "setup-section";
@@ -868,7 +868,7 @@
     if (totalCount === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.textContent = "非表示にしている分野・単元・項目はありません。教科・科目の表示は「学習する教科・科目」で変更できます。";
+      empty.textContent = "非表示の分野・単元・項目なし。教科・科目の表示は「学習する教科・科目」で変更";
       container.appendChild(empty);
       return;
     }
@@ -880,7 +880,7 @@
     topBar.style.gap = "10px";
     const note = document.createElement("p");
     note.className = "detail-summary";
-    note.textContent = "分野・単元・項目を重ねて非表示にした場合は、すべて復元すると一覧へ戻ります。教科・科目の表示は「学習する教科・科目」で変更できます。";
+    note.textContent = "分野・単元・項目を重ねて非表示にした場合は、すべて復元すると一覧へ戻る。教科・科目の表示は「学習する教科・科目」で変更";
     const restoreAllBtn = document.createElement("button");
     restoreAllBtn.type = "button";
     restoreAllBtn.className = "btn btn-sm btn-accent";

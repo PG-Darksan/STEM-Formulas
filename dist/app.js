@@ -1266,9 +1266,9 @@
       const p = document.createElement("p");
       p.style.margin = "0";
       if (!isTerms && state.masteryFilter === "unmastered" && baseItems.length > 0) {
-        p.textContent = `${scopeLabel}の ${baseItems.length} 件はすべて習得済みです！素晴らしい進捗です。`;
+        p.textContent = `${scopeLabel}の ${baseItems.length} 件はすべて習得済み`;
       } else {
-        p.textContent = `${scopeLabel}に該当する項目は 0 件です。検索語や「学習する教科・科目」「非表示の項目」をご確認ください。`;
+        p.textContent = `${scopeLabel}に該当する項目は 0 件。検索語、「学習する教科・科目」、「非表示の項目」を確認`;
       }
       empty.appendChild(p);
 
@@ -1882,7 +1882,7 @@
       hideCourseBtn.setAttribute("aria-label", `「${courseName}」を隠す`);
       hideCourseBtn.addEventListener("click", () => {
         VS.updateHiddenCourses((set) => set.add(cKey));
-        showUndoToast(`「${courseName}」を非表示にしました（「学習する教科・科目」で戻せます）。`, () => {
+        showUndoToast(`「${courseName}」を非表示にした（「学習する教科・科目」で戻せる）`, () => {
           VS.updateHiddenCourses((set) => set.delete(cKey));
           resetOpenGroups();
           renderAll();
@@ -2005,7 +2005,7 @@
 
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.textContent = `${scopeText}に該当する小単元は 0 件です。「学習する教科・科目」や検索語をご確認ください。`;
+      empty.textContent = `${scopeText}に該当する小単元は 0 件。「学習する教科・科目」や検索語を確認`;
       main.appendChild(empty);
       return;
     }
@@ -2763,7 +2763,7 @@
     const banner = document.getElementById("storage-banner");
     if (banner) {
       if (VS.isStorageRestricted()) {
-        banner.textContent = "ブラウザーの設定によりローカル保存が制限されています。このタブを開いている間は学習状態を保持できます。";
+        banner.textContent = "ローカル保存が制限されている。このタブを開いている間だけ学習状態を保持";
         banner.hidden = false;
       } else {
         banner.hidden = true;
