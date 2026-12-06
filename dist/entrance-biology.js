@@ -16,15 +16,15 @@
       givenMath: tex`L_{\text{接眼}} = \frac{n_{\text{対物}} \times 10\;\mu\mathrm{m}}{n_{\text{接眼}}}, \qquad t_{\text{期}} = T_{\text{周期}} \times \frac{N_{\text{期}}}{N_{\text{全}}}`,
       steps: [
         {
-          text: "(1) 対物 10 倍での接眼 1 目盛りの長さを求め、対物レンズを 10 倍→ 40 倍（4 倍）にすると接眼 1 目盛りの実長が 1/4 になることを用いて細胞の直径を算出する。",
+          text: "(1) 対物 10 倍での接眼 1 目盛りの長さを求め、対物レンズを 10 倍→ 40 倍（4 倍）にすると接眼 1 目盛りの実長が 1/4 になることから細胞の直径を求める",
           math: tex`L_{10} = \frac{16 \times 10}{20} = 8.0\;\mu\mathrm{m}, \qquad L_{40} = 8.0 \times \frac{10}{40} = 2.0\;\mu\mathrm{m} \\ d = 16 \times 2.0 = 32\;\mu\mathrm{m}`
         },
         {
-          text: "(2) DNA 量 4 の細胞 125 個から M 期 25 個を差し引いて G₂ 期の細胞数を求め、各時期の細胞数の割合に全細胞周期 20 時間を掛ける。",
+          text: "(2) DNA 量 4 の細胞 125 個から M 期 25 個を引いて G₂ 期の細胞数を求め、各時期の細胞数の割合に全細胞周期 20 時間を掛ける",
           math: tex`N_{\mathrm{G_2}} = 125 - 25 = 100\;\text{個}`
         },
         {
-          text: "S期・G₂期・M期の所要時間をそれぞれ計算する（検算として G₁ 期は 20 × 225/500 = 9.0 時間となり、合計 9.0 + 6.0 + 4.0 + 1.0 = 20.0 時間に一致）。",
+          text: "S期・G₂期・M期の所要時間をそれぞれ計算する（検算：G₁ 期は 20 × 225/500 = 9.0 時間で、合計 9.0 + 6.0 + 4.0 + 1.0 = 20.0 時間に一致）",
           math: tex`t_{\mathrm{S}} = 20 \times \frac{150}{500} = 6.0\;\text{時間}, \qquad t_{\mathrm{G_2}} = 20 \times \frac{100}{500} = 4.0\;\text{時間}, \qquad t_{\mathrm{M}} = 20 \times \frac{25}{500} = 1.0\;\text{時間}`
         }
       ],
@@ -46,15 +46,15 @@
       givenMath: tex`\text{解離割合} = \frac{A - V}{A}\times 100\%, \qquad V_{\text{原尿}} = V_{\text{尿}} \times \frac{C_{\text{尿}}(\text{イヌリン})}{C_{\text{血}}(\text{イヌリン})}`,
       steps: [
         {
-          text: "(1) 肺を出る動脈血のHb酸素飽和度 A = 95% を分母とし、安静時（V₁ = 76%）および運動時（V₂ = 38%）の減少分を割って百分率で求める。",
+          text: "(1) 肺を出る動脈血のHb酸素飽和度 A = 95% を分母とし、安静時（V₁ = 76%）と運動時（V₂ = 38%）の減少分をこれで割って百分率にする",
           math: tex`\text{(1) 安静時：}\frac{95 - 76}{95}\times 100\% = \frac{19}{95}\times 100\% = 20\%, \qquad \text{(2) 運動時：}\frac{95 - 38}{95}\times 100\% = \frac{57}{95}\times 100\% = 60\%`
         },
         {
-          text: "(2) イヌリンは再吸収も分泌もされないため、濃縮率 k_イヌリン に 5 分間の尿量を掛けて 5 分間の原尿量を求め、5 で割って 1 分間あたりに換算する。",
+          text: "(2) イヌリンは再吸収も分泌もされないので、濃縮率 k_イヌリン に 5 分間の尿量を掛けて 5 分間の原尿量を求め、5 で割って 1 分間あたりにする",
           math: tex`k_{\text{イヌリン}} = \frac{12.0}{0.10} = 120\;\text{倍} \implies V_{\text{原尿}}(5\text{分}) = 5.0 \times 120 = 600\;\mathrm{mL} \implies \frac{600}{5} = 120\;\mathrm{mL/\text{分}}`
         },
         {
-          text: "尿素の濃縮率 k_尿素 から正味再吸収率を求め、グルコースは分泌がなく尿中濃度が 0 mg/mL なので原尿中の全量が再吸収量となる。",
+          text: "尿素の濃縮率 k_尿素 から正味再吸収率を求める。グルコースは分泌がなく尿中濃度が 0 mg/mL なので、原尿中の全量が再吸収量",
           math: tex`k_{\text{尿素}} = \frac{18.0}{0.30} = 60\;\text{倍} \implies \text{尿素再吸収率} = \left(1 - \frac{60}{120}\right)\times 100\% = 50\% \\ m(\text{グルコース再吸収}) = 1.0\;\mathrm{mg/mL} \times 600\;\mathrm{mL} - 0 = 600\;\mathrm{mg}`
         }
       ],
@@ -76,18 +76,18 @@
       givenMath: tex`P_{\text{真}} = P_{\text{見かけ}} + R, \qquad \mathrm{6\,CO_2 + 12\,H_2O \longrightarrow C_6H_{12}O_6 + 6\,O_2 + 6\,H_2O}`,
       steps: [
         {
-          text: "(1) 真の光合成速度は「見かけの光合成速度 ＋ 呼吸速度 R」で求める。",
+          text: "(1) 真の光合成速度は「見かけの光合成速度 ＋ 呼吸速度 R」",
           math: tex`P_{\text{真}}(\mathrm{A}, I_2) = 15.0 + 4.0 = 19.0\;\mathrm{mg/(100\,cm^2\cdot\text{時})}, \qquad P_{\text{真}}(\mathrm{B}, I_2) = 6.5 + 1.5 = 8.0\;\mathrm{mg/(100\,cm^2\cdot\text{時})}`
         },
         {
-          text: "(2) 1 日の正味の CO₂ 吸収量は「明期 12 時間の見かけの吸収量 − 暗期 12 時間の呼吸放出量」で求める。正の値となる陰生植物 B のみが生育可能である。",
+          text: "(2) 1 日の正味の CO₂ 吸収量は「明期 12 時間の見かけの吸収量 − 暗期 12 時間の呼吸放出量」。正の値になる陰生植物 B だけが生育できる",
           math: tex`\begin{aligned}
 \Delta\mathrm{CO_2}(\mathrm{A}) &= 12 \times (-1.0) - 12 \times 4.0 = -12.0 - 48.0 = -60.0\;\mathrm{mg}\;(\text{放出・生育不可}) \\
 \Delta\mathrm{CO_2}(\mathrm{B}) &= 12 \times (+3.0) - 12 \times 1.5 = 36.0 - 18.0 = +18.0\;\mathrm{mg}\;(\text{吸収・生育可能})
 \end{aligned}`
         },
         {
-          text: "(3) 光強度 I₂ での A の 1 日の正味の CO₂ 吸収量を求め、化学反応式のモル比（CO₂ 6 mol → グルコース 1 mol）でグルコース質量へ換算する。",
+          text: "(3) 光強度 I₂ での A の 1 日の正味の CO₂ 吸収量を求め、化学反応式のモル比（CO₂ 6 mol → グルコース 1 mol）でグルコース質量に換算する",
           math: tex`\Delta\mathrm{CO_2}(\mathrm{A}, I_2) = 12 \times 15.0 - 12 \times 4.0 = 180 - 48 = 132\;\mathrm{mg} \\ n(\mathrm{CO_2}) = \frac{132}{44} = 3.0\;\mathrm{mmol} \implies m(\mathrm{C_6H_{12}O_6}) = \frac{3.0}{6} \times 180 = 90\;\mathrm{mg}`
         }
       ],
@@ -109,18 +109,18 @@
       givenMath: tex`\mathrm{C_6H_{12}O_6 + 6\,O_2 \to 6\,CO_2 + 6\,H_2O + 38\,ATP}, \qquad \mathrm{C_6H_{12}O_6 \to 2\,C_2H_5OH + 2\,CO_2 + 2\,ATP}`,
       steps: [
         {
-          text: "(1) 呼吸商 RQ の定義式に放出 CO₂ 量と吸収 O₂ 量を代入する。",
+          text: "(1) 呼吸商 RQ の定義式に放出 CO₂ 量と吸収 O₂ 量を代入する",
           math: tex`\mathrm{RQ} = \frac{6.0}{3.0} = 2.0`
         },
         {
-          text: "(2) 好気呼吸では吸収 O₂ と同量の CO₂（3.0 mmol）が放出されるため、残りの CO₂（3.0 mmol）がすべてアルコール発酵によるものである。係数比（呼吸：6、発酵：2）から消費グルコース量を求める。",
+          text: "(2) 好気呼吸では吸収 O₂ と同量の CO₂（3.0 mmol）が出るので、残りの CO₂（3.0 mmol）はすべてアルコール発酵による。係数比（呼吸：6、発酵：2）から消費グルコース量を求める",
           math: tex`\begin{aligned}
 n_{\text{呼吸}}(\text{グルコース}) &= \frac{3.0}{6} = 0.50\;\mathrm{mmol}, \qquad n_{\text{発酵}}(\text{グルコース}) = \frac{6.0 - 3.0}{2} = 1.50\;\mathrm{mmol} \\
 n_{\text{呼吸}} : n_{\text{発酵}} &= 1 : 3, \qquad m_{\text{総}} = (0.50 + 1.50) \times 180 = 360\;\mathrm{mg}
 \end{aligned}`
         },
         {
-          text: "(3) それぞれの消費グルコース量に 38 および 2 を掛けて ATP 量を算出し、発酵で消費されたグルコースの 2 倍の物質量からエタノール質量を求める。",
+          text: "(3) 各消費グルコース量に 38 と 2 を掛けて ATP 量を出し、発酵で消費したグルコースの 2 倍の物質量からエタノール質量を求める",
           math: tex`\begin{aligned}
 n_{\text{ATP}}(\text{呼吸}) &= 0.50 \times 38 = 19.0\;\mathrm{mmol}, \qquad n_{\text{ATP}}(\text{発酵}) = 1.50 \times 2 = 3.0\;\mathrm{mmol}, \qquad \text{計 }22.0\;\mathrm{mmol} \\
 m(\mathrm{C_2H_5OH}) &= (2 \times 1.50) \times 46 = 3.0 \times 46 = 138\;\mathrm{mg}
@@ -145,18 +145,18 @@ m(\mathrm{C_2H_5OH}) &= (2 \times 1.50) \times 46 = 3.0 \times 46 = 138\;\mathrm
       givenMath: tex`v = \frac{d_2 - d_1}{t_2 - t_1}, \qquad t_{\text{全}} = \frac{d_1 + d_2}{v} + t_{\text{シナプス}} + t_0, \qquad L_{\text{サルコメア}} = L_{\mathrm{A}} + L_{\mathrm{I}}`,
       steps: [
         {
-          text: "(1) 2 点 A・B の距離差 Δd と時間差 Δt から伝導速度 v を求め、点 A での伝導時間を差し引いて遅延時間 t₀ を得る。",
+          text: "(1) 2 点 A・B の距離差 Δd と時間差 Δt から伝導速度 v を求め、点 A での伝導時間を引いて遅延時間 t₀ を得る",
           math: tex`\begin{aligned}
 v &= \frac{(16.0 - 4.0)\times 10^{-2}\;\mathrm{m}}{(5.5 - 2.5)\times 10^{-3}\;\mathrm{s}} = \frac{0.120}{3.0\times 10^{-3}} = 40\;\mathrm{m/s} \\
 t_0 &= 2.5 - \frac{0.040}{40}\times 10^3 = 2.5 - 1.0 = 1.5\;\mathrm{ms}
 \end{aligned}`
         },
         {
-          text: "(2) 点 C から筋肉 M までの軸索総距離 40.0 cm の伝導時間と t₀ を合計時間 12.7 ms から差し引いて、シナプス遅延時間を算出する。",
+          text: "(2) 合計時間 12.7 ms から、点 C から筋肉 M までの軸索総距離 40.0 cm の伝導時間と t₀ を引いてシナプス遅延時間を出す",
           math: tex`t_{\text{伝導}} = \frac{0.200 + 0.200}{40}\times 10^3 = 10.0\;\mathrm{ms} \implies t_{\text{シナプス}} = 12.7 - 10.0 - 1.5 = 1.2\;\mathrm{ms}`
         },
         {
-          text: "(3) 滑り説より、収縮しても A 帯は不変であり、サルコメアの短縮量 ΔL = 2.5 − 2.1 = 0.4 μm だけ I 帯（弛緩時 2.5 − 1.5 = 1.0 μm）と H 帯がそれぞれ短縮する。",
+          text: "(3) 滑り説より収縮しても A 帯は変わらず、サルコメアの短縮量 ΔL = 2.5 − 2.1 = 0.4 μm だけ I 帯（弛緩時 2.5 − 1.5 = 1.0 μm）と H 帯がそれぞれ短くなる",
           math: tex`L_{\mathrm{A}}' = 1.5\;\mu\mathrm{m}, \qquad L_{\mathrm{I}}' = 1.0 - 0.4 = 0.6\;\mu\mathrm{m}, \qquad L_{\mathrm{H}}' = 0.5 - 0.4 = 0.1\;\mu\mathrm{m}`
         }
       ],
@@ -178,15 +178,15 @@ t_0 &= 2.5 - \frac{0.040}{40}\times 10^3 = 2.5 - 1.0 = 1.5\;\mathrm{ms}
       givenMath: tex`\text{半保存的：}\mathrm{HL:LL} = 2:(2^n - 2), \qquad \text{PCR：}N_{\text{目的長}} = 2^n - 2n`,
       steps: [
         {
-          text: "(1) 第 3 世代では総二本鎖数が 2³ = 8 本（全一本鎖 16 本）であり、古い ¹⁵N 鎖は常に 2 本（中間二本鎖 2 本に含まれる）なので、二本鎖基準と一本鎖基準を区別して割合を求める。",
+          text: "(1) 第 3 世代の総二本鎖数は 2³ = 8 本（全一本鎖 16 本）で、古い ¹⁵N 鎖は常に 2 本（中間二本鎖 2 本に含まれる）なので、二本鎖基準と一本鎖基準を区別して割合を求める",
           math: tex`\text{中間二本鎖割合} = \frac{2}{2^3}\times 100\% = 25\%, \qquad \mathrm{^{15}N}\text{一本鎖割合} = \frac{2}{2 \times 2^3}\times 100\% = 12.5\%`
         },
         {
-          text: "(2) 直鎖状鋳型 1 分子からの 6 サイクル PCR における総二本鎖数と目的長二本鎖数を公式から算出する。",
+          text: "(2) 直鎖状鋳型 1 分子からの 6 サイクル PCR での総二本鎖数と目的長二本鎖数を公式から求める",
           math: tex`N_{\text{全}} = 2^6 = 64\;\text{本}, \qquad N_{\text{目的長}} = 2^6 - 2 \times 6 = 64 - 12 = 52\;\text{本}`
         },
         {
-          text: "(3) 環状 8.0 kb 上に EcoRI 切断点 E₁(0.0 kb)・E₂(5.0 kb) を置くと、EcoRI＋HindIII で 5.0 kb が 1.5 + 3.5 に割れるため H は E₁ から 1.5 kb（E₂ から 3.5 kb）の位置にある。EcoRI＋BamHI で 3.0 kb が 2.0 + 1.0 に割れるため B は E₁ 側へ 1.0 kb か E₂ 側へ 1.0 kb の 2 候補があるが、HindIII＋BamHI が 2.5 kb と 5.5 kb になるのは H–E₁–B = 1.5 + 1.0 = 2.5 kb（反対側 H–E₂–B = 3.5 + 2.0 = 5.5 kb）の配置だけである。",
+          text: "(3) 環状 8.0 kb 上に EcoRI 切断点 E₁(0.0 kb)・E₂(5.0 kb) を置くと、EcoRI＋HindIII で 5.0 kb が 1.5 + 3.5 に割れるので H は E₁ から 1.5 kb（E₂ から 3.5 kb）の位置。EcoRI＋BamHI で 3.0 kb が 2.0 + 1.0 に割れるので B は E₁ 側へ 1.0 kb か E₂ 側へ 1.0 kb の 2 候補だが、HindIII＋BamHI が 2.5 kb と 5.5 kb になるのは H–E₁–B = 1.5 + 1.0 = 2.5 kb（反対側 H–E₂–B = 3.5 + 2.0 = 5.5 kb）の配置だけ",
           math: tex`E_1(0.0) \xrightarrow{1.5} H(1.5) \xrightarrow{3.5} E_2(5.0) \xrightarrow{2.0} B(7.0) \xrightarrow{1.0} E_1(8.0)\;[\mathrm{kb}]`
         }
       ],
@@ -208,18 +208,18 @@ t_0 &= 2.5 - \frac{0.040}{40}\times 10^3 = 2.5 - 1.0 = 1.5\;\mathrm{ms}
       givenMath: tex`r_{XY} = \frac{N_{XY\text{一重}} + N_{\text{二重}}}{N_{\text{全}}}\times 100\%, \qquad P([\mathrm{AC}]) = 1 - P(\mathrm{aa}) - P(\mathrm{cc}) + P(\mathrm{aacc})`,
       steps: [
         {
-          text: "(1) 最多ペア AbC / aBc（計 1560）が親型、最少ペア ABc / abC（計 20、二重組換え率 1.0%）が二重組換え型である。親型 AbC と二重組換え型 abC を比べると A だけが単独で入れ替わっているため、中央の遺伝子座は A（並び順：B — A — C）と確定する。",
+          text: "(1) 最多ペア AbC / aBc（計 1560）が親型、最少ペア ABc / abC（計 20、二重組換え率 1.0%）が二重組換え型。親型 AbC と二重組換え型 abC を比べると A だけが入れ替わっているので、中央の遺伝子座は A（並び順：B — A — C）",
           math: tex`\text{親型：}\mathrm{b\text{-}A\text{-}C}\;/\;\mathrm{B\text{-}a\text{-}c}, \qquad \text{二重組換え型：}\mathrm{b\text{-}a\text{-}C}\;/\;\mathrm{B\text{-}A\text{-}c} \implies \text{配列：B — A — C}`
         },
         {
-          text: "(2) B–A 間の一重組換えは ABC / abc（計 240）、A–C 間の一重組換えは Abc / aBC（計 180）。それぞれに二重組換え 20 を加えて地図距離を求め、B–C 間の見かけの組換え価を検算する。",
+          text: "(2) B–A 間の一重組換えは ABC / abc（計 240）、A–C 間の一重組換えは Abc / aBC（計 180）。それぞれに二重組換え 20 を加えて地図距離を求め、B–C 間の見かけの組換え価を検算する",
           math: tex`\begin{aligned}
 r_{BA} &= \frac{240 + 20}{2000}\times 100\% = 13.0\%\;(13.0\;\mathrm{cM}), \qquad r_{AC} = \frac{180 + 20}{2000}\times 100\% = 10.0\%\;(10.0\;\mathrm{cM}) \\
 r_{BC}^{\text{見かけ}} &= \frac{240 + 180}{2000}\times 100\% = 21.0\% \quad (= 13.0 + 10.0 - 2\times 1.0)
 \end{aligned}`
         },
         {
-          text: "(3) A と C は AC / ac の相引連鎖で r_AC = 10.0% なので配偶子比は AC : Ac : aC : ac = 9 : 1 : 1 : 9（割合 0.45 : 0.05 : 0.05 : 0.45）。自家受精での [ac] と [AC] の割合を算出する。",
+          text: "(3) A と C は AC / ac の相引連鎖で r_AC = 10.0% なので配偶子比は AC : Ac : aC : ac = 9 : 1 : 1 : 9（割合 0.45 : 0.05 : 0.05 : 0.45）。自家受精での [ac] と [AC] の割合を求める",
           math: tex`\begin{aligned}
 P(\mathrm{aacc}) &= 0.45^2 = 0.2025 = 20.25\% \\
 P([\mathrm{AC}]) &= 1 - P(\mathrm{aa}) - P(\mathrm{cc}) + P(\mathrm{aacc}) = 1 - 0.25 - 0.25 + 0.2025 = 0.7025 = 70.25\%
@@ -244,18 +244,18 @@ P([\mathrm{AC}]) &= 1 - P(\mathrm{aa}) - P(\mathrm{cc}) + P(\mathrm{aacc}) = 1 -
       givenMath: tex`N = \frac{M \cdot C}{R}, \qquad P_n = P_g - R, \qquad \Delta B = P_n - L - G`,
       steps: [
         {
-          text: "(1) 標識再捕法の式で推定総個体数 N と密度を求め、標識 20% 脱落時は有効な標識個体数が M' = 240 × 0.80 = 192 匹になることを用いて補正する。",
+          text: "(1) 標識再捕法の式で推定総個体数 N と密度を求め、標識 20% 脱落時は有効な標識個体数 M' = 240 × 0.80 = 192 匹で補正する",
           math: tex`\begin{aligned}
 N &= \frac{240 \times 300}{36} = 2000\;\text{匹}, \qquad \text{密度} = \frac{2000}{1.0\times 10^4} = 0.20\;\text{匹/m}^2 \\
 N_{\text{補正}} &= \frac{(240 \times 0.80) \times 300}{36} = \frac{192 \times 300}{36} = 1600\;\text{匹}\;(\text{未補正値より少ない})
 \end{aligned}`
         },
         {
-          text: "(2) ① 生産者の純生産量 P_n と成長量 ΔB を求める（ΔB = 0 より現存量が一定の定常状態にある）。",
+          text: "(2) ① 生産者の純生産量 P_n と成長量 ΔB を求める（ΔB = 0 なので現存量は一定の定常状態）",
           math: tex`P_n = 4.5\times 10^4 - 2.0\times 10^4 = 2.5\times 10^4\;\mathrm{kJ/(m^2\cdot\text{年})}, \qquad \Delta B = 2.5\times 10^4 - (2.0\times 10^4 + 5.0\times 10^3) = 0`
         },
         {
-          text: "② 一次消費者の摂食量は被食量 5.0 × 10³ に等しいことから同化量・生産量を求め、生産者純生産量 2.5 × 10⁴ に対する比率を算出する。",
+          text: "② 一次消費者の摂食量は被食量 5.0 × 10³ に等しいので、ここから同化量・生産量を求め、生産者純生産量 2.5 × 10⁴ に対する比率を出す",
           math: tex`\begin{aligned}
 \text{同化量} &= 5.0\times 10^3 - 2.0\times 10^3 = 3.0\times 10^3, \qquad \text{生産量} = 3.0\times 10^3 - 2.2\times 10^3 = 8.0\times 10^2\;\mathrm{kJ/(m^2\cdot\text{年})} \\
 \text{同化量割合} &= \frac{3.0\times 10^3}{2.5\times 10^4}\times 100\% = 12\%, \qquad \text{生産量割合} = \frac{8.0\times 10^2}{2.5\times 10^4}\times 100\% = 3.2\%
@@ -280,18 +280,18 @@ N_{\text{補正}} &= \frac{(240 \times 0.80) \times 300}{36} = \frac{192 \times 
       givenMath: tex`p^2 + 2pq + q^2 = 1, \qquad q_{n+1} = \frac{q_n}{1 + q_n}\;(\text{aa 完全淘汰}), \qquad d = 2kt`,
       steps: [
         {
-          text: "(1) q₀² = 0.25 より q₀ = 0.50, p₀ = 0.50 を得て、顕性表現型 [A]（AA と Aa）の和を分母に保因者確率を計算する。",
+          text: "(1) q₀² = 0.25 より q₀ = 0.50, p₀ = 0.50。顕性表現型 [A]（AA と Aa）の和を分母に保因者確率を求める",
           math: tex`f(\mathrm{AA}) = 0.25,\quad f(\mathrm{Aa}) = 0.50,\quad f(\mathrm{aa}) = 0.25 \implies P(\mathrm{Aa}\mid [A]) = \frac{0.50}{0.25 + 0.50} = \frac{2}{3}`
         },
         {
-          text: "(2) 第 0 世代で aa が除かれると生存者の比は AA : Aa = 0.25 : 0.50 = 1 : 2 となり、次世代（第 1 世代）の a 頻度 q₁ が求まる。第 1 世代（AA:Aa:aa = 4/9 : 4/9 : 1/9）で再び aa を除くと生存者は AA : Aa = 1 : 1 となり、第 2 世代の q₂ と aa 割合が求まる。",
+          text: "(2) 第 0 世代で aa を除くと生存者は AA : Aa = 0.25 : 0.50 = 1 : 2 で、ここから第 1 世代の a 頻度 q₁ が求まる。第 1 世代（AA:Aa:aa = 4/9 : 4/9 : 1/9）で再び aa を除くと AA : Aa = 1 : 1 で、第 2 世代の q₂ と aa 割合が求まる",
           math: tex`\begin{aligned}
 q_1 &= \frac{0\times 1 + \frac{1}{2}\times 2}{1 + 2} = \frac{1}{3} \implies \text{第 1 世代生存：}\mathrm{AA}:\mathrm{Aa} = \frac{4}{9}:\frac{4}{9} = 1:1 \\
 q_2 &= \frac{0\times 1 + \frac{1}{2}\times 1}{1 + 1} = \frac{1}{4}\;(0.25), \qquad f_2(\mathrm{aa}) = q_2^2 = \frac{1}{16} = 6.25\%
 \end{aligned}`
         },
         {
-          text: "(3) 2 種間のアミノ酸相違率 d = 12/200 = 0.060 を求め、共通祖先から両系統へ独立に変化が蓄積するため d = 2kt を用いて分岐年代 t を算出する。",
+          text: "(3) 2 種間のアミノ酸相違率 d = 12/200 = 0.060 を求める。共通祖先から両系統へ独立に変化が蓄積するので、d = 2kt で分岐年代 t を出す",
           math: tex`d = \frac{12}{200} = 0.060 \implies t = \frac{d}{2k} = \frac{0.060}{2 \times 1.5\times 10^{-3}} = 20\;\text{百万年} = 2000\;\text{万年前}`
         }
       ],

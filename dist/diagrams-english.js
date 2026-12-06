@@ -270,7 +270,7 @@
 
     // 8. 動名詞の基本とto不定詞との使い分け
     "eng-mid2-gerund-vs-inf": {
-      caption: "to不定詞は「これから（未来志向）」、動名詞は「反復・過去の経験・中断」。前置詞の直後は常に動名詞！",
+      caption: "to不定詞は「これから（未来志向）」、動名詞は「反復・過去の経験・中断」。前置詞の直後は常に動名詞",
       shapes: [
         // 左：動名詞
         ["rect", 18, 16, 212, 118, "teal", "teal-fill"],
@@ -541,7 +541,7 @@
 
     // 16. 5文型の全体像と見分け方
     "eng-basic-5patterns-overview": {
-      caption: "修飾語(M)を除いたあと、Vの後ろの要素数とイコール関係（S=C / O=C）だけで全5文型が1発判定できる。",
+      caption: "修飾語(M)を除いたあと、Vの後ろの要素数とイコール関係（S=C / O=C）だけで全5文型を判定できる",
       shapes: [
         ["text", 240, 18, "5文型マトリクス（まず M＝副詞・前置詞句 を除外！）", "muted", 13, "center"],
 
@@ -664,7 +664,7 @@
 
     // 19. 第3文型（SVO）と紛らわしい他動詞
     "eng-basic-svo": {
-      caption: "第3文型（SVO）の他動詞は前置詞なしで直接 O に働きかける。discuss / marry / reach / enter などに前置詞は不要！",
+      caption: "第3文型（SVO）の他動詞は前置詞なしで直接 O に働きかける。discuss / marry / reach / enter などに前置詞は不要",
       shapes: [
         // SVO 直接矢印
         ["rect", 26, 26, 100, 52, "blue", "blue-fill"],
@@ -852,7 +852,7 @@
 
     // 24. 受動態の基本と群動詞・第4/5文型の受動態
     "eng-basic-passive": {
-      caption: "能動態の目的語 O が主語へ移動し V → be+p.p. になる。群動詞は前置詞を残し、make/see の受動態は to が復活！",
+      caption: "能動態の目的語 O が主語へ移動し V → be+p.p. になる。群動詞は前置詞を残し、make/see の受動態は to が復活する",
       shapes: [
         // 変換矢印図
         ["text", 56, 34, "能動態", "muted", 12, "center"],
@@ -1019,7 +1019,7 @@
 
     // 29. 比較級・最上級と than any other / no other 書き換え
     "eng-basic-comp-super": {
-      caption: "頂点（最上級）は「比較級 + than any other 単数名詞」や「No other 単数名詞 ...」で自在に書き換えられる。",
+      caption: "頂点（最上級）は「比較級 + than any other 単数名詞」や「No other 単数名詞 ...」で書き換えられる",
       shapes: [
         // 棒グラフ（頂点 Mt. Fuji）
         ["rect", 26, 34, 52, 128, "amber", "amber-fill"],
@@ -1188,7 +1188,7 @@
 
     // 34. 関係代名詞 what と前置詞 + 関係代名詞
     "eng-adv-rel-what-prep": {
-      caption: "what は先行詞を内蔵した名詞節（後ろは不完全）。前置詞+関係代名詞は後ろが完全で that・省略は不可！",
+      caption: "what は先行詞を内蔵した名詞節（後ろは不完全）。前置詞+関係代名詞は後ろが完全で that・省略は不可",
       shapes: [
         // 上段：what の構造 vs 接続詞 that
         ["rect", 18, 16, 214, 96, "teal", "teal-fill"],
@@ -1361,7 +1361,7 @@
 
     // 40. 主要前置詞のコアイメージ
     "eng-adv-prepositions-core": {
-      caption: "前置詞は空間のコアイメージ（点 at・面 on・枠内 in・そば/期限 by・方向 for・到達 to・同伴 with）で一気に理解する。",
+      caption: "前置詞は空間のコアイメージ（点 at・面 on・枠内 in・そば/期限 by・方向 for・到達 to・同伴 with）で理解する",
       shapes: [
         // 上段：at / on / in 空間アイコン
         ["rect", 18, 14, 140, 84, "amber", "amber-fill"],

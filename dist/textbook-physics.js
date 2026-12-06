@@ -41,7 +41,7 @@
         answer: "H = 4.9 m、T = 2.0 s、R = 19.6√3 m（約 34 m）"
       },
       keywords: "斜方投射 放物運動 水平投射 運動の独立性 軌道 最高点 水平到達距離 projectile",
-      curriculumNote: "物理基礎の落体の運動を2次元へ拡張した内容であり、一様電場中の荷電粒子の放物運動にもそのまま応用される。",
+      curriculumNote: "物理基礎の落体の運動を2次元へ拡張した内容で、一様電場中の荷電粒子の放物運動にもそのまま応用される",
       source: TEXTBOOK_SOURCE
     },
     {
@@ -177,7 +177,7 @@
         answer: "右向きに 1.6 m/s"
       },
       keywords: "運動量保存則 衝突 分裂 合体 内力 外力 conservation of momentum",
-      curriculumNote: "力学だけでなく、原子物理の光電効果・コンプトン散乱や原子核反応の解析でも中心的な保存則として繰り返し登場する。",
+      curriculumNote: "力学だけでなく、原子物理の光電効果・コンプトン散乱や原子核反応の解析でも中心的な保存則として登場する",
       source: TEXTBOOK_SOURCE
     },
     {
@@ -243,7 +243,7 @@
         answer: "A：左向きに 2.0 m/s、B：右向きに 4.0 m/s"
       },
       keywords: "弾性衝突 完全弾性衝突 運動エネルギー保存 速度交換 elastic collision",
-      curriculumNote: "1次元弾性衝突では2次式のエネルギー保存則を直接解く代わりに、1次式の e = 1 を連立する方が計算ミスを大幅に減らせる。",
+      curriculumNote: "1次元弾性衝突では、2次式のエネルギー保存則を直接解くより、1次式の e = 1 を連立する方が計算ミスを減らせる",
       source: TEXTBOOK_SOURCE
     },
 
@@ -410,7 +410,7 @@
         answer: "T = π s（約 3.1 s）"
       },
       keywords: "単振り子 周期 等時性 微小角近似 見かけの重力加速度 simple pendulum",
-      curriculumNote: "等時性の破れ（大振幅での周期の伸び）は sinθ < θ によって復元力が弱くなるため生じる。微小角近似の成立条件を意識したい。",
+      curriculumNote: "等時性の破れ（大振幅での周期の伸び）は、sinθ < θ で復元力が弱くなるため生じる。微小角近似の成立条件を意識する",
       source: TEXTBOOK_SOURCE
     },
     {
@@ -610,7 +610,7 @@
         answer: "P = 1.0×10⁵ Pa"
       },
       keywords: "気体分子運動論 圧力 力積 二乗平均 等方性 kinetic theory pressure",
-      curriculumNote: "力学の「運動量と力積」から熱力学の「圧力・温度・内部エネルギー」へ橋渡しする重要な理論モデルである。",
+      curriculumNote: "力学の「運動量と力積」から熱力学の「圧力・温度・内部エネルギー」へ橋渡しする理論モデル",
       source: TEXTBOOK_SOURCE
     },
     {
@@ -643,7 +643,7 @@
         answer: "v_rms ≈ 5.2×10² m/s"
       },
       keywords: "二乗平均速度 平均運動エネルギー ボルツマン定数 モル質量 絶対温度 root mean square speed",
-      curriculumNote: "常温の空気分子（N₂, O₂）は約 500 m/s で飛び回っており、これが空気中の音速（約 340 m/s）と同程度のオーダーになる理由である。",
+      curriculumNote: "常温の空気分子（N₂, O₂）は約 500 m/s で飛び回る。空気中の音速（約 340 m/s）が同程度のオーダーになるのはこのため",
       source: TEXTBOOK_SOURCE
     },
     {
@@ -882,7 +882,7 @@
         answer: "外部へした仕事 W = +5.0×10² J、外部からされた仕事 W_in = -5.0×10² J"
       },
       keywords: "気体の仕事 膨張仕事 定圧変化 P-Vグラフ 面積 準静的変化 符号規約 boundary work",
-      curriculumNote: "P-V 図で直線的に圧力が変わる過程では台形の面積として W = (1/2)(P₁ + P₂)(V₂ - V₁) をすぐに計算できる。",
+      curriculumNote: "P-V 図で直線的に圧力が変わる過程では、台形の面積 W = (1/2)(P₁ + P₂)(V₂ - V₁) ですぐ計算できる",
       source: TEXTBOOK_SOURCE
     },
     {
@@ -953,7 +953,7 @@
         answer: "W_net = 6.0×10² J"
       },
       keywords: "熱サイクル P-V図 正味の仕事 閉曲線 面積 内部エネルギー変化ゼロ thermal cycle",
-      curriculumNote: "複雑なサイクルでも「各過程の ΔU, W, Q の表」を作れば、最後に ΣΔU = 0 と ΣQ = ΣW で強力な検算ができる。",
+      curriculumNote: "複雑なサイクルでも「各過程の ΔU, W, Q の表」を作れば、最後に ΣΔU = 0 と ΣQ = ΣW で検算できる",
       source: TEXTBOOK_SOURCE
     },
     {
@@ -986,7 +986,7 @@
         answer: "W_net = 2.4×10² J、e = 0.30（30%）"
       },
       keywords: "熱効率 熱機関 吸収熱 放出熱 熱力学第二法則 heat engine efficiency",
-      curriculumNote: "各過程ごとに Q > 0（吸熱）か Q < 0（放熱）かを判定し、Q > 0 の過程だけを足して分母の Q_in を作ることが最重要ポイント。",
+      curriculumNote: "各過程で Q > 0（吸熱）か Q < 0（放熱）かを判定し、Q > 0 の過程だけを足して分母の Q_in を作る",
       source: TEXTBOOK_SOURCE
     },
     {
@@ -1088,7 +1088,7 @@
         answer: "経路差が半波長の奇数倍（m = 2）なので弱め合う点（節）"
       },
       keywords: "波の干渉 経路差 位相差 同位相 逆位相 腹線 節線 interference path difference",
-      curriculumNote: "水面波や音波の干渉だけでなく、ヤングの実験・回折格子・薄膜干渉といった光波干渉のすべてに共通する根幹の原理である。",
+      curriculumNote: "水面波や音波の干渉だけでなく、ヤングの実験・回折格子・薄膜干渉など光波干渉のすべてに共通する原理",
       source: TEXTBOOK_SOURCE
     },
     {
@@ -1355,7 +1355,7 @@
         answer: "sinθ₁ = 0.30、最大次数 m_max = 3"
       },
       keywords: "回折格子 格子定数 回折角 明線条件 分光 最大次数 diffraction grating",
-      curriculumNote: "波長の精密測定（分光器）に不可欠な公式。原子分野のブラッグの反射条件 2d sinθ = mλ との形と角 θ の定義の違いを整理しておきたい。",
+      curriculumNote: "波長の精密測定（分光器）に不可欠な公式。原子分野のブラッグの反射条件 2d sinθ = mλ との、形と角 θ の定義の違いを整理しておく",
       source: TEXTBOOK_SOURCE
     },
     {
@@ -1489,7 +1489,7 @@
         answer: "W_ext = +9.0×10⁻³ J"
       },
       keywords: "電位 静電気力による位置エネルギー 等電位面 仕事 保存力 electric potential energy",
-      curriculumNote: "電場（ベクトル和）と異なり電位はスカラー和で足せるため、複数電荷の空間でのエネルギー保存則 (1/2)mv² + qV = 一定 を扱う際に極めて強力。",
+      curriculumNote: "電場（ベクトル和）と異なり電位はスカラー和で足せるため、複数電荷の空間でエネルギー保存則 (1/2)mv² + qV = 一定 を扱うときに有効",
       source: TEXTBOOK_SOURCE
     },
     {
@@ -1522,7 +1522,7 @@
         answer: "E = 5.0×10³ V/m、K = 1.6×10⁻¹⁷ J"
       },
       keywords: "一様な電場 電位差 平行平板 等電位面 電子の加速 uniform electric field potential difference",
-      curriculumNote: "電場の単位 N/C と V/m が等価であることを直感的に理解できる式。一様電場中での荷電粒子の斜方・水平投射は重力場の放物運動と全く同じ構造になる。",
+      curriculumNote: "電場の単位 N/C と V/m が等価であることが分かる式。一様電場中での荷電粒子の斜方・水平投射は、重力場の放物運動と同じ構造になる",
       source: TEXTBOOK_SOURCE
     },
     {

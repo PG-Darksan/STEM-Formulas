@@ -308,7 +308,7 @@
     },
 
     "info-16-quotient-remainder-cycle": {
-      caption: "周期 n の繰り返しは 0 番目から並べて x % n を取るだけで、どの位置にあるか一発で求まる。",
+      caption: "周期 n の繰り返しは 0 番目から並べて x % n を取れば、どの位置にあるかが求まる",
       shapes: [
         ["text", 240, 18, "商と余りによる周期の位置決定（x mod n）", "sky", 13, "center"],
         ["rect", 70, 48, 100, 50, "blue", "blue-fill"],

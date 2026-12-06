@@ -10,8 +10,8 @@
         {
           title: "日本文の述語を「＝（イコール）」テストで二分する方法",
           steps: [
-            { text: "日本文の最後の言い切りを見て「A＝B（状態・身分・場所）」で書き換えられるなら be動詞（am / are / is）を選ぶ。例：「彼は忙しい」→「彼＝忙しい」なので He is busy.。" },
-            { text: "「〜をする・食べる・行く・好む」のように動きや働きかけがあれば一般動詞を選ぶ。be動詞と一般動詞の原形は絶対に同じ文へ並べない。" },
+            { text: "日本文の言い切りが「A＝B（状態・身分・場所）」に書き換えられるなら be動詞（am / are / is）。例：「彼は忙しい」→「彼＝忙しい」なので He is busy." },
+            { text: "「〜をする・食べる・行く・好む」のように動きや働きかけがあれば一般動詞。be動詞と一般動詞の原形を同じ文に並べない" },
             { text: "一般動詞の現在形を選んだら、最後に主語が「I・you 以外の 1 人・1 つ（三単現）」かどうかだけ確認して -s / -es をつける。" }
           ]
         }
@@ -19,11 +19,11 @@
       tips: [
         {
           title: "英作文で語順が崩れたら「だれが → どうする → 相手 → 場所 → 時」の枠に当てはめる",
-          text: "日本語は「昨日、公園で、友達と、サッカーを、した」と動詞が最後に来るため直訳すると崩れる。英語は必ず主語＋動詞を先頭に決め、残りを「相手 → 場所 → 時」の順で並べる習慣をつける。"
+          text: "日本語は「昨日、公園で、友達と、サッカーを、した」と動詞が最後に来るので、直訳すると崩れる。英語は主語＋動詞を先に決め、残りを「相手 → 場所 → 時」の順に並べる"
         },
         {
           title: "形容詞の前の be動詞忘れに要注意",
-          text: "日本語では「彼女は親切だ」に動詞が見えないため She kind. と書きがち。英語は 1 文に必ず動詞が必要なので、形容詞（kind / happy / tired）を述語にするときは必ず be動詞を置く。"
+          text: "「彼女は親切だ」は動詞が見えないため She kind. と書きがち。英語は 1 文に必ず動詞が要るので、形容詞（kind / happy / tired）を述語にするときは be動詞を置く"
         }
       ]
     },
@@ -36,7 +36,7 @@
           steps: [
             { text: "ステップ1（名詞的用法）：to不定詞を「それ（it）」に置き換えて文が成立するなら名詞的用法（〜すること）。want / decide / hope の後ろや be動詞の後ろ、It is ~ to ... が定番。" },
             { text: "ステップ2（形容詞的用法）：直前に名詞・代名詞（something / time / water / a book）があり、後ろからそれを説明していれば形容詞的用法（〜するための／〜すべき）。" },
-            { text: "ステップ3（副詞的用法）：それ以外、つまり文の骨格（SV や SVC）が完成した後ろに付いて「なぜ？何のために？」を補っていれば副詞的用法（目的・感情の原因・判断の根拠・結果）。" }
+            { text: "ステップ3（副詞的用法）：それ以外で、完成した文の骨格（SV や SVC）の後ろに付いて「なぜ？何のために？」を補っていれば副詞的用法（目的・感情の原因・判断の根拠・結果）" }
           ]
         }
       ],
@@ -47,7 +47,7 @@
         },
         {
           title: "「〜するために」をはっきり言いたいときは in order to / so as to",
-          text: "単なる to do より目的の意味を明確にしたいときや、否定の目的「〜しないように」にしたいときは in order not to do / so as not to do を使うと長文でも誤解されない。"
+          text: "単なる to do より目的を明確にしたいときや、否定の目的「〜しないように」を表すときは in order not to do / so as not to do を使う"
         }
       ]
     },
@@ -58,16 +58,16 @@
         {
           title: "未来志向の to vs 反復・過去・中断の -ing 判別法",
           steps: [
-            { text: "まず直前が『前置詞（in / at / of / for / without / look forward to の to）』なら迷わず動名詞 -ing を選ぶ（前置詞＋to不定詞は不可）。" },
+            { text: "直前が『前置詞（in / at / of / for / without / look forward to の to）』なら動名詞 -ing（前置詞＋to不定詞は不可）" },
             { text: "動詞の目的語 O になるときは、動詞の意味が「これから先へ向かう（want / hope / decide / promise / plan / expect）」なら矢印イメージの to不定詞、「今やっていることを楽しむ・やめる・避ける（enjoy / finish / avoid / mind / give up / practice）」なら動名詞 -ing。" },
-            { text: "remember / forget / regret の 3 つもまったく同じ時間軸で統一できる：+ to do は「これからすること」、+ -ing は「すでに過去にしたこと」。" }
+            { text: "remember / forget / regret も同じ時間軸で整理できる：+ to do は「これからすること」、+ -ing は「すでに過去にしたこと」" }
           ]
         }
       ],
       tips: [
         {
           title: "「前置詞の to」を見抜く最重要熟語 6 選",
-          text: "look forward to -ing（〜を楽しみに待つ）、be used to -ing（〜に慣れている）、object to -ing（〜に反対する）、devote oneself to -ing（〜に専念する）、when it comes to -ing（〜のこととなると）、lead to -ing（〜につながる）。これらは to の後ろに名詞を置ける＝前置詞なので必ず -ing！"
+          text: "look forward to -ing（〜を楽しみに待つ）、be used to -ing（〜に慣れている）、object to -ing（〜に反対する）、devote oneself to -ing（〜に専念する）、when it comes to -ing（〜のこととなると）、lead to -ing（〜につながる）。to の後ろに名詞を置ける＝前置詞なので -ing"
         },
         {
           title: "stop + -ing と stop + to do の違いは文型の違い",
@@ -82,7 +82,7 @@
         {
           title: "過去を表す語句チェック → シグナル語判定の2段階法",
           steps: [
-            { text: "まず文中に yesterday / last night / in 2020 / two days ago / When ~? などの『明確な過去の一点』があるか探す。1 つでもあれば現在完了は使えず、無条件で過去形！" },
+            { text: "まず文中に yesterday / last night / in 2020 / two days ago / When ~? などの『明確な過去の一点』を探す。1 つでもあれば現在完了は使えず過去形" },
             { text: "過去の一点がなく、現在とのつながりがあるならシグナル語で 3 用法を特定する：for / since / How long → 継続、ever / never / once / before → 経験、just / already / yet → 完了。" },
             { text: "「〜へ行った」の書き分け：『行ったことがある・行ってきた（今ここにいる）』なら have been to 〜、『行ってしまって今ここにいない』なら have gone to 〜。" }
           ]
@@ -115,11 +115,11 @@
       tips: [
         {
           title: "接触節（目的格の省略）は「名詞＋名詞＋動詞」の並びで発見する",
-          text: "The book I bought yesterday was interesting. のように The book の直後に I bought と S+V が現れたら、即座に The book [that I bought yesterday] と括弧でくくる癖をつける。"
+          text: "The book I bought yesterday was interesting. のように The book の直後に I bought と S+V が現れたら、The book [that I bought yesterday] と括弧でくくる"
         },
         {
           title: "連鎖関係代名詞（who I think is 〜）の罠に注意",
-          text: "関係詞の直後に I think / we believe / he says が挟まることがある。これを括弧で外してから残りの文の穴を確認すると、主格の who を誤って whom にするミスが完全に防げる。"
+          text: "関係詞の直後に I think / we believe / he says が挟まることがある。これを括弧で外してから残りの文の穴を確認すれば、主格の who を誤って whom にしない"
         }
       ]
     },
@@ -140,11 +140,11 @@
       tips: [
         {
           title: "同じ動詞でも文型が変わると意味がシステマチックに変わる",
-          text: "たとえば find：第3文型（見つける：find a key）、第4文型（O₁にO₂を見つけてあげる：find him a job）、第5文型（OがCだと分かる：find the book easy）。文型から意味を逆算するクセをつけよう。"
+          text: "たとえば find：第3文型（見つける：find a key）、第4文型（O₁にO₂を見つけてあげる：find him a job）、第5文型（OがCだと分かる：find the book easy）。文型から意味を逆算する"
         },
         {
           title: "前置詞付きの『look at O / listen to O』は形式上 SV+M、実質 SVO 相当",
-          text: "厳密な文型分類では look (V) + at him (M) だが、群動詞（句動詞）として 1 語の他動詞のように受動態（be looked at）を作れる点をセットで理解しておくと矛盾なく整理できる。"
+          text: "厳密な文型分類では look (V) + at him (M) だが、群動詞（句動詞）として 1 語の他動詞のように受動態（be looked at）を作れる"
         }
       ]
     },
@@ -164,11 +164,11 @@
       tips: [
         {
           title: "SVOO を絶対にとれない 4 大動詞（explain / suggest / introduce / say）",
-          text: "× He explained me the reason. / × She suggested me a good idea. は典型的な減点ミス！必ず『explain the reason to me』『explain to me that 〜』のように第3文型＋to 人で書く。"
+          text: "× He explained me the reason. / × She suggested me a good idea. は典型的な減点対象。『explain the reason to me』『explain to me that 〜』のように第3文型＋to 人で書く"
         },
         {
           title: "O₂（モノ）が長い that 節・疑問詞節のときは『V + to 人 + モノ』の語順",
-          text: "目的語が長いときは後ろへ回す（エンドウェイトの原則）ため、He explained to me why he couldn't attend the meeting. のように to me を前に置くと非常に自然な英語になる。"
+          text: "目的語が長いときは後ろへ回す（エンドウェイトの原則）ので、He explained to me why he couldn't attend the meeting. のように to me を前に置く"
         }
       ]
     },
@@ -181,7 +181,7 @@
           steps: [
             { text: "①名詞・形容詞型（状態変化・維持・認識）：make / keep / leave / call / name / find / think / consider + O + C。例：Keep the room clean. / We elected him captain." },
             { text: "②to不定詞型（未来の働きかけ）：want / ask / tell / advise / allow / enable / force / encourage / persuade + O + to do。「O が〜するように仕向ける・可能にする」。" },
-            { text: "③原形不定詞・分詞型（使役・知覚）：make / have / let + O + 原形、see / watch / hear / feel + O + 原形 / -ing。O と C が受動関係ならすべて過去分詞（p.p.）に変える！" }
+            { text: "③原形不定詞・分詞型（使役・知覚）：make / have / let + O + 原形、see / watch / hear / feel + O + 原形 / -ing。O と C が受動関係なら過去分詞（p.p.）にする" }
           ]
         }
       ],
@@ -229,7 +229,7 @@
           steps: [
             { text: "基本＋時制の融合：進行形は『be being p.p.』、完了形は『have/has/had been p.p.』、助動詞付きは『助動詞 + be + p.p.』。be動詞の形だけで時制とアスペクトを表現し、末尾は常に過去分詞。" },
             { text: "第4文型（SVOO）の受動態：人を主語にするのが最も自然（I was given a watch.）。モノを主語にするときは人の前に to / for を補う（A watch was given to me.）。ただし buy / write / read などは通常モノだけを主語にする。" },
-            { text: "第5文型（SVOC）の受動態：能動態で to が消えていた使役動詞 make と知覚動詞 see / hear / watch を受動態にすると、必ず『be made to do / be seen to do』と to が復活する！（※let の受動態は通常 be allowed to do に言い換える）。" }
+            { text: "第5文型（SVOC）の受動態：使役動詞 make と知覚動詞 see / hear / watch は受動態にすると『be made to do / be seen to do』と to が復活する（※let の受動態は通常 be allowed to do に言い換える）" }
           ]
         }
       ],
@@ -264,7 +264,7 @@
         },
         {
           title: "must have p.p. の否定は絶対に must not have p.p. にしない！",
-          text: "「〜したはずがない」は必ず cannot have p.p. または couldn't have p.p. を使う。英作文・選択問題ともに最頻出のひっかけポイント。"
+          text: "「〜したはずがない」は cannot have p.p. または couldn't have p.p. を使う。英作文・選択問題ともに頻出のひっかけ"
         }
       ]
     },
@@ -284,7 +284,7 @@
       tips: [
         {
           title: "比較級 + than any other の「other」を忘れない理由",
-          text: "東京は日本に含まれる都市なので、Tokyo is larger than any city in Japan. だと「東京は東京自身より大きい」という矛盾になる！同じグループ内での比較では必ず『other』を入れて自分自身を除外する。"
+          text: "東京は日本の都市なので、Tokyo is larger than any city in Japan. だと「東京は東京自身より大きい」という矛盾になる。同じグループ内の比較では『other』を入れて自分自身を除く"
         },
         {
           title: "最上級につく in と of の使い分け",
@@ -308,7 +308,7 @@
       tips: [
         {
           title: "The 比較級, the 比較級 で語順ミスを防ぐコツ",
-          text: "比較級が修飾する名詞や形容詞も一緒に前へ引きずり出す点に注意！例：「本をたくさん読めば読むほど」→ The more books you read, ...（books を後ろに残さない）。"
+          text: "比較級が修飾する名詞や形容詞も一緒に前へ出す。例：「本をたくさん読めば読むほど」→ The more books you read, ...（books を後ろに残さない）"
         },
         {
           title: "all the 比較級 for 〜 / none the 比較級 for 〜 の訳し方",
@@ -324,7 +324,7 @@
         {
           title: "カンマの後ろの主語 S を借りて態と意味を決める手順",
           steps: [
-            { text: "手順①（能動 vs 受動の判定）：文頭の分詞が V-ing か過去分詞（p.p.）かで迷ったら、カンマの後ろにある『主節の主語 S』を文頭に置いてみる。S が「する」側なら V-ing、「される」側なら過去分詞（Being 省略）！" },
+            { text: "手順①（能動 vs 受動の判定）：文頭の分詞が V-ing か過去分詞（p.p.）かで迷ったら、カンマの後ろの『主節の主語 S』を文頭に置いてみる。S が「する」側なら V-ing、「される」側なら過去分詞（Being 省略）" },
             { text: "手順②（時制のズレ判定）：分詞の出来事が主節の動詞より『前』に起きていれば完了分詞構文『Having + p.p.（受動なら Having been p.p.）』にする。" },
             { text: "手順③（自然な日本語への訳し分け）：まずは「〜して／〜しながら」でつなぎ、前後の関係が原因なら「〜なので」、逆接なら「〜だけれども」、条件なら「もし〜なら」と整える。" }
           ]
@@ -337,7 +337,7 @@
         },
         {
           title: "文末の『, V-ing』は「〜しながら」または「そしてその結果〜した」",
-          text: "The train left Tokyo at 8:00, arriving in Osaka at 10:30. のように文末にカンマ＋V-ing が来たら、前から順に「8時に東京を出て、10時半に大阪に着いた」と連続動作で訳すとスッキリする。"
+          text: "The train left Tokyo at 8:00, arriving in Osaka at 10:30. のように文末にカンマ＋V-ing が来たら、前から順に「8時に東京を出て、10時半に大阪に着いた」と連続動作で訳す"
         }
       ]
     },
@@ -348,9 +348,9 @@
         {
           title: "「後ろの文の完全性チェック」1本勝負",
           steps: [
-            { text: "先行詞が場所（the town / the hotel）や時（the day / the year）であっても、絶対に即決しない！" },
-            { text: "関係詞の後ろの節だけを取り出し、文型（SV / SVC / SVO）が完成しているか確認する。目的語や主語が 1 つ欠けていれば『不完全な文』→ 関係代名詞（which / that）を選ぶ！" },
-            { text: "主語も目的語もすべて揃っていて、先行詞を戻すのに前置詞（in / on / at / for）が必要なら『完全な文』→ 関係副詞（where / when / why）または『前置詞 + which』を選ぶ！" }
+            { text: "先行詞が場所（the town / the hotel）や時（the day / the year）でも、それだけで決めない" },
+            { text: "関係詞の後ろの節だけを取り出し、文型（SV / SVC / SVO）が完成しているか確認する。目的語や主語が 1 つ欠けていれば『不完全な文』→ 関係代名詞（which / that）" },
+            { text: "主語も目的語も揃い、先行詞を戻すのに前置詞（in / on / at / for）が必要なら『完全な文』→ 関係副詞（where / when / why）または『前置詞 + which』" }
           ]
         }
       ],
@@ -361,7 +361,7 @@
         },
         {
           title: "「抽象的な場所」を表す名詞の後ろでも where を使う！",
-          text: "situation（状況）、case（場合）、point（段階・点）、stage（段階）、society（社会）などの後ろに完全な文が続くときは関係副詞 where（＝ in which）を使うのが大学入試の大定番。"
+          text: "situation（状況）、case（場合）、point（段階・点）、stage（段階）、society（社会）などの後ろに完全な文が続くときも関係副詞 where（＝ in which）を使う。大学入試の定番"
         }
       ]
     },
@@ -374,14 +374,14 @@
           steps: [
             { text: "ステップ1（条件節 If 節の時間を決める）：現在の反事実なら『過去形（were）』、過去の反事実なら『had + 過去分詞』。" },
             { text: "ステップ2（帰結節・主節の時間を決める）：現在の結果（now / today がある、または今の状態）なら『would / could / might + 原形』、過去の結果（then / yesterday 等）なら『would / could / might + have + 過去分詞』。" },
-            { text: "ステップ3：条件＝過去（had p.p.）× 結果＝現在（would 原形 + now）の組み合わせがそのまま『混合仮定法』になる！公式を別々に暗記せず、節ごとの時間で組み合わせるだけで全パターンに対応できる。" }
+            { text: "ステップ3：条件＝過去（had p.p.）× 結果＝現在（would 原形 + now）の組み合わせが『混合仮定法』。公式を別々に覚えず、節ごとの時間で組み合わせれば全パターンに対応できる" }
           ]
         }
       ],
       tips: [
         {
           title: "主節の文末の「now / today / still」を見落とさない！",
-          text: "入試の空所補充では If 節に had + p.p. を置いておいて、文末に小さく now を忍ばせる混合仮定法が超頻出。必ず文末まで読み切ってから主節の動詞の形を選ぶ。"
+          text: "入試の空所補充では If 節に had + p.p.、文末に now を置く混合仮定法が頻出。文末まで読んでから主節の動詞の形を選ぶ"
         },
         {
           title: "助動詞 would / could / might のニュアンス使い分け",
@@ -405,7 +405,7 @@
       tips: [
         {
           title: "Had it not been for 〜 の語順ミスに注意！",
-          text: "否定の not を短縮して Hadn't it been for 〜 とするのは誤り（標準文法では非推奨）。必ず『Had it not been for 〜』『Were it not for 〜』と主語 it の後ろに not を置く！"
+          text: "not を短縮した Hadn't it been for 〜 は誤り（標準文法では非推奨）。『Had it not been for 〜』『Were it not for 〜』と主語 it の後ろに not を置く"
         },
         {
           title: "「otherwise ＝ もしそうでなければ」は直前の事実の反対を仮定する",
@@ -420,9 +420,9 @@
         {
           title: "It is 〜 that 削除テスト＆否定語倒置3ステップ",
           steps: [
-            { text: "強調構文チェック：『It is [was] X that Y』から It is [was] と that を消して、X を Y の中に戻したとき完全な 1 文になれば強調構文！「Y したのはほかならぬ X だ」と訳す。" },
+            { text: "強調構文チェック：『It is [was] X that Y』から It is [was] と that を消し、X を Y の中に戻して完全な 1 文になれば強調構文。「Y したのはほかならぬ X だ」と訳す" },
             { text: "否定語倒置の作り方：①否定語・Only 副詞句（Never / Little / Seldom / Rarely / Not only / Not until 〜 / Only then）を文頭へ出す → ②残りの主節をそのまま『疑問文の語順（助動詞/be + S + V）』に変える！" },
-            { text: "Not until 構文の連動：Not until A did S V（A して初めて S は V した）では、倒置を起こすのは until 節の中ではなく『後ろの主節』である点に細心の注意を払う！" }
+            { text: "Not until 構文：Not until A did S V（A して初めて S は V した）では、倒置するのは until 節の中ではなく『後ろの主節』" }
           ]
         }
       ],

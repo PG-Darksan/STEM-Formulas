@@ -3556,7 +3556,7 @@
 
     // 91. 鉄(Ⅱ)・鉄(Ⅲ)イオンの水酸化物と検出反応
     "chemistry-iron-hydroxide-valence": {
-      caption: "Fe²⁺ は緑白色の Fe(OH)₂ を生じ空気中で赤褐色の Fe(OH)₃ へ酸化される。ヘキサシアニド鉄錯塩や KSCN による呈色反応で確実に判別できる。",
+      caption: "Fe²⁺ は緑白色の Fe(OH)₂ を生じ空気中で赤褐色の Fe(OH)₃ へ酸化される。ヘキサシアニド鉄錯塩や KSCN による呈色反応で判別できる",
       shapes: [
         // 左列：Fe²⁺
         ["rect", 16, 18, 190, 34, "green", "green-fill"],

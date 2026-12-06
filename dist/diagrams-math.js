@@ -7058,7 +7058,7 @@
       ]
     },
     "math-jh-average-baseline": {
-      "caption": "仮の平均 x₀ = 70 からの差（+2, −2, +5, −1, +6）の平均 +2 を足すと、元の平均 72 が手早く求まる。",
+      "caption": "仮の平均 x₀ = 70 からの差（+2, −2, +5, −1, +6）の平均 +2 を足すと、元の平均 72 が求まる",
       "shapes": [
         [
           "rect",
@@ -14442,7 +14442,7 @@
       ]
     },
     "math-expansion": {
-      "caption": "乗法公式 (x+a)(x+b) = x² + (a+b)x + ab は、縦 (x+a)・横 (x+b) の長方形を 4 つの面積に分けると一目で見える。",
+      "caption": "乗法公式 (x+a)(x+b) = x² + (a+b)x + ab は、縦 (x+a)・横 (x+b) の長方形を 4 つの面積に分けると分かる",
       "shapes": [
         [
           "rect",
@@ -27214,7 +27214,7 @@
       ]
     },
     "math-at-least-one": {
-      caption: "「少なくとも1つ起こる」は直接数えると場合分けが多いが、全体 1 から余事象 Ā を引けば一発で求まる。",
+      caption: "「少なくとも1つ起こる」は直接数えると場合分けが多いが、全体 1 から余事象 Ā を引けば求まる",
       shapes: [
         ["rect",38,48,344,50,"transparent","green-fill"],
         ["rect",382,48,60,50,"transparent","red-fill"],
@@ -28125,7 +28125,7 @@
       ]
     },
     "math-a-divisibility-tests": {
-      caption: "10ⁿ の余りの規則性から、3・9は各位の和、4・8は下位桁、11は各位の交代和で素早く判定できる。",
+      caption: "10ⁿ の余りの規則性から、3・9は各位の和、4・8は下位桁、11は各位の交代和で判定できる",
       shapes: [
         ["rect",66,36,72,42,"transparent","blue-fill"],
         ["rect",152,36,72,42,"transparent","blue-fill"],
@@ -28869,7 +28869,7 @@
       ]
     },
     "math-common-log-digits": {
-      caption: "常用対数 log₁₀N の整数部分（指標）を見るだけで、大きな数の桁数や極小数の小数首位が直ちに分かる。",
+      caption: "常用対数 log₁₀N の整数部分（指標）から、大きな数の桁数や極小数の小数首位が分かる",
       shapes: [
         ["rect",108,94,66,20,"transparent","purple-fill"],
         ["rect",372,94,66,20,"transparent","green-fill"],
@@ -30697,7 +30697,7 @@
       ]
     },
     "math-infinite-series": {
-      "caption": "初項 a に公比 r（|r| < 1）を掛けた項を無限に足すと、合計は有限値 a/(1−r) にぴったり収束する。",
+      "caption": "初項 a に公比 r（|r| < 1）を掛けた項を無限に足すと、合計は有限値 a/(1−r) に収束する",
       "shapes": [
         [
           "rect",
@@ -33630,7 +33630,7 @@
       ]
     },
     "math-logarithmic-differentiation": {
-      "caption": "両辺の自然対数をとると累乗や積・商が和と定数倍に分解され、xˣ などの微分が容易に求められる。",
+      "caption": "両辺の自然対数をとると累乗や積・商が和と定数倍に分解され、xˣ などの微分が求めやすくなる",
       "shapes": [
         [
           "rect",

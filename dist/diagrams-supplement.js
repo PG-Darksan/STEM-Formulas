@@ -4,7 +4,7 @@
 
   Object.assign(globalThis.FormulaDiagrams, {
     "math-sup-baseline-product": {
-      caption: "2数の平均 N を中心に −a と +a に対称配置すると、積は N² − a² に帰着する。",
+      caption: "2数の平均 N を中心に −a と +a に対称に置くと、積は N² − a² になる",
       shapes: [
         ["text", 240, 20, "基準数 N を中心とした和と差の積", "green", 14, "center"],
         ["line", 40, 95, 440, 95, "muted"],
@@ -25,7 +25,7 @@
     },
 
     "math-sup-square-ending-5": {
-      caption: "10a+5 の2乗は、上位に a(a+1) を置き、下2桁に 25 を付けるだけ。",
+      caption: "10a+5 の2乗は、上位に a(a+1) を置き、下2桁に 25 を付けるだけ",
       shapes: [
         ["text", 240, 20, "末尾が5の整数の二乗：(10a + 5)²", "green", 14, "center"],
         ["rect", 50, 46, 150, 56, "blue", "blue-fill"],
@@ -46,7 +46,7 @@
     },
 
     "math-sup-reciprocal-quartic": {
-      caption: "左右対称の4次方程式は x² で割って t = x + 1/x と置くと2次方程式に落ちる。",
+      caption: "左右対称の4次方程式は x² で割って t = x + 1/x と置くと2次方程式になる",
       shapes: [
         ["text", 240, 18, "相反型四次方程式の次数下げ", "green", 13, "center"],
         ["rect", 35, 36, 410, 38, "blue", "blue-fill"],
@@ -64,7 +64,7 @@
     },
 
     "math-sup-even-odd-coeffs": {
-      caption: "P(1) と P(−1) を足し引きすると、奇数次または偶数次の項が互いに打ち消し合う。",
+      caption: "P(1) と P(−1) を足し引きすると、奇数次または偶数次の項が打ち消し合う",
       shapes: [
         ["text", 240, 18, "P(1) と P(−1) による偶数次・奇数次係数和の抽出", "green", 13, "center"],
         ["rect", 30, 38, 420, 34, "blue", "blue-fill"],
@@ -83,7 +83,7 @@
     },
 
     "math-sup-last-digit-cycle": {
-      caption: "7ⁿ の1の位は 7 → 9 → 3 → 1 の周期4で循環する。指数を4で割った余りで即決定。",
+      caption: "7ⁿ の1の位は 7 → 9 → 3 → 1 の周期4で循環する。指数を4で割った余りで決まる",
       shapes: [
         ["text", 240, 18, "累乗の1の位の周期（例：7ⁿ mod 10）", "green", 13, "center"],
         ["circle", 150, 108, 52, "dim", "transparent"],
@@ -107,7 +107,7 @@
     },
 
     "math-sup-bezout-identity": {
-      caption: "ユークリッドの互除法を逆戻り代入すると、最大公約数 d を as + bt の形に表せる。",
+      caption: "ユークリッドの互除法を逆戻り代入すると、最大公約数 d を as + bt の形に表せる",
       shapes: [
         ["text", 240, 18, "ベズーの等式：as + bt = gcd(a, b)", "green", 13, "center"],
         ["rect", 26, 40, 194, 118, "blue", "blue-fill"],
@@ -128,7 +128,7 @@
     },
 
     "math-sup-crt": {
-      caption: "互いに素な法 m₁, m₂, m₃ の連立合同式は、各成分が他の法で0になる直交基底の和で構成できる。",
+      caption: "互いに素な法 m₁, m₂, m₃ の連立合同式の解は、各成分が他の法で0になる直交基底の和で作れる",
       shapes: [
         ["text", 240, 18, "中国剰余定理（CRT）：連立合同式の構成", "green", 13, "center"],
         ["rect", 22, 42, 134, 44, "blue", "blue-fill"],
@@ -151,7 +151,7 @@
     },
 
     "math-sup-euler-theorem": {
-      caption: "φ(m) は 1〜m のうち m と互いに素な数の個数。合成数の法でも a^φ(m) ≡ 1 (mod m) が成り立つ。",
+      caption: "φ(m) は 1〜m のうち m と互いに素な数の個数。合成数の法でも a^φ(m) ≡ 1 (mod m) が成り立つ",
       shapes: [
         ["text", 240, 18, "オイラーの定理とトーシェント関数 φ(m)", "green", 13, "center"],
         ["rect", 28, 42, 202, 74, "blue", "blue-fill"],
@@ -170,7 +170,7 @@
     },
 
     "math-sup-percent-point": {
-      caption: "40% → 50% の変化は、差で見ると +10 ポイント、40% を基準にした相対変化率では +25% となる。",
+      caption: "40% → 50% の変化は、差で見ると +10 ポイント、40% を基準にした相対変化率では +25%",
       shapes: [
         ["text", 240, 18, "パーセントポイント（差）と相対変化率（比）", "green", 13, "center"],
         ["rect", 50, 96, 90, 80, "blue", "blue-fill"],
@@ -191,7 +191,7 @@
     },
 
     "math-sup-reflection-shortest": {
-      caption: "点 B を直線に関して反転した B' を作ると、PB = PB' より折れ線 AP+PB は直線 AB' で最短になる。",
+      caption: "点 B を直線に関して反転した B' を作ると、PB = PB' より折れ線 AP+PB は直線 AB' で最短になる",
       shapes: [
         ["text", 240, 16, "対称移動による折れ線の最短距離 AP + PB ≧ AB'", "green", 13, "center"],
         ["line", 36, 130, 444, 130, "muted"],
@@ -212,7 +212,7 @@
     },
 
     "math-sup-shoelace-area": {
-      caption: "頂点を周に沿って並べ、斜め右下の積の和から斜め左下の積の和を引いて2で割る。",
+      caption: "頂点を周に沿って並べ、斜め右下の積の和から斜め左下の積の和を引いて2で割る",
       shapes: [
         ["text", 240, 18, "靴ひも公式：頂点座標だけで多角形の面積を求める", "green", 13, "center"],
         ["path", "M 50 175 L 170 175 L 170 115 L 80 85 Z", "green", "green-fill"],
@@ -241,7 +241,7 @@
     },
 
     "math-sup-hobson-quad-area": {
-      caption: "4辺 a, b, c, d と2本の対角線 p, q から、内角を使わずに凸四角形の面積を直接算出できる。",
+      caption: "4辺 a, b, c, d と2本の対角線 p, q から、内角を使わずに凸四角形の面積を直接求められる",
       shapes: [
         ["text", 240, 18, "ホブソン形：四辺と対角線による四角形の面積", "green", 13, "center"],
         ["path", "M 65 165 L 205 170 L 225 75 L 95 55 Z", "blue", "blue-fill"],
@@ -262,7 +262,7 @@
     },
 
     "math-sup-parameshvara": {
-      caption: "円に内接する四角形では、4辺から対角線 AC, BD と外接円半径 R が一意に決まる。",
+      caption: "円に内接する四角形では、4辺から対角線 AC, BD と外接円半径 R が一意に決まる",
       shapes: [
         ["text", 240, 16, "パラメーシュヴァラの公式（内接四角形と外接円）", "green", 13, "center"],
         ["circle", 135, 116, 72, "blue", "transparent"],
@@ -285,7 +285,7 @@
     },
 
     "math-sup-doubling-time": {
-      caption: "複利成長 (1+r)^t が 2 に達する期数は t = ln 2 / ln(1+r)。毎期5%増なら約14.21期。",
+      caption: "複利成長 (1+r)^t が 2 に達する期数は t = ln 2 / ln(1+r)。毎期5%増なら約14.21期",
       shapes: [
         ["text", 240, 18, "複利の倍増期間：t = ln 2 / ln(1 + r)", "green", 13, "center"],
         ["arrow", 50, 180, 420, 180, "muted"],
@@ -306,7 +306,7 @@
     },
 
     "math-sup-arithmetico-geometric": {
-      caption: "和 S に公比 r を掛けて1項右へずらして引くと、中央が単純な等比数列の和になる。",
+      caption: "和 S に公比 r を掛けて1項右へずらして引くと、中央が単純な等比数列の和になる",
       shapes: [
         ["text", 240, 18, "等差×等比型の和：r 倍してずらして引く", "green", 13, "center"],
         ["rect", 26, 40, 428, 34, "blue", "blue-fill"],
@@ -321,7 +321,7 @@
     },
 
     "math-sup-indicator-linearity": {
-      caption: "該当すれば1・しなければ0の指示変数の和で表すと、独立性の有無に関係なく期待値は確率の和になる。",
+      caption: "該当すれば1・しなければ0の指示変数の和で表すと、独立かどうかに関係なく期待値は確率の和になる",
       shapes: [
         ["text", 240, 18, "指示変数と期待値の線形性 E(ΣIₖ) = ΣP(Aₖ)", "green", 13, "center"],
         ["rect", 34, 46, 114, 52, "blue", "blue-fill"],
@@ -343,7 +343,7 @@
     },
 
     "math-sup-covariance-var-sum": {
-      caption: "和・差の分散には交差項 ±2Cov(X, Y) が現れる。独立なら Cov = 0 で和も差も分散は足し算になる。",
+      caption: "和・差の分散には交差項 ±2Cov(X, Y) が現れる。独立なら Cov = 0 で和も差も分散は足し算になる",
       shapes: [
         ["text", 240, 18, "共分散と和・差の分散", "green", 13, "center"],
         ["rect", 40, 42, 400, 38, "blue", "blue-fill"],
@@ -360,7 +360,7 @@
     },
 
     "math-sup-hypergeometric": {
-      caption: "N個（当たりK個・はずれN−K個）から非復元でn個引くとき、当たりk個の確率が超幾何分布。",
+      caption: "N個（当たりK個・はずれN−K個）から非復元でn個引くとき、当たりk個の確率が超幾何分布",
       shapes: [
         ["text", 240, 18, "超幾何分布（有限母集団からの非復元抽出）", "green", 13, "center"],
         ["rect", 30, 46, 174, 88, "blue", "blue-fill"],
@@ -383,7 +383,7 @@
     },
 
     "math-sup-fpc": {
-      caption: "非復元抽出では標本サイズ n が母集団 N に近づくほど不確かさが減り、n = N で分散は 0 になる。",
+      caption: "非復元抽出では標本サイズ n が母集団 N に近づくほど不確かさが減り、n = N で分散は 0 になる",
       shapes: [
         ["text", 240, 18, "有限母集団補正係数 (N − n) / (N − 1)", "green", 13, "center"],
         ["arrow", 56, 174, 420, 174, "muted"],
@@ -402,7 +402,7 @@
     },
 
     "math-sup-continuity-correction": {
-      caption: "離散的な棒 k は区間 [k−0.5, k+0.5] を占めるため、正規近似の端点を ±0.5 広げる。",
+      caption: "離散的な棒 k は区間 [k−0.5, k+0.5] を占めるので、正規近似の端点を ±0.5 広げる",
       shapes: [
         ["text", 240, 18, "連続補正：P(a ≦ X ≦ b) ≈ P(a−0.5 ≦ Y ≦ b+0.5)", "green", 13, "center"],
         ["line", 40, 168, 440, 168, "muted"],
@@ -422,7 +422,7 @@
     },
 
     "math-sup-pvalue-errors": {
-      caption: "帰無仮説 H₀ の真偽と判定の2×2表で、第1種の誤り（α）と第2種の誤り（β）を区別する。",
+      caption: "帰無仮説 H₀ の真偽と判定の2×2表で、第1種の誤り（α）と第2種の誤り（β）を区別する",
       shapes: [
         ["text", 240, 18, "仮説検定の判定と2種類の誤り", "green", 13, "center"],
         ["text", 216, 44, "現実：H₀ が真", "blue", 12, "center"],
@@ -445,7 +445,7 @@
     },
 
     "math-sup-t-confidence-interval": {
-      caption: "母標準偏差が未知のときは自由度 n−1 の t 分布（裾がやや広い）を使い X̄ ± t* S/√n を作る。",
+      caption: "母標準偏差が未知のときは自由度 n−1 の t 分布（裾がやや広い）で X̄ ± t* S/√n を作る",
       shapes: [
         ["text", 240, 18, "母平均の t 信頼区間（自由度 n − 1）", "green", 13, "center"],
         ["line", 40, 158, 440, 158, "muted"],
@@ -464,7 +464,7 @@
     },
 
     "math-sup-linear-approx": {
-      caption: "x = a の十分近くでは、曲線 y = f(x) を接線 y = f(a) + f'(a)(x − a) で近似できる。",
+      caption: "x = a の十分近くでは、曲線 y = f(x) を接線 y = f(a) + f'(a)(x − a) で近似できる",
       shapes: [
         ["text", 240, 18, "接線による1次近似：f(a + h) ≈ f(a) + f'(a)h", "green", 13, "center"],
         ["arrow", 50, 184, 430, 184, "muted"],
@@ -486,7 +486,7 @@
     },
 
     "math-sup-simpson-rule": {
-      caption: "両端 a, b と中点 m の3点を通る放物線で近似する。重み比 1 : 4 : 1 で3次以下は厳密一致。",
+      caption: "両端 a, b と中点 m の3点を通る放物線で近似する。重み比 1 : 4 : 1 で3次以下は厳密一致",
       shapes: [
         ["text", 240, 18, "シンプソンの公式（重み 1 : 4 : 1）", "green", 13, "center"],
         ["line", 56, 166, 424, 166, "muted"],
@@ -506,7 +506,7 @@
     },
 
     "math-sup-lhopital": {
-      caption: "0/0 または ∞/∞ の不定形を確認してから、分子・分母をそれぞれ微分した比の極限を取る。",
+      caption: "0/0 または ∞/∞ の不定形を確かめてから、分子・分母をそれぞれ微分した比の極限を取る",
       shapes: [
         ["text", 240, 18, "ロピタルの定理の手順と必須条件［発展］", "green", 13, "center"],
         ["rect", 24, 48, 126, 68, "amber", "amber-fill"],
@@ -527,7 +527,7 @@
     },
 
     "math-sup-leibniz-integral": {
-      caption: "上下端の移動による寄与（端点の値×端点の微分）と、内部の被積分関数の変化（偏微分の積分）の和。",
+      caption: "上下端の移動による寄与（端点の値×端点の微分）と、内部の被積分関数の変化（偏微分の積分）の和",
       shapes: [
         ["text", 240, 18, "ライプニッツの積分則：3つの変化寄与", "green", 13, "center"],
         ["rect", 34, 40, 412, 34, "blue", "blue-fill"],
@@ -549,7 +549,7 @@
     },
 
     "physics-sup-harmonic-avg-speed": {
-      caption: "同じ距離 L の往復では遅い側の所要時間が長くなるため、平均の速さは算術平均より小さい調和平均になる。",
+      caption: "同じ距離 L の往復では遅い側の所要時間が長いため、平均の速さは算術平均より小さい調和平均になる",
       shapes: [
         ["text", 240, 18, "等距離往復の平均の速さ（調和平均）", "blue", 13, "center"],
         ["circle", 70, 82, 7, "green", "green"],
@@ -567,7 +567,7 @@
     },
 
     "physics-sup-parallel-resistors": {
-      caption: "2本の抵抗が並列のとき合成抵抗は和分の積 R₁R₂/(R₁+R₂)。必ず元のどちらよりも小さくなる。",
+      caption: "2本の抵抗が並列のとき合成抵抗は和分の積 R₁R₂/(R₁+R₂)。必ず元のどちらよりも小さい",
       shapes: [
         ["text", 240, 18, "抵抗2本の並列合成（和分の積）", "blue", 13, "center"],
         ["line", 40, 108, 100, 108, "text"],
@@ -590,7 +590,7 @@
     },
 
     "physics-sup-voltage-divider": {
-      caption: "直列抵抗には同じ電流が流れるため、全電圧 V は抵抗の比 R₁ : R₂ に比例して分配される。",
+      caption: "直列抵抗には同じ電流が流れるので、全電圧 V は抵抗の比 R₁ : R₂ で分配される",
       shapes: [
         ["text", 240, 18, "直列抵抗の分圧公式（電圧の抵抗比配分）", "blue", 13, "center"],
         ["line", 36, 94, 88, 94, "text"],
@@ -609,7 +609,7 @@
     },
 
     "physics-sup-continuity-equation": {
-      caption: "非圧縮性の定常流では体積流量 Q = Av が一定。管が細いほど流速 v が速くなる。",
+      caption: "非圧縮性の定常流では体積流量 Q = Av が一定。管が細いほど流速 v が速い",
       shapes: [
         ["text", 240, 18, "体積流量と連続の式：Q = A₁v₁ = A₂v₂", "blue", 13, "center"],
         ["path", "M 40 52 L 190 52 L 260 82 L 430 82", "blue", "transparent"],
@@ -627,7 +627,7 @@
     },
 
     "physics-sup-bernoulli": {
-      caption: "同じ流線上では静圧 p・動圧 (1/2)ρv²・位置圧 ρgh の和が一定。速い場所ほど静圧が下がる。",
+      caption: "同じ流線上では静圧 p・動圧 (1/2)ρv²・位置圧 ρgh の和が一定。速い場所ほど静圧が下がる",
       shapes: [
         ["text", 240, 18, "ベルヌーイの定理：p + (1/2)ρv² + ρgh = 一定", "blue", 13, "center"],
         ["path", "M 36 108 L 160 108 L 220 74 L 444 74", "blue", "transparent"],
@@ -645,7 +645,7 @@
     },
 
     "chemistry-sup-mass-percent-mix": {
-      caption: "2つの溶液の混合濃度は、各溶液の質量 m₁, m₂ で重み付けした加重平均になる。",
+      caption: "2つの溶液の混合濃度は、各溶液の質量 m₁, m₂ で重み付けした加重平均",
       shapes: [
         ["text", 240, 18, "質量パーセント濃度の混合（加重平均）", "purple", 13, "center"],
         ["rect", 26, 46, 118, 70, "blue", "blue-fill"],
@@ -668,7 +668,7 @@
     },
 
     "chemistry-sup-activity-gibbs-q": {
-      caption: "反応商 Q と平衡定数 K の大小関係が Δ_rG の符号を決め、反応の自発的な進行方向を定める。",
+      caption: "反応商 Q と平衡定数 K の大小関係が Δ_rG の符号を決め、反応の自発的な進行方向を定める",
       shapes: [
         ["text", 240, 18, "反応商 Q・平衡定数 K とギブズ自由エネルギー", "purple", 13, "center"],
         ["line", 44, 108, 436, 108, "muted"],
@@ -689,7 +689,7 @@
     },
 
     "chemistry-sup-nernst": {
-      caption: "生成物側の濃度が増して Q が大きくなるほど起電力 E は下がり、Q = K で E = 0（放電終了）になる。",
+      caption: "生成物側の濃度が増して Q が大きくなるほど起電力 E は下がり、Q = K で E = 0（放電終了）になる",
       shapes: [
         ["text", 240, 18, "ネルンストの式：起電力 E と log₁₀ Q の関係（25 ℃）", "purple", 13, "center"],
         ["arrow", 58, 172, 424, 172, "muted"],
@@ -709,7 +709,7 @@
     },
 
     "chemistry-sup-dilute-strong-acid-ph": {
-      caption: "強酸の濃度 c が 10⁻⁷ mol/L 以下になると水の自己電離が支配的になり、pH は 7 未満に漸近する。",
+      caption: "強酸の濃度 c が 10⁻⁷ mol/L 以下になると水の自己電離が支配的になり、pH は 7 未満に漸近する",
       shapes: [
         ["text", 240, 18, "極希薄強酸の pH（水の自己電離を考慮）", "purple", 13, "center"],
         ["arrow", 60, 178, 420, 178, "muted"],
@@ -728,7 +728,7 @@
     },
 
     "biology-sup-ecological-pyramids": {
-      caption: "現存量ピラミッドは水域で逆転し得るが、エネルギー生産量のピラミッドは常に正立する。",
+      caption: "現存量ピラミッドは水域で逆転し得るが、エネルギー生産量のピラミッドは常に正立する",
       shapes: [
         ["text", 240, 18, "3種の生態系ピラミッドと水域の逆転現象", "green", 13, "center"],
         ["text", 126, 44, "水域の現存量（逆転例）", "amber", 12, "center"],
@@ -750,7 +750,7 @@
     },
 
     "biology-sup-chapman-estimator": {
-      caption: "初回標識 M・再捕総数 C・再捕標識 R にそれぞれ +1 して計算するチャップマン補正で過大推定を抑える。",
+      caption: "初回標識 M・再捕総数 C・再捕標識 R にそれぞれ +1 して計算するチャップマン補正で過大推定を抑える",
       shapes: [
         ["text", 240, 18, "標識再捕法のチャップマン補正", "green", 13, "center"],
         ["rect", 26, 46, 130, 74, "blue", "blue-fill"],
@@ -773,7 +773,7 @@
     },
 
     "earth-sup-parallax-parsec": {
-      caption: "地球の公転軌道半径 1 au を張る角度が年周視差 p。p = 1″ となる距離が 1 パーセク（約 3.26 光年）。",
+      caption: "地球の公転軌道半径 1 au を張る角度が年周視差 p。p = 1″ となる距離が 1 パーセク（約 3.26 光年）",
       shapes: [
         ["text", 240, 18, "年周視差 p とパーセク：d [pc] = 1 / p [″]", "amber", 13, "center"],
         ["circle", 90, 114, 14, "amber", "amber-fill"],
@@ -796,7 +796,7 @@
     },
 
     "earth-sup-distance-modulus": {
-      caption: "見かけの等級 m と距離 10 pc 基準の絶対等級 M の差（距離指数）が 5 増えるごとに距離は 10 倍になる。",
+      caption: "見かけの等級 m と距離 10 pc 基準の絶対等級 M の差（距離指数）が 5 増えるごとに距離は 10 倍になる",
       shapes: [
         ["text", 240, 18, "距離指数：m − M = 5 log₁₀(d / 10 pc)", "amber", 13, "center"],
         ["line", 44, 116, 436, 116, "muted"],
@@ -819,7 +819,7 @@
     },
 
     "geo-sup-population-change": {
-      caption: "総人口増減は、出生−死亡の「自然増減」と、転入−転出の「社会増減」の和で構成される。",
+      caption: "総人口増減は、出生−死亡の「自然増減」と、転入−転出の「社会増減」の和",
       shapes: [
         ["text", 240, 18, "総人口増減 ＝ 自然増減 ＋ 社会増減", "lime", 13, "center"],
         ["rect", 24, 46, 188, 72, "rose", "rose-fill"],
@@ -840,7 +840,7 @@
     },
 
     "geo-sup-food-self-sufficiency": {
-      caption: "食料自給率は輸入飼料分の国産畜産物を控除するため、食料国産率より低くなる（2025年度概算）。",
+      caption: "食料自給率は輸入飼料分の国産畜産物を控除するため、食料国産率より低くなる（2025年度概算）",
       shapes: [
         ["text", 240, 18, "日本の食料自給率と食料国産率（2025年度概算）", "lime", 13, "center"],
         ["text", 120, 46, "供給熱量（カロリー）ベース", "amber", 12, "center"],

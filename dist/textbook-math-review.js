@@ -74,7 +74,7 @@
       title: "Σ記号の性質（線形性と定数の和）",
       formula: tex`\sum_{k=1}^{n}(p a_k + q b_k) = p\sum_{k=1}^{n}a_k + q\sum_{k=1}^{n}b_k,\quad \sum_{k=1}^{n} c = nc`,
       summary: "和の記号 Σ は和・差と定数倍に分解でき、定数 c を n 回足した和は nc になる。",
-      conditions: "p, q, c は添字 k に無関係な定数、n は自然数。積や商にはそのまま分けられない点に注意する。",
+      conditions: "p, q, c は添字 k に無関係な定数、n は自然数。積や商にはそのまま分けられない",
       steps: [
         {
           text: "Σ の定義に従って k = 1 から n まで展開し、aₖ の項と bₖ の項をそれぞれ集める。",
@@ -85,7 +85,7 @@
           math: tex`\sum_{k=1}^{n}(p a_k + q b_k) = p\sum_{k=1}^{n}a_k + q\sum_{k=1}^{n}b_k`
         },
         {
-          text: "一般項が定数 c のときは c を n 個加えることになるため nc となる。",
+          text: "一般項が定数 c のときは c を n 個加えるので nc",
           math: tex`\sum_{k=1}^{n} c = \underbrace{c + c + \cdots + c}_{n\text{個}} = nc`
         }
       ],
@@ -147,7 +147,7 @@
           math: tex`\left(1 - \frac{1}{2}\right) + \left(\frac{1}{2} - \frac{1}{3}\right) + \cdots + \left(\frac{1}{n} - \frac{1}{n+1}\right) = 1 - \frac{1}{n+1}`
         },
         {
-          text: "f(k) − f(k+2) のように 2 つ離れた差の場合は、先頭 2 項と末尾 2 項が残る点に注意する。",
+          text: "f(k) − f(k+2) のように 2 つ離れた差では、先頭 2 項と末尾 2 項が残る",
           math: tex`\sum_{k=1}^{n}\bigl(f(k) - f(k+2)\bigr) = f(1) + f(2) - f(n+1) - f(n+2)`
         }
       ],
@@ -584,7 +584,7 @@
           math: tex`\bar{X} - z_{\alpha/2}\frac{\sigma}{\sqrt{n}} \le m \le \bar{X} + z_{\alpha/2}\frac{\sigma}{\sqrt{n}}`
         },
         {
-          text: "信頼度 95% では z = 1.96、99% では z = 2.58 を代入する。信頼区間の幅を半分にするには標本数 n を 4 倍にする必要がある。",
+          text: "信頼度 95% では z = 1.96、99% では z = 2.58 を代入する。信頼区間の幅を半分にするには標本数 n を 4 倍にする",
           math: tex`\text{幅 } L = 2 z_{\alpha/2}\frac{\sigma}{\sqrt{n}}`
         }
       ],
@@ -737,7 +737,7 @@
           math: tex`Q(a, b) = \sum_{i=1}^{n}(y_i - ax_i - b)^2`
         },
         {
-          text: "b について平方完成すると、最小化のためには b = ȳ − a x̄（すなわち直線が (x̄, ȳ) を通ること）が必要になる。",
+          text: "b について平方完成すると、最小化には b = ȳ − a x̄（直線が (x̄, ȳ) を通ること）が必要",
           math: tex`b = \bar{y} - a\bar{x}`
         },
         {
