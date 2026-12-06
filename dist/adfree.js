@@ -1,6 +1,6 @@
 "use strict";
 // 広告非表示（HisatorNotebook の利用者 ID）
-// 雑学Webアプリ（https://pg-darksan.github.io/Trivia/）の license.js と同じ判定・同じ保存キーを使う。
+// 雑学Webアプリ（https://trivia.hisator-notebook.com/）の license.js と同じ判定・同じ保存キーを使う。
 // どちらのページで登録しても同じブラウザなら両方の広告が消える（同じオリジンのため保存領域を共有）。
 //   GET https://api.hisator-notebook.com/adfree?uid=… → { adFree, plan }（広告非表示にできるかとプラン名のみ）
 //   ・Pro / Max、または Free でもログイン済みのアカウントなら広告（ヘッダーの広告アイコン・30分ごとの広告）を非表示

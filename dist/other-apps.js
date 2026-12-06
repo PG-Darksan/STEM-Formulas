@@ -52,7 +52,7 @@
       ],
       primaryAction: {
         label: "雑学Webアプリを開く",
-        url: "https://pg-darksan.github.io/Trivia/",
+        url: "https://trivia.hisator-notebook.com/",
         isMicrosoftStore: false
       },
       secondaryAction: null
