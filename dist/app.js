@@ -187,12 +187,16 @@
   function buildCatalog() {
     const formulas = (globalThis.FormulaData || []).map((f) => ({ ...f, kind: "formula" }));
     const terms = (globalThis.FormulaTerms || []).map((t) => ({ ...t, kind: "term" }));
+    const concepts = (globalThis.ConceptGuides && Array.isArray(globalThis.ConceptGuides.list))
+      ? globalThis.ConceptGuides.list.map((c) => ({ ...c, kind: "concept" }))
+      : [];
     const guides = globalThis.FormulaGuides || {};
     const diagrams = globalThis.FormulaDiagrams || {};
     const byId = new Map();
 
     for (const f of formulas) byId.set(f.id, f);
     for (const t of terms) byId.set(t.id, t);
+    for (const c of concepts) byId.set(c.id, c);
 
     // 用語の related 逆引き（公式 -> 関連用語）
     const relatedTermsByFormula = new Map();
@@ -222,7 +226,7 @@
     });
 
     // 検索用テキストを事前構築
-    for (const item of [...formulas, ...terms]) {
+    for (const item of [...formulas, ...terms, ...concepts]) {
       const guide = guides[item.id];
       const parts = [
         item.title,
@@ -232,8 +236,11 @@
         item.keywords || "",
         item.summary || "",
         item.formula || "",
+        item.symbol || "",
+        item.quickRule || "",
         item.definition || "",
-        item.conditions || ""
+        item.conditions || "",
+        ...(Array.isArray(item.units) ? item.units : [])
       ];
       if (guide) {
         if (guide.primaryTitle) parts.push(guide.primaryTitle);
@@ -248,7 +255,7 @@
       item._searchHay = normalizeSearch(parts.join(" "));
     }
 
-    return { formulas, terms, guides, diagrams, byId, relatedTermsByFormula, chapters };
+    return { formulas, terms, concepts, guides, diagrams, byId, relatedTermsByFormula, chapters };
   }
 
   // ==================== アプリ状態 ====================
@@ -263,6 +270,7 @@
     search: "",
     detailId: null,
     renderedDetailId: null,
+    pendingAutoplayVideo: false,
     savedListScrollY: null,
     pendingRestoreScrollY: null,
     openGroups: new Set(),
@@ -458,6 +466,7 @@
       state.savedListScrollY = window.scrollY;
     }
     state.pendingRestoreScrollY = null;
+    state.pendingAutoplayVideo = Boolean(options && options.autoplayVideo);
     state.detailId = id;
 
     const historyState = {
@@ -482,6 +491,9 @@
   }
 
   function closeDetail(fromPopState) {
+    if (globalThis.DerivationVideoPlayer) {
+      globalThis.DerivationVideoPlayer.stopAll();
+    }
     const page = document.getElementById("detail-page");
     const closedId = state.detailId;
     const wasOpen = Boolean((page && !page.hidden) || document.body.classList.contains("is-detail-page"));
@@ -490,6 +502,7 @@
     if (page) page.hidden = true;
     document.body.classList.remove("is-detail-page");
     state.renderedDetailId = null;
+    state.pendingAutoplayVideo = false;
 
     if (wasOpen) {
       state.savedListScrollY = null;
@@ -1133,7 +1146,9 @@
     footer.className = "card-footer-meta";
     const guide = catalog.guides[item.id];
     const methodCount = guide && Array.isArray(guide.methods) ? 1 + guide.methods.length : 1;
-    const ctaText = item.kind === "formula" ? (methodCount > 1 ? `導出 ${methodCount}通り →` : "詳細・例題 →") : "定義・具体例 →";
+    const ctaText = item.kind === "formula"
+      ? (methodCount > 1 ? `▶ 動画・導出 ${methodCount}通り →` : "▶ 動画・詳細 →")
+      : "▶ 解説・定義 →";
     footer.innerHTML = `
       <span class="card-footer-unit">${escapeHtml(unitName)}</span>
       <span class="card-footer-cta">${ctaText}</span>
@@ -1260,7 +1275,33 @@
 
     main.innerHTML = "";
 
+    // 検索語があるとき、一致する「最初の概念・記号ガイド」（Σの計算の仕方など）を上部に案内
+    const matchedConcepts = [];
+    if (!isTerms && !state.savedOnly && !state.studyMask && state.search.trim() && Array.isArray(catalog.concepts)) {
+      const tokens = normalizeSearch(state.search).trim().split(/\s+/).filter(Boolean);
+      for (const c of catalog.concepts) {
+        if (state.subject !== "all" && c.subject !== state.subject) continue;
+        if (tokens.every((t) => (c._searchHay || "").includes(t))) {
+          matchedConcepts.push(c);
+        }
+      }
+      if (matchedConcepts.length > 0) {
+        const searchConceptBox = document.createElement("div");
+        searchConceptBox.className = "concept-search-strip";
+        const heading = document.createElement("div");
+        heading.className = "concept-search-heading";
+        heading.textContent = `一致する概念・記号ガイド（${matchedConcepts.length}件）`;
+        searchConceptBox.appendChild(heading);
+        searchConceptBox.appendChild(createUnitConceptBanner(matchedConcepts));
+        main.appendChild(searchConceptBox);
+      }
+    }
+
     if (items.length === 0) {
+      if (matchedConcepts.length > 0) {
+        state.lastRenderedIds = [];
+        return;
+      }
       const empty = document.createElement("div");
       empty.className = "empty-state";
       const p = document.createElement("p");
@@ -1747,9 +1788,58 @@
     return `<span class="group-mastery-badge${allDone ? " is-complete" : ""}" title="習得済み ${masteredCount} / ${items.length}件">✓ ${allDone ? "完了" : `${masteredCount}/${items.length}`}</span>`;
   }
 
+  // 単元の先頭に表示する「まずはここから（最初の概念・記号ガイド）」カード
+  function createUnitConceptBanner(concepts) {
+    const wrap = document.createElement("div");
+    wrap.className = "concept-banner-list";
+    for (const c of concepts) {
+      const card = document.createElement("div");
+      card.className = "concept-banner-card";
+      card.dataset.conceptSubject = c.subject;
+
+      const main = document.createElement("div");
+      main.className = "concept-banner-main";
+      main.innerHTML = `
+        <div class="concept-banner-top">
+          <span class="concept-banner-badge">${escapeHtml(c.badge || "まずはここから")}</span>
+          <span class="concept-banner-kind">概念・記号ガイド</span>
+        </div>
+        <h4 class="concept-banner-title">${escapeHtml(c.title)}</h4>
+        <p class="concept-banner-rule">${escapeHtml(c.quickRule || c.summary || "")}</p>
+      `;
+
+      const actions = document.createElement("div");
+      actions.className = "concept-banner-actions";
+
+      const videoBtn = document.createElement("button");
+      videoBtn.type = "button";
+      videoBtn.className = "btn btn-sm concept-banner-video-btn";
+      videoBtn.innerHTML = `<span aria-hidden="true">▶</span> 解説動画を見る`;
+      videoBtn.addEventListener("click", () => openDetail(c.id, { autoplayVideo: true }));
+
+      const readBtn = document.createElement("button");
+      readBtn.type = "button";
+      readBtn.className = "btn btn-sm btn-ghost concept-banner-read-btn";
+      readBtn.textContent = "計算の仕方を読む →";
+      readBtn.addEventListener("click", () => openDetail(c.id));
+
+      actions.append(videoBtn, readBtn);
+      card.append(main, actions);
+      wrap.appendChild(card);
+    }
+    return wrap;
+  }
+
+  function getUnitConcepts(subject, unit, course) {
+    if (state.view !== "formulas" || state.savedOnly || state.studyMask) return [];
+    if (!globalThis.ConceptGuides || typeof globalThis.ConceptGuides.findForUnit !== "function") return [];
+    return globalThis.ConceptGuides.findForUnit(subject, unit, course);
+  }
+
   function createSubGroupSection(grp, sub, snapshot) {
     const stateKey = subGroupStateKey(grp, sub);
     const isOpen = state.openGroups.has(stateKey);
+    const unitConcepts = getUnitConcepts(sub.subject, sub.unit, sub.course);
 
     const sec = document.createElement("section");
     sec.className = "subgroup-section";
@@ -1761,6 +1851,9 @@
 
     const preview = sub.items.slice(0, 4).map((it) => it.title).join("・") + (sub.items.length > 4 ? " ほか" : "");
     const masteryBadge = formatMasteryBadge(sub.items, snapshot);
+    const conceptPill = unitConcepts.length > 0
+      ? `<span class="subgroup-concept-tag" title="単元の最初に読む概念・記号ガイド付き">概念ガイド</span>`
+      : "";
     toggleBtn.innerHTML = `
       <span class="subgroup-main">
         <span class="group-chevron" aria-hidden="true">▸</span>
@@ -1768,6 +1861,7 @@
           <span class="subgroup-label-row">
             <span class="subgroup-label">${escapeHtml(sub.label)}</span>
             ${sub.tag ? `<span class="subgroup-tag">${escapeHtml(sub.tag)}</span>` : ""}
+            ${conceptPill}
           </span>
           <span class="subgroup-preview">${escapeHtml(preview)}</span>
         </span>
@@ -1800,14 +1894,20 @@
     const panel = document.createElement("div");
     panel.className = "subgroup-panel";
     panel.hidden = !isOpen;
-    if (isOpen) panel.appendChild(createCardsGrid(sub.items, snapshot, stateKey));
+    function fillSubPanel() {
+      panel.innerHTML = "";
+      if (unitConcepts.length > 0) {
+        panel.appendChild(createUnitConceptBanner(unitConcepts));
+      }
+      panel.appendChild(createCardsGrid(sub.items, snapshot, stateKey));
+    }
+    if (isOpen) fillSubPanel();
 
     toggleBtn.addEventListener("click", () => {
       const nowOpen = !state.openGroups.has(stateKey);
       if (nowOpen) {
         state.openGroups.add(stateKey);
-        panel.innerHTML = "";
-        panel.appendChild(createCardsGrid(sub.items, snapshot, stateKey));
+        fillSubPanel();
         panel.hidden = false;
         scheduleFitFormulas(panel);
       } else {
@@ -1906,6 +2006,20 @@
         for (const sub of grp.subs) subList.appendChild(createSubGroupSection(grp, sub, snapshot));
         panel.appendChild(subList);
       } else {
+        // 単元分割しないグループでも、含まれる単元の概念ガイドを重複なく先頭に表示
+        const seenCid = new Set();
+        const grpConcepts = [];
+        for (const sub of grp.subs) {
+          for (const c of getUnitConcepts(sub.subject, sub.unit, sub.course)) {
+            if (!seenCid.has(c.id)) {
+              seenCid.add(c.id);
+              grpConcepts.push(c);
+            }
+          }
+        }
+        if (grpConcepts.length > 0) {
+          panel.appendChild(createUnitConceptBanner(grpConcepts));
+        }
         panel.appendChild(createCardsGrid(grp.items, snapshot, grp.key));
       }
     }
@@ -2139,8 +2253,343 @@
     if (!dialog.open) dialog.showModal();
   }
 
+  // ==================== 概念・記号ガイド詳細ページ ====================
+  function renderConceptDetailBody(concept, body, snapshot, autoplayVideo) {
+    const h1 = document.createElement("h1");
+    h1.id = "detail-title";
+    h1.className = "detail-heading";
+    h1.tabIndex = -1;
+    h1.textContent = concept.title;
+    body.appendChild(h1);
+
+    if (concept.summary) {
+      const sum = document.createElement("p");
+      sum.className = "detail-summary";
+      sum.textContent = concept.summary;
+      body.appendChild(sum);
+    }
+
+    // 代表記号のヒーロー枠＋ひとこと要約
+    if (concept.symbol) {
+      const hero = document.createElement("div");
+      hero.className = "detail-formula-hero formula-scroll";
+      hero.innerHTML = renderFormulaBlock(concept.symbol);
+      body.appendChild(hero);
+    }
+    if (concept.quickRule) {
+      const ruleBox = document.createElement("div");
+      ruleBox.className = "concept-quick-rule";
+      ruleBox.innerHTML = `<span class="concept-quick-label">ひとことで言うと</span><p>${escapeHtml(concept.quickRule)}</p>`;
+      body.appendChild(ruleBox);
+    }
+
+    // 1. 記号の読み方・パーツ分解
+    if (Array.isArray(concept.anatomy) && concept.anatomy.length > 0) {
+      const anaSec = document.createElement("section");
+      anaSec.className = "detail-section";
+      anaSec.innerHTML = `<h3 class="detail-section-title">記号の読み方・パーツ分解</h3>`;
+      const grid = document.createElement("div");
+      grid.className = "concept-anatomy-grid";
+      for (const a of concept.anatomy) {
+        const card = document.createElement("div");
+        card.className = "concept-anatomy-card";
+        card.innerHTML = `
+          <div class="concept-anatomy-math">${renderMath(a.part, false)}</div>
+          <div class="concept-anatomy-label">${escapeHtml(a.label)}</div>
+          <p class="concept-anatomy-desc">${escapeHtml(a.desc)}</p>
+        `;
+        grid.appendChild(card);
+      }
+      anaSec.appendChild(grid);
+      body.appendChild(anaSec);
+    }
+
+    // 2. 概念解説動画プレイヤー
+    let videoPlayer = null;
+    let videoSectionEl = null;
+    const stepListItems = [];
+    if (globalThis.DerivationVideoPlayer) {
+      const vidSec = document.createElement("section");
+      vidSec.className = "detail-section dvp-section";
+      const vh = document.createElement("h3");
+      vh.className = "detail-section-title";
+      vh.innerHTML = `<span>概念解説動画</span><span class="group-count-badge">アニメ解説</span>`;
+      vidSec.appendChild(vh);
+      videoPlayer = globalThis.DerivationVideoPlayer.createPlayer({
+        item: concept,
+        presented: concept,
+        guide: null,
+        diagram: null,
+        renderMathFn: renderMath,
+        autoplay: autoplayVideo,
+        onStepChange(activeStepIdx) {
+          stepListItems.forEach((li, i) => li.classList.toggle("is-playing-step", i === activeStepIdx));
+        }
+      });
+      vidSec.appendChild(videoPlayer.element);
+      body.appendChild(vidSec);
+      videoSectionEl = vidSec;
+    }
+
+    // 3. 基本の計算手順・考え方
+    if (Array.isArray(concept.steps) && concept.steps.length > 0) {
+      const stepSec = document.createElement("section");
+      stepSec.className = "detail-section";
+      const sh = document.createElement("h3");
+      sh.className = "detail-section-title";
+      sh.innerHTML = `<span>基本の計算手順・考え方</span><span class="group-count-badge">${concept.steps.length}ステップ</span>`;
+      stepSec.appendChild(sh);
+
+      const ol = document.createElement("ol");
+      ol.className = "step-list";
+      concept.steps.forEach((st, idx) => {
+        const li = document.createElement("li");
+        li.className = "step-item";
+        const row = document.createElement("div");
+        row.className = "step-item-head";
+        const t = document.createElement("div");
+        t.textContent = st.text;
+        row.appendChild(t);
+        if (videoPlayer) {
+          const jumpBtn = document.createElement("button");
+          jumpBtn.type = "button";
+          jumpBtn.className = "step-jump-btn";
+          jumpBtn.title = "この手順を動画で再生";
+          jumpBtn.innerHTML = `<span aria-hidden="true">▶</span> 動画`;
+          jumpBtn.addEventListener("click", () => {
+            videoPlayer.jumpToStep(idx, true);
+            if (videoSectionEl) videoSectionEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+          row.appendChild(jumpBtn);
+        }
+        li.appendChild(row);
+        if (st.math) {
+          const m = document.createElement("div");
+          m.className = "step-math formula-scroll";
+          m.innerHTML = renderMath(st.math, true);
+          li.appendChild(m);
+        }
+        ol.appendChild(li);
+        stepListItems.push(li);
+      });
+      stepSec.appendChild(ol);
+      body.appendChild(stepSec);
+    }
+
+    // 4. 手を動かして確認（基本例題）
+    if (Array.isArray(concept.examples) && concept.examples.length > 0) {
+      const exSec = document.createElement("section");
+      exSec.className = "detail-section";
+      exSec.innerHTML = `<h3 class="detail-section-title">手を動かして確認（基本例題）</h3>`;
+      concept.examples.forEach((ex, idx) => {
+        const box = document.createElement("div");
+        box.className = "concept-example-block";
+        const q = document.createElement("p");
+        q.className = "concept-example-q";
+        q.innerHTML = `<span class="concept-example-tag">${escapeHtml(ex.label || `例題${idx + 1}`)}</span> ${escapeHtml(ex.question)}`;
+        box.appendChild(q);
+
+        const ansDet = document.createElement("details");
+        ansDet.className = "sub-details";
+        const ansSum = document.createElement("summary");
+        ansSum.textContent = "計算過程と答えを見る";
+        const ansBody = document.createElement("div");
+        ansBody.className = "sub-details-body";
+        if (ex.math) {
+          const m = document.createElement("div");
+          m.className = "step-math formula-scroll";
+          m.innerHTML = renderMath(ex.math, true);
+          ansBody.appendChild(m);
+        }
+        if (ex.answer) {
+          const a = document.createElement("p");
+          a.style.margin = "8px 0 0";
+          a.style.fontWeight = "700";
+          a.style.color = "var(--accent)";
+          a.textContent = `答え：${ex.answer}`;
+          ansBody.appendChild(a);
+        }
+        ansDet.append(ansSum, ansBody);
+        box.appendChild(ansDet);
+        exSec.appendChild(box);
+      });
+      body.appendChild(exSec);
+    }
+
+    // 5. よくあるつまずき・注意点
+    if (Array.isArray(concept.pitfalls) && concept.pitfalls.length > 0) {
+      const pitSec = document.createElement("section");
+      pitSec.className = "detail-section";
+      pitSec.innerHTML = `<h3 class="detail-section-title">よくあるつまずき・注意点</h3>`;
+      const list = document.createElement("div");
+      list.className = "tip-list";
+      for (const pf of concept.pitfalls) {
+        const tc = document.createElement("div");
+        tc.className = "tip-card tip-card-warn";
+        tc.innerHTML = `<h4 class="tip-title">${escapeHtml(pf.title)}</h4><p class="tip-text">${escapeHtml(pf.text)}</p>`;
+        list.appendChild(tc);
+      }
+      pitSec.appendChild(list);
+      body.appendChild(pitSec);
+    }
+
+    // 6. この概念を使う公式一覧へジャンプ
+    const targetUnits = new Set(concept.units || []);
+    const relatedFormulas = catalog.formulas.filter((f) => {
+      if (!VS.isEntryVisible(f, snapshot)) return false;
+      if (f.subject === concept.subject && targetUnits.has(C.resolveUnit(f))) {
+        if (concept.level === "middle" && f.level !== "middle") return false;
+        return true;
+      }
+      return false;
+    }).slice(0, 12);
+
+    if (relatedFormulas.length > 0) {
+      const relSec = document.createElement("section");
+      relSec.className = "detail-section detail-section-quiet";
+      const h = document.createElement("h3");
+      h.className = "detail-section-title";
+      h.textContent = "この概念を使う公式へ進む";
+      const list = document.createElement("div");
+      list.className = "related-list";
+      for (const rf of relatedFormulas) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "subunit-item-btn";
+        b.innerHTML = `${escapeHtml(rf.title)}<span class="subunit-item-tag">${escapeHtml(C.getCourseLabel(C.resolveCourse(rf)))}</span>`;
+        b.addEventListener("click", () => openDetail(rf.id, { replaceHistory: true }));
+        list.appendChild(b);
+      }
+      relSec.append(h, list);
+      body.appendChild(relSec);
+    }
+
+    const footerNav = document.createElement("nav");
+    footerNav.className = "detail-page-footer detail-page-footer-simple";
+    footerNav.setAttribute("aria-label", "ページ移動");
+    const footBack = document.createElement("button");
+    footBack.type = "button";
+    footBack.className = "btn btn-ghost detail-foot-back";
+    footBack.textContent = "← 一覧へ戻る";
+    footBack.addEventListener("click", () => closeDetail(false));
+    footerNav.appendChild(footBack);
+    body.appendChild(footerNav);
+
+    const kbdHint = document.createElement("p");
+    kbdHint.className = "detail-kbd-hint";
+    kbdHint.textContent = "ショートカット：Space で動画再生/停止 · Esc で一覧へ戻る";
+    body.appendChild(kbdHint);
+
+    return h1;
+  }
+
+  // 公式詳細ページの冒頭に出す「前提・記号の読み方」クイックガイド
+  function createPrereqConceptSection(concepts) {
+    const sec = document.createElement("section");
+    sec.className = "detail-section concept-prereq-section";
+
+    const primary = concepts[0];
+    const head = document.createElement("div");
+    head.className = "concept-prereq-head";
+    head.innerHTML = `
+      <div>
+        <span class="concept-banner-badge">最初の概念・記号</span>
+        <h3 class="concept-prereq-title">${escapeHtml(primary.title)}</h3>
+      </div>
+      <div class="concept-prereq-btns"></div>
+    `;
+    const btns = head.querySelector(".concept-prereq-btns");
+
+    const vidBtn = document.createElement("button");
+    vidBtn.type = "button";
+    vidBtn.className = "btn btn-sm concept-banner-video-btn";
+    vidBtn.innerHTML = `<span aria-hidden="true">▶</span> 概念動画`;
+    vidBtn.addEventListener("click", () => openDetail(primary.id, { autoplayVideo: true }));
+
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "btn btn-sm btn-ghost";
+    openBtn.textContent = "詳しいガイド →";
+    openBtn.addEventListener("click", () => openDetail(primary.id));
+
+    btns.append(vidBtn, openBtn);
+    sec.appendChild(head);
+
+    const rule = document.createElement("p");
+    rule.className = "concept-prereq-rule";
+    rule.textContent = primary.quickRule || primary.summary || "";
+    sec.appendChild(rule);
+
+    // 記号パーツの早見チップ（最大4つ）
+    if (Array.isArray(primary.anatomy) && primary.anatomy.length > 0) {
+      const chips = document.createElement("div");
+      chips.className = "concept-prereq-chips";
+      for (const a of primary.anatomy.slice(0, 4)) {
+        const chip = document.createElement("div");
+        chip.className = "concept-prereq-chip";
+        chip.innerHTML = `
+          <span class="concept-prereq-chip-math">${renderMath(a.part, false)}</span>
+          <span class="concept-prereq-chip-text"><strong>${escapeHtml(a.label)}</strong>：${escapeHtml(a.desc)}</span>
+        `;
+        chips.appendChild(chip);
+      }
+      sec.appendChild(chips);
+    }
+
+    // すぐ確認できる基本の計算例（折り畳み）
+    if (Array.isArray(primary.examples) && primary.examples.length > 0) {
+      const ex = primary.examples[0];
+      const det = document.createElement("details");
+      det.className = "sub-details concept-prereq-details";
+      const sm = document.createElement("summary");
+      sm.textContent = `基本の計算例をここですぐ見る：${ex.question}`;
+      const sb = document.createElement("div");
+      sb.className = "sub-details-body";
+      if (ex.math) {
+        const m = document.createElement("div");
+        m.className = "step-math formula-scroll";
+        m.innerHTML = renderMath(ex.math, true);
+        sb.appendChild(m);
+      }
+      if (ex.answer) {
+        const ans = document.createElement("p");
+        ans.style.margin = "8px 0 0";
+        ans.style.fontWeight = "700";
+        ans.style.color = "var(--accent)";
+        ans.textContent = `答え：${ex.answer}`;
+        sb.appendChild(ans);
+      }
+      det.append(sm, sb);
+      sec.appendChild(det);
+    }
+
+    // 2件目の関連概念があればコンパクトリンクを追加
+    if (concepts.length > 1) {
+      const extraRow = document.createElement("div");
+      extraRow.className = "concept-prereq-extra";
+      const label = document.createElement("span");
+      label.textContent = "関連する基礎ガイド：";
+      extraRow.appendChild(label);
+      for (const extra of concepts.slice(1)) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "subunit-item-btn";
+        b.textContent = `${extra.shortTitle || extra.title} →`;
+        b.addEventListener("click", () => openDetail(extra.id));
+        extraRow.appendChild(b);
+      }
+      sec.appendChild(extraRow);
+    }
+
+    return sec;
+  }
+
   // ==================== 教材詳細ページ ====================
   function renderDetailPage() {
+    if (globalThis.DerivationVideoPlayer) {
+      globalThis.DerivationVideoPlayer.stopAll();
+    }
+
     const page = document.getElementById("detail-page");
     const body = document.getElementById("detail-body");
     const plainBtn = document.getElementById("detail-plain-toggle");
@@ -2154,6 +2603,45 @@
 
     const item = catalog.byId.get(state.detailId);
     const isItemSwitch = state.renderedDetailId !== item.id;
+    const shouldAutoplayVideo = Boolean(state.pendingAutoplayVideo && isItemSwitch);
+    state.pendingAutoplayVideo = false;
+
+    const snapshot = VS.getSnapshot();
+
+    // 概念・記号ガイド専用の詳細ページ描画
+    if (item.kind === "concept") {
+      const courseId = C.resolveCourse(item);
+      const courseLabel = C.getCourseLabel(courseId);
+      const metaEl = document.createElement("div");
+      metaEl.className = "detail-meta-path";
+      metaEl.innerHTML = `
+        <span class="detail-meta-subj badge-${item.subject}">${escapeHtml(C.subjects[item.subject].label)}</span>
+        <span class="detail-meta-trail">${escapeHtml(courseLabel)} / ${escapeHtml((item.units || []).join("・"))}</span>
+        <span class="badge badge-concept">概念・記号ガイド</span>
+      `;
+      if (plainBtn) plainBtn.hidden = true;
+      body.innerHTML = "";
+      body.appendChild(metaEl);
+      const h1 = renderConceptDetailBody(item, body, snapshot, shouldAutoplayVideo);
+
+      if (page) {
+        page.dataset.subject = item.subject;
+        page.hidden = false;
+      }
+      document.body.classList.add("is-detail-page");
+      document.documentElement.classList.remove("is-vocab-focus");
+
+      if (isItemSwitch) {
+        state.renderedDetailId = item.id;
+        body.classList.remove("is-entering");
+        void body.offsetWidth;
+        body.classList.add("is-entering");
+        window.scrollTo(0, 0);
+        h1.focus({ preventScroll: true });
+      }
+      scheduleFitFormulas(page || body);
+      return;
+    }
 
     // 一覧の並び順で前後の項目へ移動（ページ下部ナビゲーションと ←/→ キーで使用）
     const navIdx = state.lastRenderedIds.indexOf(item.id);
@@ -2162,7 +2650,6 @@
     const prevItemId = hasPrev ? state.lastRenderedIds[navIdx - 1] : null;
     const nextItemId = hasNext ? state.lastRenderedIds[navIdx + 1] : null;
 
-    const snapshot = VS.getSnapshot();
     const presented = globalThis.PlainMath
       ? globalThis.PlainMath.present(item, snapshot.plainMath)
       : { isPlain: false, title: item.title, formula: item.formula, plainFormula: null, summary: item.summary, conditions: item.conditions, steps: item.steps, example: item.example, diagramLabels: null };
@@ -2241,6 +2728,62 @@
       body.appendChild(defSec);
     }
 
+    // 前提となる最初の概念・記号の読み方ガイド（Σ, log, sin/cos, 微積, mol 等）
+    const prereqConcepts = (globalThis.ConceptGuides && typeof globalThis.ConceptGuides.findForEntry === "function")
+      ? globalThis.ConceptGuides.findForEntry(item, unitName)
+      : [];
+    if (prereqConcepts.length > 0) {
+      body.appendChild(createPrereqConceptSection(prereqConcepts));
+    }
+
+    // 図解データ（動画プレイヤーと静止図解の両方で使用）
+    const rawDiagram = item.kind === "term"
+      ? (item.diagram || catalog.diagrams[item.id])
+      : catalog.diagrams[item.id];
+    const diagToDraw = rawDiagram
+      ? (presented.diagramLabels && globalThis.PlainMath
+          ? globalThis.PlainMath.applyLabelsToDiagram(rawDiagram, presented.diagramLabels)
+          : rawDiagram)
+      : null;
+
+    // 導出・解説動画プレイヤー（全1,005項目＋全用語に対応）
+    const guide = catalog.guides[item.id];
+    let videoPlayer = null;
+    let videoSectionEl = null;
+    const primaryStepEls = [];
+    const altStepElsByTrack = new Map();
+
+    if (globalThis.DerivationVideoPlayer) {
+      const vidSec = document.createElement("section");
+      vidSec.className = "detail-section dvp-section";
+      const vh = document.createElement("h3");
+      vh.className = "detail-section-title";
+      const isCustomAnim = globalThis.DerivationAnimations && globalThis.DerivationAnimations.has(item.id);
+      const vidTitle = item.kind === "term"
+        ? "解説動画"
+        : (item.formulaMode === "text" ? "要点解説動画" : "導出動画");
+      vh.innerHTML = `<span>${vidTitle}</span><span class="group-count-badge${isCustomAnim ? " is-custom-anim-badge" : ""}">${isCustomAnim ? "✦ 専用アニメ" : "ステップ動画"}</span>`;
+      vidSec.appendChild(vh);
+
+      videoPlayer = globalThis.DerivationVideoPlayer.createPlayer({
+        item,
+        presented,
+        guide,
+        diagram: diagToDraw,
+        renderMathFn: renderMath,
+        autoplay: shouldAutoplayVideo,
+        onStepChange(activeStepIdx, activeTrackIdx) {
+          primaryStepEls.forEach((li, i) => li.classList.toggle("is-playing-step", activeTrackIdx === 0 && i === activeStepIdx));
+          for (const [tIdx, els] of altStepElsByTrack.entries()) {
+            els.forEach((li, i) => li.classList.toggle("is-playing-step", activeTrackIdx === tIdx && i === activeStepIdx));
+          }
+        }
+      });
+      vidSec.appendChild(videoPlayer.element);
+      body.appendChild(vidSec);
+      videoSectionEl = vidSec;
+    }
+
     // 成立条件と記号
     if (presented.conditions) {
       const condSec = document.createElement("section");
@@ -2259,12 +2802,28 @@
       ptSec.appendChild(h);
       const ul = document.createElement("ul");
       ul.className = "step-list";
-      for (const pt of item.points) {
+      item.points.forEach((pt, idx) => {
         const li = document.createElement("li");
         li.className = "step-item";
+        const row = document.createElement("div");
+        row.className = "step-item-head";
         const t = document.createElement("div");
         t.textContent = pt.text;
-        li.appendChild(t);
+        row.appendChild(t);
+        if (videoPlayer) {
+          const jb = document.createElement("button");
+          jb.type = "button";
+          jb.className = "step-jump-btn";
+          jb.title = "この要点を動画で再生";
+          jb.innerHTML = `<span aria-hidden="true">▶</span> 動画`;
+          jb.addEventListener("click", () => {
+            videoPlayer.selectTrack(0, false);
+            videoPlayer.jumpToStep(idx, true);
+            if (videoSectionEl) videoSectionEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+          row.appendChild(jb);
+        }
+        li.appendChild(row);
         if (pt.math) {
           const m = document.createElement("div");
           m.className = "step-math formula-scroll";
@@ -2272,19 +2831,14 @@
           li.appendChild(m);
         }
         ul.appendChild(li);
-      }
+        primaryStepEls.push(li);
+      });
       ptSec.appendChild(ul);
       body.appendChild(ptSec);
     }
 
     // 図解
-    const rawDiagram = item.kind === "term"
-      ? (item.diagram || catalog.diagrams[item.id])
-      : catalog.diagrams[item.id];
-    if (rawDiagram && globalThis.FormulaDiagramRenderer) {
-      const diagToDraw = presented.diagramLabels && globalThis.PlainMath
-        ? globalThis.PlainMath.applyLabelsToDiagram(rawDiagram, presented.diagramLabels)
-        : rawDiagram;
+    if (diagToDraw && globalThis.FormulaDiagramRenderer) {
       const diagSec = document.createElement("section");
       diagSec.className = "detail-section";
       const h = document.createElement("h3");
@@ -2296,7 +2850,6 @@
     }
 
     // 証明・導出（基本を開き、別証は方法名ごとの折り畳みで全件表示）
-    const guide = catalog.guides[item.id];
     const primarySteps = presented.steps || [];
     const altMethods = (guide && Array.isArray(guide.methods)) ? guide.methods : [];
     if (primarySteps.length > 0 || altMethods.length > 0) {
@@ -2317,12 +2870,28 @@
 
         const ol = document.createElement("ol");
         ol.className = "step-list";
-        for (const st of primarySteps) {
+        primarySteps.forEach((st, idx) => {
           const li = document.createElement("li");
           li.className = "step-item";
+          const row = document.createElement("div");
+          row.className = "step-item-head";
           const t = document.createElement("div");
           t.textContent = st.text;
-          li.appendChild(t);
+          row.appendChild(t);
+          if (videoPlayer) {
+            const jb = document.createElement("button");
+            jb.type = "button";
+            jb.className = "step-jump-btn";
+            jb.title = "このステップから動画を再生";
+            jb.innerHTML = `<span aria-hidden="true">▶</span> 動画`;
+            jb.addEventListener("click", () => {
+              videoPlayer.selectTrack(0, false);
+              videoPlayer.jumpToStep(idx, true);
+              if (videoSectionEl) videoSectionEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            });
+            row.appendChild(jb);
+          }
+          li.appendChild(row);
           if (st.plainMath) {
             const m = document.createElement("div");
             m.className = "step-math formula-plain-text";
@@ -2335,11 +2904,15 @@
             li.appendChild(m);
           }
           ol.appendChild(li);
-        }
+          primaryStepEls.push(li);
+        });
         proofSec.appendChild(ol);
       }
 
+      let validMethodTrackIdx = 0;
       for (const method of altMethods) {
+        const hasSteps = Array.isArray(method.steps) && method.steps.length > 0;
+        const thisTrackIdx = hasSteps ? ++validMethodTrackIdx : -1;
         const det = document.createElement("details");
         det.className = "sub-details";
         const sm = document.createElement("summary");
@@ -2348,12 +2921,29 @@
         sb.className = "sub-details-body";
         const ol = document.createElement("ol");
         ol.className = "step-list";
-        for (const st of method.steps || []) {
+        const mEls = [];
+        (method.steps || []).forEach((st, sIdx) => {
           const li = document.createElement("li");
           li.className = "step-item";
+          const row = document.createElement("div");
+          row.className = "step-item-head";
           const t = document.createElement("div");
           t.textContent = st.text;
-          li.appendChild(t);
+          row.appendChild(t);
+          if (videoPlayer && thisTrackIdx > 0) {
+            const jb = document.createElement("button");
+            jb.type = "button";
+            jb.className = "step-jump-btn";
+            jb.title = "この別証のステップを動画で再生";
+            jb.innerHTML = `<span aria-hidden="true">▶</span> 動画`;
+            jb.addEventListener("click", () => {
+              videoPlayer.selectTrack(thisTrackIdx, false);
+              videoPlayer.jumpToStep(sIdx, true);
+              if (videoSectionEl) videoSectionEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            });
+            row.appendChild(jb);
+          }
+          li.appendChild(row);
           if (st.math) {
             const m = document.createElement("div");
             m.className = "step-math formula-scroll";
@@ -2361,7 +2951,9 @@
             li.appendChild(m);
           }
           ol.appendChild(li);
-        }
+          mEls.push(li);
+        });
+        if (thisTrackIdx > 0) altStepElsByTrack.set(thisTrackIdx, mEls);
         sb.appendChild(ol);
         det.append(sm, sb);
         proofSec.appendChild(det);
@@ -2624,7 +3216,7 @@
 
     const kbdHint = document.createElement("p");
     kbdHint.className = "detail-kbd-hint";
-    kbdHint.textContent = "ショートカット：← / → で前後移動 · M で覚えた · S で保存 · Esc で一覧へ戻る";
+    kbdHint.textContent = "ショートカット：Space で動画再生/停止 · ← / → で前後移動 · M で覚えた · S で保存 · Esc で一覧へ戻る";
     body.appendChild(kbdHint);
 
     if (page) {
@@ -3300,21 +3892,35 @@
       const detailPage = document.getElementById("detail-page");
       const isDetailOpen = Boolean(detailPage && !detailPage.hidden && state.detailId);
 
-      // 詳細ページを開いているときのキーボード操作（Escで一覧へ戻る、←/→で前後移動、Mで覚えた、Sで保存）
+      // 詳細ページを開いているときのキーボード操作（Space/Kで動画再生・停止、Escで一覧へ戻る、←/→で前後移動、Mで覚えた、Sで保存）
       if (isDetailOpen && !anyDialogOpen) {
         const tag = (e.target && e.target.tagName) || "";
+        const role = (e.target && e.target.getAttribute && e.target.getAttribute("role")) || "";
         if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
           if (e.key === "Escape") {
+            const expanded = document.querySelector(".dvp-player.is-expanded");
+            if (expanded) {
+              e.preventDefault();
+              expanded.classList.remove("is-expanded");
+              return;
+            }
             e.preventDefault();
             closeDetail(false);
             return;
           }
-          if (e.key === "ArrowLeft") {
+          if ((e.key === " " || (e.key.toLowerCase() === "k" && !e.ctrlKey && !e.metaKey && !e.altKey))
+              && tag !== "BUTTON" && tag !== "A" && tag !== "SUMMARY" && role !== "slider") {
+            if (globalThis.DerivationVideoPlayer && globalThis.DerivationVideoPlayer.toggleActive()) {
+              e.preventDefault();
+              return;
+            }
+          }
+          if (e.key === "ArrowLeft" && role !== "slider") {
             const pb = document.getElementById("detail-prev-btn");
             if (pb && !pb.disabled) { e.preventDefault(); pb.click(); }
             return;
           }
-          if (e.key === "ArrowRight") {
+          if (e.key === "ArrowRight" && role !== "slider") {
             const nb = document.getElementById("detail-next-btn");
             if (nb && !nb.disabled) { e.preventDefault(); nb.click(); }
             return;
