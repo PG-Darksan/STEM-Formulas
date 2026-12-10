@@ -2403,26 +2403,1285 @@
   }
 
   // =========================================================================
+  // 37. 一次方程式の天秤と移項（左右同じ操作でつり合いを保つ）
+  // =========================================================================
+  function animLinearEquationBalance(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { stepIdx, p } = st;
+    const moveP = stepIdx <= 0 ? easeInOut(sub(p, 0.25, 0.95)) : 1;
+    const divP = stepIdx >= 1 ? easeInOut(stepIdx === 1 ? p : 1) : 0;
+
+    drawText(ctx, "方程式 ＝ 天秤のつり合い：両辺に同じ操作をして x だけ残す", 360, 28, P.green, 16, "center", 800);
+
+    // 支点と腕
+    const cx = 360, beamY = 236;
+    ctx.fillStyle = P.dim;
+    ctx.beginPath();
+    ctx.moveTo(cx, beamY);
+    ctx.lineTo(cx - 26, beamY + 46);
+    ctx.lineTo(cx + 26, beamY + 46);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = P.muted;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(155, beamY);
+    ctx.lineTo(565, beamY);
+    ctx.stroke();
+
+    // 左皿・右皿
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(135, beamY - 6);
+    ctx.lineTo(295, beamY - 6);
+    ctx.stroke();
+    ctx.strokeStyle = P.amber;
+    ctx.beginPath();
+    ctx.moveTo(425, beamY - 6);
+    ctx.lineTo(585, beamY - 6);
+    ctx.stroke();
+
+    // 左の 2x ブロック（divP で半分に）
+    const xCount = divP > 0.5 ? 1 : 2;
+    for (let i = 0; i < xCount; i++) {
+      const bx = 158 + i * 58;
+      roundRect(ctx, bx, beamY - 58, 48, 46, 8);
+      ctx.fillStyle = P.blueFill;
+      ctx.fill();
+      ctx.strokeStyle = P.blue;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      drawText(ctx, "x", bx + 24, beamY - 35, P.text, 18);
+    }
+
+    // 移項する +3 → −3
+    if (divP < 0.2) {
+      const tx = lerp(272, 540, moveP);
+      const ty = lerp(beamY - 34, 134, Math.sin(moveP * Math.PI) * 0.7);
+      const isMoved = moveP > 0.5;
+      roundRect(ctx, tx - 26, ty - 20, 52, 40, 8);
+      ctx.fillStyle = isMoved ? P.roseFill : P.purpleFill;
+      ctx.fill();
+      ctx.strokeStyle = isMoved ? P.rose : P.purple;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      drawText(ctx, isMoved ? "−3" : "+3", tx, ty, isMoved ? P.rose : P.text, 15);
+    }
+
+    // 右の定数ブロック（11 → 8 → 4）
+    const rightVal = divP > 0.5 ? "4" : moveP > 0.8 ? "8" : "11";
+    roundRect(ctx, 444, beamY - 60, 74, 48, 8);
+    ctx.fillStyle = P.amberFill;
+    ctx.fill();
+    ctx.strokeStyle = P.amber;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    drawText(ctx, rightVal, 481, beamY - 36, P.amber, 20);
+
+    const eqText = divP > 0.5
+      ? "両辺を ÷2  ⇒  x = 4"
+      : moveP > 0.8
+        ? "移項して整理：2x = 11 − 3 = 8"
+        : "2x + 3 = 11（+3 を右辺へ移項すると −3）";
+    drawPill(ctx, eqText, 360, 84, P.green, P.greenFill, P.green, 1, 15);
+    drawText(ctx, "符号が変わるのは「両辺から 3 を引く」操作のショートカット！", 360, 306, P.muted, 13);
+  }
+
+  // =========================================================================
+  // 38. 一次関数 y = ax + b（傾き a と切片 b の意味）
+  // =========================================================================
+  function animLinearGraph(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const ox = 200, oy = 228, sc = 42;
+    const stepWalk = easeInOut(clamp01((totalP - 0.1) / 0.75));
+
+    drawText(ctx, "一次関数 y = ax + b ：スタート地点が切片 b、右に1進むと a 上がる", 360, 28, P.green, 15, "center", 800);
+    drawAxes(ctx, ox, oy, -120, 220, -170, 56, "x", "y");
+
+    // 直線 y = 1.5x + 1
+    const a = 1.2, b = 1;
+    const drawProg = easeOut(clamp01(totalP * 2.2));
+    const x1 = -2.2, x2 = lerp(-2.2, 4.2, drawProg);
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(ox + x1 * sc, oy - (a * x1 + b) * sc);
+    ctx.lineTo(ox + x2 * sc, oy - (a * x2 + b) * sc);
+    ctx.stroke();
+
+    // 切片 (0, b)
+    drawGlowDot(ctx, ox, oy - b * sc, 5.5, P.amber);
+    drawText(ctx, "切片 (0, b)", ox - 48, oy - b * sc, P.amber, 13);
+
+    // 傾き階段（右に1、上にa）
+    const curX = lerp(0, 2.5, stepWalk);
+    const curY = a * curX + b;
+    const baseStep = Math.floor(curX);
+    for (let k = 0; k <= Math.min(2, baseStep); k++) {
+      const kProg = k < baseStep ? 1 : curX - baseStep;
+      const sx = ox + k * sc, sy = oy - (a * k + b) * sc;
+      const mx = ox + (k + Math.min(1, kProg * 2)) * sc;
+      ctx.strokeStyle = P.cyan;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(mx, sy);
+      ctx.stroke();
+      if (kProg > 0.5) {
+        const ey = oy - (a * k + b + a * Math.min(1, (kProg - 0.5) * 2)) * sc;
+        ctx.strokeStyle = P.green;
+        ctx.beginPath();
+        ctx.moveTo(ox + (k + 1) * sc, sy);
+        ctx.lineTo(ox + (k + 1) * sc, ey);
+        ctx.stroke();
+      }
+      if (k === 0 && kProg > 0.25) drawText(ctx, "+1", sx + sc / 2, sy + 14, P.cyan, 13);
+      if (k === 0 && kProg > 0.75) drawText(ctx, "+a", sx + sc + 18, sy - (a * sc) / 2, P.green, 13);
+    }
+    drawGlowDot(ctx, ox + curX * sc, oy - curY * sc, 5.5, P.green);
+
+    roundRect(ctx, 456, 86, 232, 174, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawText(ctx, "y = ax + b", 572, 122, P.blue, 20);
+    drawText(ctx, "傾き a = Δy / Δx", 572, 162, P.green, 15);
+    drawText(ctx, "y切片 b = x=0 の高さ", 572, 194, P.amber, 14);
+    drawPill(ctx, "グラフは常に一直線", 572, 234, P.cyan, P.cyanFill, P.cyan, 1, 13);
+  }
+
+  // =========================================================================
+  // 39. おうぎ形の弧の長さと面積（円全体に対する中心角の割合 a/360）
+  // =========================================================================
+  function animSectorArea(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const cx = 215, cy = 186, R = 104;
+    const deg = Math.round(lerp(45, 240, easeInOut(clamp01(totalP * 1.05))));
+    const rad = (deg * Math.PI) / 180;
+
+    drawText(ctx, "おうぎ形は「円全体の a/360 ぶん」— 弧も面積も同じ割合！", 360, 28, P.green, 15, "center", 800);
+
+    // 全体の薄い円
+    ctx.strokeStyle = P.dim;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // おうぎ形の塗り
+    ctx.fillStyle = P.blueFill;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, 0, -rad, true);
+    ctx.closePath();
+    ctx.fill();
+
+    // 半径と弧
+    ctx.strokeStyle = P.amber;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + R, cy);
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + R * Math.cos(rad), cy - R * Math.sin(rad));
+    ctx.stroke();
+
+    ctx.strokeStyle = P.green;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, -rad, true);
+    ctx.stroke();
+
+    drawText(ctx, "r", cx + R * 0.52, cy + 16, P.amber, 16);
+    drawText(ctx, `a = ${deg}°`, cx + 36, cy - 26, P.cyan, 14);
+    drawText(ctx, "弧 ℓ", cx + (R + 20) * Math.cos(rad / 2), cy - (R + 20) * Math.sin(rad / 2), P.green, 15);
+
+    const ratio = (deg / 360).toFixed(2);
+    roundRect(ctx, 412, 74, 276, 208, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawText(ctx, `円に対する割合 = ${deg}/360 ≈ ${ratio}`, 550, 108, P.cyan, 14);
+    drawText(ctx, "弧の長さ  ℓ = 2πr × (a/360)", 550, 148, P.green, 15);
+    drawText(ctx, "面積  S = πr² × (a/360)", 550, 186, P.blue, 15);
+    drawPill(ctx, "別公式：S = ½ ℓ r（三角形と同じ！）", 550, 240, P.amber, P.amberFill, P.amber, 1, 13.5);
+  }
+
+  // =========================================================================
+  // 40. 錐体の体積 ＝ 柱体の 1/3（立方体を3つの四角錐に分割）
+  // =========================================================================
+  function animConeVolumeThird(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const fillP = easeInOut(clamp01((totalP - 0.12) / 0.78));
+    const pours = fillP * 3; // 0..3 杯ぶん
+
+    drawText(ctx, "底面積 S・高さ h が同じなら、錐体 3 杯でちょうど柱体 1 杯！", 360, 28, P.green, 15, "center", 800);
+
+    // 左：円錐（1/3 の計量カップ）
+    const lx = 185, topY = 98, botY = 258, rx = 56;
+    ctx.fillStyle = P.amberFill;
+    ctx.beginPath();
+    ctx.moveTo(lx, topY);
+    ctx.lineTo(lx - rx, botY);
+    ctx.lineTo(lx + rx, botY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = P.amber;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(lx, botY, rx, 14, 0, 0, Math.PI * 2);
+    ctx.fillStyle = P.amberFill;
+    ctx.fill();
+    ctx.stroke();
+    drawText(ctx, "錐体（1杯分）", lx, 294, P.amber, 14);
+    drawText(ctx, "h", lx - rx - 16, (topY + botY) / 2, P.muted, 14);
+
+    // 矢印 ×3
+    drawArrow(ctx, 272, 178, 368, 178, P.cyan, 2.8, 1);
+    drawPill(ctx, `${Math.min(3, Math.ceil(pours + 0.01))} / 3 杯目`, 320, 146, P.cyan, P.cyanFill, P.cyan, 1, 13);
+
+    // 右：円柱（3段に積み上がる水位）
+    const cx = 470, cTop = 98, cBot = 258, crx = 58, ch = cBot - cTop;
+    const waterH = ch * clamp01(pours / 3);
+
+    // 水位塗り
+    ctx.fillStyle = P.greenFill;
+    ctx.fillRect(cx - crx, cBot - waterH, crx * 2, waterH);
+    ctx.beginPath();
+    ctx.ellipse(cx, cBot - waterH, crx, 14, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(190, 242, 100, 0.36)";
+    ctx.fill();
+
+    // 1/3 目盛り線
+    ctx.strokeStyle = P.dim;
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.4;
+    for (let k = 1; k <= 2; k++) {
+      const my = cBot - (ch * k) / 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - crx, my);
+      ctx.lineTo(cx + crx, my);
+      ctx.stroke();
+      drawText(ctx, `${k}/3`, cx + crx + 22, my, P.muted, 12);
+    }
+    ctx.setLineDash([]);
+
+    // 円柱の外枠
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - crx, cTop); ctx.lineTo(cx - crx, cBot);
+    ctx.moveTo(cx + crx, cTop); ctx.lineTo(cx + crx, cBot);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(cx, cTop, crx, 14, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(cx, cBot, crx, 14, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    drawText(ctx, "柱体 V = Sh", cx, 294, P.blue, 14);
+    drawPill(ctx, "錐体 V = ⅓ S h", 618, 178, P.green, P.greenFill, P.green, 1, 15);
+  }
+
+  // =========================================================================
+  // 41. 判別式 D = b² − 4ac と放物線・x軸の共有点の個数
+  // =========================================================================
+  function animQuadraticDiscriminant(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const ox = 250, oy = 210;
+    // 頂点の高さが下→0→上へ滑らかに移動（D > 0 → D = 0 → D < 0）
+    const shiftY = lerp(-56, 54, easeInOut(clamp01(totalP * 1.05)));
+    const isZero = Math.abs(shiftY) < 9;
+    const statusColor = isZero ? P.amber : shiftY < 0 ? P.green : P.rose;
+
+    drawText(ctx, "判別式 D = b² − 4ac の符号 ＝ 放物線と x 軸の交点の個数", 360, 28, P.green, 15, "center", 800);
+    drawAxes(ctx, ox, oy, -170, 180, -145, 75, "x", "y");
+
+    // 放物線 y = 0.011 x² + shiftY
+    ctx.strokeStyle = statusColor;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = -135; x <= 135; x += 3) {
+      const px = ox + x;
+      const py = oy - (0.01 * x * x + shiftY);
+      if (x === -135) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // 交点ハイライト
+    if (shiftY < -9) {
+      const r = Math.sqrt(-shiftY / 0.01);
+      drawGlowDot(ctx, ox - r, oy, 6, P.green);
+      drawGlowDot(ctx, ox + r, oy, 6, P.green);
+    } else if (isZero) {
+      drawGlowDot(ctx, ox, oy, 6.5, P.amber);
+    }
+
+    roundRect(ctx, 458, 78, 230, 196, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    const dSign = isZero ? "D = 0" : shiftY < 0 ? "D > 0" : "D < 0";
+    const countTxt = isZero ? "接する（重解 1 個）" : shiftY < 0 ? "異なる実数解 2 個" : "実数解なし（0 個）";
+    drawText(ctx, dSign, 573, 120, statusColor, 24);
+    drawPill(ctx, countTxt, 573, 168, statusColor, isZero ? P.amberFill : shiftY < 0 ? P.greenFill : P.roseFill, statusColor, 1, 14);
+    drawText(ctx, "解の公式の √D の中身", 573, 214, P.muted, 13);
+    drawText(ctx, "正→2個 / 0→1個 / 負→0個", 573, 242, P.text, 13);
+  }
+
+  // =========================================================================
+  // 42. 三角関数の加法定理（α と β の回転を重ねる）
+  // =========================================================================
+  function animTrigAddition(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const cx = 205, cy = 228, R = 138;
+    const alpha = 0.45; // 約26°
+    const beta = lerp(0, 0.65, easeInOut(clamp01((totalP - 0.1) / 0.78)));
+    const sumAng = alpha + beta;
+
+    drawText(ctx, "角度 α の回転にさらに β だけ回転を重ねる → 加法定理", 360, 28, P.green, 15, "center", 800);
+    drawAxes(ctx, cx, cy, -50, 180, -165, 36, "x", "y");
+
+    ctx.strokeStyle = P.dim;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, -Math.PI * 0.62, true);
+    ctx.stroke();
+
+    // α の動径
+    const ax = cx + R * Math.cos(alpha), ay = cy - R * Math.sin(alpha);
+    drawArrow(ctx, cx, cy, ax, ay, P.blue, 2.4, 1);
+    drawText(ctx, "α", cx + 52 * Math.cos(alpha / 2), cy - 52 * Math.sin(alpha / 2), P.blue, 14);
+
+    // α + β の動径
+    const px = cx + R * Math.cos(sumAng), py = cy - R * Math.sin(sumAng);
+    drawArrow(ctx, cx, cy, px, py, P.green, 3, 1);
+    drawGlowDot(ctx, px, py, 5.5, P.green);
+    if (beta > 0.1) {
+      ctx.strokeStyle = P.amber;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 62, -alpha, -sumAng, true);
+      ctx.stroke();
+      drawText(ctx, "+β", cx + 78 * Math.cos(alpha + beta / 2), cy - 78 * Math.sin(alpha + beta / 2), P.amber, 14);
+    }
+
+    // 縦成分（sin(α+β)）
+    ctx.strokeStyle = P.purple;
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px, cy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    roundRect(ctx, 412, 74, 282, 210, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawText(ctx, "回転の合成（加法定理）", 553, 106, P.amber, 15);
+    drawText(ctx, "sin(α+β) = sinα cosβ + cosα sinβ", 553, 148, P.green, 13.5);
+    drawText(ctx, "cos(α+β) = cosα cosβ − sinα sinβ", 553, 184, P.blue, 13.5);
+    drawPill(ctx, "α = β とおくと2倍角の公式へ！", 553, 240, P.purple, P.purpleFill, P.purple, 1, 13);
+  }
+
+  // =========================================================================
+  // 43. 点と直線の距離（垂線の足 H が最短距離 d）
+  // =========================================================================
+  function animPointLineDistance(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const ox = 150, oy = 250;
+    const dropP = easeOut(clamp01((totalP - 0.15) / 0.65));
+
+    drawText(ctx, "点 P(x₁, y₁) から直線 ax + by + c = 0 へ下ろした垂線の長さが距離 d", 360, 28, P.green, 15, "center", 800);
+    drawAxes(ctx, ox, oy, -70, 280, -180, 40, "x", "y");
+
+    // 直線
+    const lx1 = 80, ly1 = 232, lx2 = 415, ly2 = 104;
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(lx1, ly1);
+    ctx.lineTo(lx2, ly2);
+    ctx.stroke();
+    drawText(ctx, "ax + by + c = 0", 358, 92, P.blue, 14);
+
+    // 点 P と垂線の足 H
+    const px = 296, py = 232;
+    const dx = lx2 - lx1, dy = ly2 - ly1;
+    const tProj = ((px - lx1) * dx + (py - ly1) * dy) / (dx * dx + dy * dy);
+    const hx = lx1 + tProj * dx, hy = ly1 + tProj * dy;
+
+    const ex = lerp(px, hx, dropP), ey = lerp(py, hy, dropP);
+    ctx.strokeStyle = P.green;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    // 法線ベクトル n = (a, b) の方向
+    drawArrow(ctx, hx, hy, hx + (px - hx) * 0.45, hy + (py - hy) * 0.45, P.amber, 2.2, dropP);
+
+    drawGlowDot(ctx, px, py, 5.5, P.rose);
+    drawText(ctx, "P(x₁, y₁)", px + 44, py + 6, P.rose, 14);
+    if (dropP > 0.7) {
+      drawGlowDot(ctx, hx, hy, 4.5, P.green);
+      drawText(ctx, "H (90°)", hx - 22, hy - 14, P.green, 13);
+      drawText(ctx, "d", (px + hx) / 2 + 16, (py + hy) / 2, P.green, 17);
+    }
+
+    roundRect(ctx, 446, 86, 246, 178, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawText(ctx, "点と直線の距離公式", 569, 120, P.amber, 15);
+    drawPill(ctx, "d = |ax₁ + by₁ + c| / √(a²+b²)", 569, 170, P.green, P.greenFill, P.green, 1, 13.5);
+    drawText(ctx, "分子：直線の式に P を代入", 569, 214, P.muted, 12.5);
+    drawText(ctx, "分母：法線 (a,b) の長さ", 569, 238, P.muted, 12.5);
+  }
+
+  // =========================================================================
+  // 44. 集合・ベン図（和集合・共通部分・ド・モルガンの法則）
+  // =========================================================================
+  function animVennSets(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { stepIdx, p } = st;
+    const mode = stepIdx <= 0 ? 0 : stepIdx === 1 ? 1 : 2;
+    const pulse = 0.5 + 0.5 * easeOut(p);
+
+    drawText(ctx, "ベン図で整理：共通部分 A∩B・和集合 A∪B・補集合（ド・モルガン）", 360, 28, P.green, 15, "center", 800);
+
+    // 全体集合 U の枠
+    roundRect(ctx, 84, 62, 344, 236, 14);
+    ctx.fillStyle = mode === 2 ? "rgba(190, 242, 100, 0.16)" : "rgba(15, 23, 42, 0.55)";
+    ctx.fill();
+    ctx.strokeStyle = mode === 2 ? P.green : P.axis;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    drawText(ctx, "全体集合 U", 132, 82, P.muted, 13);
+
+    const ax = 212, bx = 300, cy = 186, r = 74;
+
+    // モードに応じた領域塗り
+    if (mode === 0) {
+      // A∪B
+      ctx.save();
+      ctx.fillStyle = P.blueFill;
+      ctx.beginPath(); ctx.arc(ax, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = P.purpleFill;
+      ctx.beginPath(); ctx.arc(bx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (mode === 1) {
+      // A∩B（重なりをクリップして強調）
+      ctx.save();
+      ctx.beginPath(); ctx.arc(ax, cy, r, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = `rgba(190, 242, 100, ${0.22 + 0.25 * pulse})`;
+      ctx.beginPath(); ctx.arc(bx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else {
+      // 外側 (A∪B)の補集合 → 内側を暗く抜く
+      ctx.fillStyle = P.bg;
+      ctx.beginPath(); ctx.arc(ax, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx, cy, r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 円 A, B の輪郭
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(ax, cy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = P.purple;
+    ctx.beginPath(); ctx.arc(bx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+    drawText(ctx, "A", ax - 34, cy, P.blue, 20);
+    drawText(ctx, "B", bx + 34, cy, P.purple, 20);
+    drawText(ctx, "A∩B", (ax + bx) / 2, cy, mode === 1 ? P.green : P.text, 13);
+
+    roundRect(ctx, 452, 76, 236, 206, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawText(ctx, "集合の3大ルール", 570, 108, P.amber, 15);
+    drawText(ctx, "n(A∪B) = n(A)+n(B)−n(A∩B)", 570, 148, mode === 0 ? P.green : P.muted, 12.5);
+    drawText(ctx, "A∩B ：両方に入る（かつ）", 570, 184, mode === 1 ? P.green : P.muted, 13);
+    drawPill(ctx, "補集合バーを切ると ∪ ⇄ ∩ 反転", 570, 238, P.green, P.greenFill, P.green, mode === 2 ? 1 : 0.65, 12.5);
+  }
+
+  // =========================================================================
+  // 45. 漸化式と数学的帰納法（ドミノ倒しアニメーション）
+  // =========================================================================
+  function animRecurrenceDomino(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const count = 7;
+    const wave = lerp(-0.5, count + 0.5, easeInOut(clamp01(totalP * 1.05)));
+
+    drawText(ctx, "漸化式＆帰納法 ＝ ドミノ倒し：「初項 n=1」と「次へ渡すルール k→k+1」", 360, 28, P.green, 14.5, "center", 800);
+
+    const baseY = 248;
+    ctx.strokeStyle = P.axis;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(64, baseY);
+    ctx.lineTo(656, baseY);
+    ctx.stroke();
+
+    for (let i = 0; i < count; i++) {
+      const bx = 114 + i * 78;
+      const tilt = clamp01(wave - i) * 1.05; // 0 → ~60°
+      const fallen = tilt > 0.2;
+      ctx.save();
+      ctx.translate(bx, baseY);
+      ctx.rotate(tilt);
+      roundRect(ctx, -14, -96, 28, 96, 5);
+      ctx.fillStyle = i === 0 ? P.amberFill : fallen ? P.greenFill : P.blueFill;
+      ctx.fill();
+      ctx.strokeStyle = i === 0 ? P.amber : fallen ? P.green : P.blue;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      drawText(ctx, i === 6 ? "n" : `${i + 1}`, 0, -48, P.text, 14);
+      ctx.restore();
+
+      if (i < count - 1) {
+        drawArrow(ctx, bx + 16, 122, bx + 62, 122, fallen ? P.green : P.dim, 1.8, 1);
+      }
+    }
+
+    drawPill(ctx, "① n = 1 で成立（最初の1枚を倒す）", 212, 294, P.amber, P.amberFill, P.amber, 1, 13);
+    drawPill(ctx, "② n = k ⇒ n = k+1（次へ連鎖）", 512, 294, P.green, P.greenFill, P.green, 1, 13);
+  }
+
+  // =========================================================================
+  // 46. 二次曲線（楕円の焦点距離の和 PF₁ + PF₂ = 2a = 一定）
+  // =========================================================================
+  function animConicSections(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const cx = 246, cy = 186, a = 152, b = 96;
+    const c = Math.sqrt(a * a - b * b);
+    const ang = lerp(0.2, Math.PI * 2 + 0.2, clamp01(totalP));
+
+    drawText(ctx, "楕円 ＝ 2つの焦点 F₁, F₂ からの距離の和 PF₁ + PF₂ = 2a（ひもが一定）", 360, 28, P.green, 15, "center", 800);
+    drawAxes(ctx, cx, cy, -182, 182, -120, 120, "x", "y");
+
+    // 楕円本体
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, a, b, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 焦点 F1, F2
+    const f1x = cx - c, f2x = cx + c;
+    drawGlowDot(ctx, f1x, cy, 5.5, P.amber);
+    drawGlowDot(ctx, f2x, cy, 5.5, P.amber);
+    drawText(ctx, "F₁(−c,0)", f1x, cy + 20, P.amber, 12);
+    drawText(ctx, "F₂(c,0)", f2x, cy + 20, P.amber, 12);
+
+    // 動点 P と 2本の紐
+    const px = cx + a * Math.cos(ang);
+    const py = cy - b * Math.sin(ang);
+    ctx.strokeStyle = P.green;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(f1x, cy); ctx.lineTo(px, py); ctx.lineTo(f2x, cy);
+    ctx.stroke();
+    drawGlowDot(ctx, px, py, 6, P.green);
+    drawText(ctx, "P", px + 14, py - 12, P.green, 15);
+
+    const d1 = Math.hypot(px - f1x, py - cy) / 30;
+    const d2 = Math.hypot(px - f2x, py - cy) / 30;
+
+    roundRect(ctx, 458, 76, 232, 206, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawText(ctx, "二次曲線の定義", 574, 108, P.amber, 15);
+    drawText(ctx, `PF₁ = ${d1.toFixed(2)}`, 574, 146, P.cyan, 15);
+    drawText(ctx, `PF₂ = ${d2.toFixed(2)}`, 574, 176, P.purple, 15);
+    drawPill(ctx, `和 = ${(d1 + d2).toFixed(2)}（常に一定！）`, 574, 218, P.green, P.greenFill, P.green, 1, 13.5);
+    drawText(ctx, "双曲線は「差が一定」、放物線は「焦点=準線」", 574, 258, P.muted, 11);
+  }
+
+  // =========================================================================
+  // 47. 分散・標準偏差（平均からのズレを2乗して面積にする）
+  // =========================================================================
+  function animVarianceDeviation(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { stepIdx, p } = st;
+    const sqP = stepIdx >= 1 ? easeOut(stepIdx === 1 ? p : 1) : 0;
+
+    drawText(ctx, "分散 s² ＝「平均からのズレ (xᵢ − x̄)」を2乗して平均した散らばり度", 360, 28, P.green, 15, "center", 800);
+
+    const axisY = 236;
+    const meanX = 330;
+    ctx.strokeStyle = P.axis;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(76, axisY); ctx.lineTo(584, axisY); ctx.stroke();
+
+    // 平均ライン
+    ctx.strokeStyle = P.amber;
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(meanX, 72); ctx.lineTo(meanX, axisY + 18); ctx.stroke();
+    ctx.setLineDash([]);
+    drawText(ctx, "平均 x̄", meanX, 260, P.amber, 14);
+
+    // データ点（ズレのバーと2乗正方形）
+    const pts = [-120, -56, 36, 140];
+    pts.forEach((dx, i) => {
+      const px = meanX + dx;
+      const py = 104 + i * 32;
+      drawArrow(ctx, meanX, py, px, py, dx < 0 ? P.rose : P.blue, 2.4, 1);
+      drawGlowDot(ctx, px, py, 5, P.text);
+
+      // ズレを2乗した正方形（右側で見える化）
+      if (sqP > 0.05) {
+        const side = Math.abs(dx) * 0.42 * sqP;
+        const sx = dx > 0 ? meanX + 8 : meanX - 8 - side;
+        roundRect(ctx, sx, py - side / 2, side, side, 3);
+        ctx.fillStyle = dx < 0 ? P.roseFill : P.blueFill;
+        ctx.fill();
+        ctx.strokeStyle = dx < 0 ? P.rose : P.blue;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+    });
+
+    drawPill(ctx, "そのまま足すと +/− が打ち消し合って 0！", 238, 298, P.rose, P.roseFill, P.rose, 1, 13);
+    drawPill(ctx, "2乗して平均 → 分散 s²、√で標準偏差 s", 522, 298, P.green, P.greenFill, P.green, 0.3 + 0.7 * sqP, 13);
+  }
+
+  // =========================================================================
+  // 48. 条件付き確率・ベイズの定理（全体空間が事象 A に絞られる）
+  // =========================================================================
+  function animBayesConditional(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { stepIdx, p } = st;
+    const zoomP = stepIdx >= 1 ? easeInOut(stepIdx === 1 ? p : 1) : 0;
+
+    drawText(ctx, "条件付き確率 P_A(B) ＝「A が起きた世界だけ」を新分母にする！", 360, 28, P.green, 15, "center", 800);
+
+    // 全体矩形 U（zoomP で薄くなる）
+    ctx.save();
+    ctx.globalAlpha = lerp(1, 0.22, zoomP);
+    roundRect(ctx, 74, 72, 360, 210, 12);
+    ctx.fillStyle = "rgba(30, 41, 59, 0.65)";
+    ctx.fill();
+    ctx.strokeStyle = P.axis;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    drawText(ctx, "全体 Ω（元の分母）", 156, 94, P.muted, 13);
+    ctx.restore();
+
+    // 事象 A（新しい分母）
+    const ax = lerp(108, 92, zoomP);
+    const ay = lerp(118, 96, zoomP);
+    const aw = lerp(196, 310, zoomP);
+    const ah = lerp(136, 166, zoomP);
+    roundRect(ctx, ax, ay, aw, ah, 12);
+    ctx.fillStyle = P.blueFill;
+    ctx.fill();
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+    drawText(ctx, "事象 A（新しい分母）", ax + aw * 0.34, ay + 24, P.blue, 14);
+
+    // A ∩ B（分子）
+    const abw = aw * 0.42;
+    roundRect(ctx, ax + aw - abw - 10, ay + 42, abw, ah - 54, 10);
+    ctx.fillStyle = P.greenFill;
+    ctx.fill();
+    ctx.strokeStyle = P.green;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    drawText(ctx, "A ∩ B", ax + aw - abw / 2 - 10, ay + 42 + (ah - 54) / 2, P.green, 16);
+
+    roundRect(ctx, 456, 84, 232, 186, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawText(ctx, "条件付き確率の公式", 572, 118, P.amber, 15);
+    drawPill(ctx, "P_A(B) = P(A∩B) / P(A)", 572, 168, P.green, P.greenFill, P.green, 1, 14);
+    drawText(ctx, "原因の確率へ逆算すると", 572, 212, P.muted, 13);
+    drawText(ctx, "→ ベイズの定理！", 572, 240, P.cyan, 14);
+  }
+
+  // =========================================================================
+  // 49. ニュートンの運動方程式 F = ma と仕事・運動エネルギー
+  // =========================================================================
+  function animNewtonForce(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const t = clamp01(totalP * 1.15);
+    // x = 1/2 a t²（等加速）
+    const bx = 110 + 360 * t * t;
+    const floorY = 232;
+
+    drawText(ctx, "運動方程式 ma = F ：一定の力 F を加え続けると速度 v がぐんぐん加速！", 360, 28, P.green, 15, "center", 800);
+
+    // 床
+    ctx.strokeStyle = P.axis;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(60, floorY); ctx.lineTo(660, floorY); ctx.stroke();
+
+    // 物体 m
+    roundRect(ctx, bx - 34, floorY - 56, 68, 56, 8);
+    ctx.fillStyle = P.blueFill;
+    ctx.fill();
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    drawText(ctx, "m", bx, floorY - 28, P.text, 20);
+
+    // 力 F（一定）
+    drawArrow(ctx, bx + 34, floorY - 28, bx + 112, floorY - 28, P.rose, 3.4, 1);
+    drawText(ctx, "力 F", bx + 92, floorY - 46, P.rose, 15);
+
+    // 加速度 a（一定）
+    drawArrow(ctx, bx - 10, floorY - 78, bx + 54, floorY - 78, P.amber, 2.4, 1);
+    drawText(ctx, "a = F/m", bx + 22, floorY - 94, P.amber, 13);
+
+    // 速度 v（時間に比例して伸びる）
+    const vLen = 20 + 130 * t;
+    drawArrow(ctx, bx, floorY - 122, bx + vLen, floorY - 122, P.green, 3, 1);
+    drawText(ctx, `速度 v`, bx + vLen + 26, floorY - 122, P.green, 14);
+
+    // エネルギーバー
+    const ke = t * t;
+    roundRect(ctx, 110, 268, 500, 34, 10);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    roundRect(ctx, 114, 272, Math.max(8, 492 * ke), 26, 8);
+    ctx.fillStyle = P.greenFill;
+    ctx.fill();
+    drawText(ctx, `した仕事 F·x ＝ 運動エネルギー ½mv² の増加（${Math.round(ke * 100)}%）`, 360, 285, P.text, 13);
+  }
+
+  // =========================================================================
+  // 50. オームの法則 V = RI と直列・並列回路の電流フロー
+  // =========================================================================
+  function animOhmCircuit(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { time } = st;
+
+    drawText(ctx, "オームの法則 V = RI ：電圧 V が押し出し、抵抗 R が電流 I を絞る", 360, 28, P.green, 15, "center", 800);
+
+    // 回路長方形
+    const x1 = 104, x2 = 414, y1 = 88, y2 = 252;
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 2.6;
+    ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+
+    // 電源（左辺）
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(x1 - 14, 146, 28, 48);
+    ctx.strokeStyle = P.amber;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x1 - 16, 156); ctx.lineTo(x1 + 16, 156);
+    ctx.lineWidth = 5;
+    ctx.moveTo(x1 - 9, 178); ctx.lineTo(x1 + 9, 178);
+    ctx.stroke();
+    drawText(ctx, "電源 V", x1 - 36, 168, P.amber, 14);
+
+    // 抵抗 R（上辺）
+    const rx = 216, rw = 88;
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(rx, y1 - 14, rw, 28);
+    roundRect(ctx, rx, y1 - 14, rw, 28, 6);
+    ctx.fillStyle = P.roseFill;
+    ctx.fill();
+    ctx.strokeStyle = P.rose;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    drawText(ctx, "抵抗 R [Ω]", rx + rw / 2, y1, P.text, 13);
+
+    // 流れる電荷粒子（時計回りに周回）
+    const perim = 2 * ((x2 - x1) + (y2 - y1));
+    for (let i = 0; i < 10; i++) {
+      const dist = ((time * 95 + (i * perim) / 10) % perim);
+      let px = x1, py = y1;
+      const w = x2 - x1, h = y2 - y1;
+      if (dist < w) { px = x1 + dist; py = y1; }
+      else if (dist < w + h) { px = x2; py = y1 + (dist - w); }
+      else if (dist < 2 * w + h) { px = x2 - (dist - w - h); py = y2; }
+      else { px = x1; py = y2 - (dist - 2 * w - h); }
+      drawGlowDot(ctx, px, py, 4, P.green);
+    }
+    drawText(ctx, "電流 I [A] →", 260, y2 + 22, P.green, 14);
+
+    roundRect(ctx, 452, 80, 236, 192, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawPill(ctx, "V = R I", 570, 118, P.green, P.greenFill, P.green, 1, 18);
+    drawText(ctx, "直列：R = R₁ + R₂", 570, 166, P.blue, 14);
+    drawText(ctx, "並列：1/R = 1/R₁ + 1/R₂", 570, 198, P.purple, 14);
+    drawText(ctx, "電力：P = IV = I²R", 570, 234, P.amber, 14);
+  }
+
+  // =========================================================================
+  // 51. 凸レンズの3本の光線と写像公式 1/a + 1/b = 1/f
+  // =========================================================================
+  function animLensRay(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const axisY = 186, lensX = 360, f = 92;
+    const objX = lerp(142, 224, easeInOut(clamp01(totalP)));
+    const a = lensX - objX;
+    const b = (a * f) / Math.max(12, a - f);
+    const imgX = Math.min(660, lensX + b);
+    const objH = 66;
+    const imgH = Math.min(115, objH * (b / a));
+
+    drawText(ctx, "凸レンズの作図：平行光線 → 焦点 F、中心通過 → 直進 で像が結ぶ", 360, 28, P.green, 15, "center", 800);
+
+    // 光軸
+    ctx.strokeStyle = P.axis;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(46, axisY); ctx.lineTo(674, axisY); ctx.stroke();
+
+    // 凸レンズ
+    ctx.fillStyle = P.cyanFill;
+    ctx.strokeStyle = P.cyan;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(lensX, axisY, 12, 108, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 焦点 F, F'
+    drawGlowDot(ctx, lensX - f, axisY, 4.5, P.amber);
+    drawGlowDot(ctx, lensX + f, axisY, 4.5, P.amber);
+    drawText(ctx, "F", lensX - f, axisY + 18, P.amber, 13);
+    drawText(ctx, "F'", lensX + f, axisY + 18, P.amber, 13);
+
+    // 光源（物体）
+    drawArrow(ctx, objX, axisY, objX, axisY - objH, P.blue, 3.4, 1);
+    drawText(ctx, "物体", objX, axisY + 20, P.blue, 13);
+
+    // 光線1：光軸に平行 → 焦点F'を通って像の先端へ
+    ctx.strokeStyle = P.amber;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(objX, axisY - objH);
+    ctx.lineTo(lensX, axisY - objH);
+    ctx.lineTo(imgX, axisY + imgH);
+    ctx.stroke();
+
+    // 光線2：レンズ中心を直進
+    ctx.strokeStyle = P.green;
+    ctx.beginPath();
+    ctx.moveTo(objX, axisY - objH);
+    ctx.lineTo(imgX, axisY + imgH);
+    ctx.stroke();
+
+    // 倒立実像
+    drawArrow(ctx, imgX, axisY, imgX, axisY + imgH, P.rose, 3.4, 1);
+    drawText(ctx, "倒立実像", imgX, axisY - 18, P.rose, 13);
+
+    drawPill(ctx, "写像公式：1/a + 1/b = 1/f　／　倍率 m = b/a", 360, 306, P.cyan, P.cyanFill, P.cyan, 1, 13.5);
+  }
+
+  // =========================================================================
+  // 52. 運動量保存則と弾性衝突（衝突前後で mv の総和は不変）
+  // =========================================================================
+  function animMomentumCollision(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const hitT = 0.48;
+    const floorY = 216, r = 24;
+
+    let x1, x2, v1, v2;
+    if (totalP < hitT) {
+      const k = totalP / hitT;
+      x1 = lerp(120, 336, k);
+      x2 = 384;
+      v1 = 4; v2 = 0;
+    } else {
+      const k = (totalP - hitT) / (1 - hitT);
+      x1 = lerp(336, 366, k);
+      x2 = lerp(384, 600, k);
+      v1 = 0.5; v2 = 3.5;
+    }
+
+    drawText(ctx, "外力がはたらかなければ、衝突前後の運動量の合計 m₁v₁ + m₂v₂ は保存！", 360, 28, P.green, 14.5, "center", 800);
+
+    ctx.strokeStyle = P.axis;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(54, floorY + r); ctx.lineTo(666, floorY + r); ctx.stroke();
+
+    // 衝突の閃光
+    if (Math.abs(totalP - hitT) < 0.08) {
+      drawGlowDot(ctx, 360, floorY, 18, P.amber);
+    }
+
+    // 球1
+    ctx.fillStyle = P.blueFill;
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(x1, floorY, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    drawText(ctx, "m₁", x1, floorY, P.text, 15);
+    if (v1 > 0.2) drawArrow(ctx, x1, floorY - 40, x1 + v1 * 20, floorY - 40, P.blue, 2.6, 1);
+
+    // 球2
+    ctx.fillStyle = P.purpleFill;
+    ctx.strokeStyle = P.purple;
+    ctx.beginPath(); ctx.arc(x2, floorY, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    drawText(ctx, "m₂", x2, floorY, P.text, 15);
+    if (v2 > 0.2) drawArrow(ctx, x2, floorY - 40, x2 + v2 * 20, floorY - 40, P.purple, 2.6, 1);
+
+    const phase = totalP < hitT ? "衝突前：p = m₁v₁ + 0 = 4.0" : "衝突後：p' = m₁v₁' + m₂v₂' = 0.5 + 3.5 = 4.0（保存！）";
+    drawPill(ctx, phase, 360, 294, P.green, P.greenFill, P.green, 1, 14);
+  }
+
+  // =========================================================================
+  // 53. 地震波 P波・S波と初期微動継続時間（大森公式）
+  // =========================================================================
+  function animEarthquakePS(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const ox = 104, oy = 254;
+    const t = clamp01(totalP * 1.15);
+
+    drawText(ctx, "速い P波 と 遅い S波 の到着時間差（初期微動継続時間）から震源距離がわかる", 360, 28, P.green, 14, "center", 800);
+    drawAxes(ctx, ox, oy, -16, 480, -184, 34, "震源距離 D [km]", "到着時刻 t [s]");
+
+    // P波（傾き小さい=速い）と S波（傾き大きい=遅い）の走時曲線
+    const maxD = 430 * easeOut(t);
+    ctx.strokeStyle = P.cyan;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(ox + maxD, oy - maxD * 0.22);
+    ctx.stroke();
+
+    ctx.strokeStyle = P.rose;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(ox + maxD, oy - maxD * 0.39);
+    ctx.stroke();
+
+    drawText(ctx, "P波（速い・縦波）", ox + 360, oy - 72, P.cyan, 13);
+    drawText(ctx, "S波（遅い・横波）", ox + 345, oy - 160, P.rose, 13);
+
+    // 距離 D での初期微動継続時間 T
+    if (maxD > 260) {
+      const dx = ox + 260;
+      const yp = oy - 260 * 0.22;
+      const ys = oy - 260 * 0.39;
+      ctx.strokeStyle = P.amber;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(dx, yp); ctx.lineTo(dx, ys); ctx.stroke();
+      drawGlowDot(ctx, dx, yp, 4.5, P.cyan);
+      drawGlowDot(ctx, dx, ys, 4.5, P.rose);
+      drawText(ctx, "初期微動継続時間 T", dx + 82, (yp + ys) / 2, P.amber, 13);
+    }
+
+    drawPill(ctx, "大森公式：D = k T （距離 D は時間差 T に比例！）", 360, 304, P.green, P.greenFill, P.green, 1, 14);
+  }
+
+  // =========================================================================
+  // 54. 生物セントラルドグマ（DNA → 転写 mRNA → 翻訳 タンパク質）
+  // =========================================================================
+  function animBioCentralDogma(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { stepIdx, p } = st;
+    const s1 = stepIdx >= 0 ? easeOut(stepIdx === 0 ? p : 1) : 0.4;
+    const s2 = stepIdx >= 1 ? easeOut(stepIdx === 1 ? p : 1) : 0;
+
+    drawText(ctx, "セントラルドグマ：DNA の塩基配列が mRNA へ転写され、タンパク質へ翻訳", 360, 28, P.green, 14.5, "center", 800);
+
+    const nodes = [
+      { x: 132, title: "DNA（核の中）", sub: "A-T / G-C の二重らせん", col: P.blue, fill: P.blueFill, a: 1 },
+      { x: 360, title: "mRNA（写し）", sub: "T → U（ウラシル）に置換", col: P.amber, fill: P.amberFill, a: 0.25 + 0.75 * s1 },
+      { x: 588, title: "タンパク質", sub: "コドン3塩基 → アミノ酸1個", col: P.green, fill: P.greenFill, a: 0.25 + 0.75 * s2 }
+    ];
+
+    nodes.forEach((n) => {
+      ctx.save();
+      ctx.globalAlpha = n.a;
+      roundRect(ctx, n.x - 92, 92, 184, 108, 12);
+      ctx.fillStyle = n.fill;
+      ctx.fill();
+      ctx.strokeStyle = n.col;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      drawText(ctx, n.title, n.x, 128, n.col, 16);
+      drawText(ctx, n.sub, n.x, 164, P.text, 12);
+      ctx.restore();
+    });
+
+    drawArrow(ctx, 226, 146, 266, 146, P.amber, 3, s1);
+    drawText(ctx, "転写", 246, 122, P.amber, 13, "center", 800, s1);
+    drawArrow(ctx, 454, 146, 494, 146, P.green, 3, s2);
+    drawText(ctx, "翻訳", 474, 122, P.green, 13, "center", 800, s2);
+
+    // 塩基コドン例
+    drawPill(ctx, "DNA: TAC  →  mRNA: AUG（開始コドン）  →  メチオニン", 360, 258, P.cyan, P.cyanFill, P.cyan, 0.3 + 0.7 * s2, 14);
+    drawText(ctx, "一方向の遺伝情報の流れ ＝ セントラルドグマ", 360, 304, P.muted, 13);
+  }
+
+  // =========================================================================
+  // 55. ユークリッドの互除法（長方形を正方形で敷き詰めて最大公約数 GCD を求める）
+  // =========================================================================
+  function animEuclidGcd(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    // 105 × 42 → 42×42 が2個 + 残り 21×42 → 21×21 が2個（GCD = 21）
+    const p1 = easeOut(sub(totalP, 0.05, 0.4));
+    const p2 = easeOut(sub(totalP, 0.35, 0.7));
+    const p3 = easeOut(sub(totalP, 0.65, 0.95));
+
+    drawText(ctx, "ユークリッドの互除法：長方形を最大正方形で切り続けると最後に GCD が残る！", 360, 28, P.green, 14.5, "center", 800);
+
+    const ox = 72, oy = 84, sc = 4; // 105*4=420, 42*4=168
+    ctx.strokeStyle = P.muted;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(ox, oy, 105 * sc, 42 * sc);
+
+    // 1個目・2個目の 42×42 正方形
+    if (p1 > 0.05) {
+      ctx.save(); ctx.globalAlpha = p1;
+      ctx.fillStyle = P.blueFill; ctx.strokeStyle = P.blue; ctx.lineWidth = 2;
+      ctx.fillRect(ox, oy, 42 * sc, 42 * sc); ctx.strokeRect(ox, oy, 42 * sc, 42 * sc);
+      drawText(ctx, "42×42", ox + 21 * sc, oy + 21 * sc, P.blue, 16);
+      ctx.restore();
+    }
+    if (p2 > 0.05) {
+      ctx.save(); ctx.globalAlpha = p2;
+      ctx.fillStyle = P.purpleFill; ctx.strokeStyle = P.purple; ctx.lineWidth = 2;
+      ctx.fillRect(ox + 42 * sc, oy, 42 * sc, 42 * sc); ctx.strokeRect(ox + 42 * sc, oy, 42 * sc, 42 * sc);
+      drawText(ctx, "42×42", ox + 63 * sc, oy + 21 * sc, P.purple, 16);
+      ctx.restore();
+    }
+    if (p3 > 0.05) {
+      ctx.save(); ctx.globalAlpha = p3;
+      ctx.fillStyle = P.greenFill; ctx.strokeStyle = P.green; ctx.lineWidth = 2.6;
+      ctx.fillRect(ox + 84 * sc, oy, 21 * sc, 21 * sc); ctx.strokeRect(ox + 84 * sc, oy, 21 * sc, 21 * sc);
+      ctx.fillRect(ox + 84 * sc, oy + 21 * sc, 21 * sc, 21 * sc); ctx.strokeRect(ox + 84 * sc, oy + 21 * sc, 21 * sc, 21 * sc);
+      drawText(ctx, "21", ox + 94.5 * sc, oy + 10.5 * sc, P.green, 15);
+      drawText(ctx, "21", ox + 94.5 * sc, oy + 31.5 * sc, P.green, 15);
+      ctx.restore();
+    }
+
+    roundRect(ctx, 514, 84, 178, 168, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawText(ctx, "105 = 42×2 + 21", 603, 124, P.blue, 14);
+    drawText(ctx, "42 = 21×2 + 0", 603, 160, P.green, 14);
+    drawPill(ctx, "GCD = 21", 603, 210, P.green, P.greenFill, P.green, 0.3 + 0.7 * p3, 16);
+    drawText(ctx, "gcd(a, b) = gcd(b, 余り r) を余り 0 まで繰り返す", 360, 294, P.amber, 14);
+  }
+
+  // =========================================================================
+  // 56. 三角形の合同・相似（重ね合わせ・拡大縮小）
+  // =========================================================================
+  function animCongruenceSimilarity(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { stepIdx, p } = st;
+    const slideP = stepIdx >= 1 ? easeInOut(stepIdx === 1 ? p : 1) : 0;
+
+    drawText(ctx, "合同（≡）は形も大きさも同じ ／ 相似（∽）は角度が同じで辺の比が一定", 360, 28, P.green, 14.5, "center", 800);
+
+    // 左の三角形 ABC
+    const ax = 130, ay = 232;
+    ctx.fillStyle = P.blueFill;
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay); ctx.lineTo(ax + 150, ay); ctx.lineTo(ax + 50, ay - 110);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    drawText(ctx, "△ABC", ax + 68, ay - 36, P.blue, 15);
+
+    // 右の三角形 DEF（スライドして重なる／相似比kを示す）
+    const dx = lerp(420, 130, slideP * 0.55);
+    const scale = lerp(1, 0.72, stepIdx >= 2 ? easeOut(p) : 0);
+    ctx.fillStyle = P.greenFill;
+    ctx.strokeStyle = P.green;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(dx, ay); ctx.lineTo(dx + 150 * scale, ay); ctx.lineTo(dx + 50 * scale, ay - 110 * scale);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    drawText(ctx, "△DEF", dx + 68 * scale, ay - 36 * scale, P.green, 15);
+
+    drawPill(ctx, "合同条件：3辺 / 2辺夾角 / 1辺両端角", 214, 288, P.blue, P.blueFill, P.blue, 1, 13);
+    drawPill(ctx, "相似条件：3辺の比 / 2辺の比と夾角 / 2角相等", 516, 288, P.green, P.greenFill, P.green, 1, 13);
+  }
+
+  // =========================================================================
+  // 57. 英語の5文型（S・V・O・C ブロック構造）
+  // =========================================================================
+  function animEnglish5Patterns(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const activeRow = Math.min(4, Math.floor(totalP * 5));
+
+    drawText(ctx, "英語の5文型：修飾語 M を外すと、すべての英文は S・V・O・C の5種類だけ！", 360, 26, P.green, 14.5, "center", 800);
+
+    const patterns = [
+      { id: "第1文型", blocks: [["S", P.blue], ["V", P.rose]], note: "S が V する（完全自動詞）" },
+      { id: "第2文型", blocks: [["S", P.blue], ["V", P.rose], ["C", P.amber]], note: "S ＝ C の関係（be / become / look）" },
+      { id: "第3文型", blocks: [["S", P.blue], ["V", P.rose], ["O", P.green]], note: "S が O を V する（S ≠ O）" },
+      { id: "第4文型", blocks: [["S", P.blue], ["V", P.rose], ["O₁", P.cyan], ["O₂", P.green]], note: "人(O₁) に 物(O₂) を与える（give 型）" },
+      { id: "第5文型", blocks: [["S", P.blue], ["V", P.rose], ["O", P.green], ["C", P.amber]], note: "O ＝ C の状態にする（make / call 型）" }
+    ];
+
+    patterns.forEach((pt, idx) => {
+      const y = 74 + idx * 52;
+      const isAct = idx === activeRow;
+      if (isAct) {
+        roundRect(ctx, 42, y - 22, 636, 44, 10);
+        ctx.fillStyle = "rgba(190, 242, 100, 0.12)";
+        ctx.fill();
+        ctx.strokeStyle = P.green;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      drawText(ctx, pt.id, 94, y, isAct ? P.green : P.muted, 14);
+      pt.blocks.forEach((bl, bi) => {
+        const bx = 152 + bi * 54;
+        roundRect(ctx, bx, y - 15, 44, 30, 6);
+        ctx.fillStyle = isAct ? P.panel : "rgba(15, 23, 42, 0.5)";
+        ctx.fill();
+        ctx.strokeStyle = bl[1];
+        ctx.lineWidth = isAct ? 2.2 : 1.4;
+        ctx.stroke();
+        drawText(ctx, bl[0], bx + 22, y, bl[1], 14);
+      });
+      drawText(ctx, pt.note, 392, y, isAct ? P.text : P.muted, 13.5, "left");
+    });
+  }
+
+  // =========================================================================
+  // 58. 需要と供給・均衡価格（市場メカニズム）
+  // =========================================================================
+  function animSupplyDemand(ctx, W, H, st) {
+    drawGrid(ctx, W, H);
+    const { totalP } = st;
+    const shift = easeInOut(sub(totalP, 0.45, 0.9)) * 48;
+    const ox = 112, oy = 258;
+
+    drawText(ctx, "市場メカニズム：需要曲線 D（右下がり）と供給曲線 S（右上がり）の交点が均衡価格", 360, 28, P.green, 14, "center", 800);
+    drawAxes(ctx, ox, oy, -16, 330, -196, 30, "数量 Q", "価格 P");
+
+    // 供給曲線 S（右上がり）
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(ox + 34, oy - 24); ctx.lineTo(ox + 286, oy - 178); ctx.stroke();
+    drawText(ctx, "供給 S", ox + 296, oy - 178, P.blue, 14, "left");
+
+    // 需要曲線 D（右下がり、後半で右へシフト）
+    ctx.strokeStyle = P.rose;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(ox + 34 + shift, oy - 176); ctx.lineTo(ox + 266 + shift, oy - 24); ctx.stroke();
+    drawText(ctx, shift > 10 ? "需要 D'（増加）" : "需要 D", ox + 272 + shift, oy - 24, P.rose, 13, "left");
+
+    // 交点 E
+    const ex = ox + 150 + shift * 0.5;
+    const ey = oy - 101 - shift * 0.31;
+    ctx.strokeStyle = P.amber;
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(ox, ey); ctx.lineTo(ex, ey); ctx.lineTo(ex, oy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    drawGlowDot(ctx, ex, ey, 6, P.green);
+    drawText(ctx, "均衡点 E", ex + 42, ey - 14, P.green, 14);
+    drawText(ctx, "P*", ox - 20, ey, P.amber, 13);
+    drawText(ctx, "Q*", ex, oy + 16, P.amber, 13);
+
+    roundRect(ctx, 476, 86, 214, 174, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawText(ctx, "価格の自動調節", 583, 120, P.amber, 15);
+    drawText(ctx, "高すぎ → 売れ残り → 値下がり", 583, 158, P.blue, 12.5);
+    drawText(ctx, "安すぎ → 品不足 → 値上がり", 583, 190, P.rose, 12.5);
+    drawPill(ctx, "需要増 → 価格も数量も上昇", 583, 232, P.green, P.greenFill, P.green, 1, 12.5);
+  }
+
+  // =========================================================================
   // 公式 ID / 概念ガイド ID → 専用アニメーション関数のマッピング
   // =========================================================================
   const REGISTRY = {
-    // Σ・数列
+    // Σ・数列・漸化式
     "concept-math-sigma": animConceptSigma,
     "math-sigma-linearity": animSigmaLinearity,
     "math-arithmetic-series": animArithmeticGauss,
     "math-square-sum": animSquareSumTelescoping,
     "math-geometric-series": animGeometricSeries,
     "math-telescoping-series": animTelescoping,
+    "concept-math-recurrence-induction": animRecurrenceDomino,
+    "math-mathematical-induction": animRecurrenceDomino,
+    "math-affine-recurrence": animRecurrenceDomino,
 
-    // 中学・高校 代数・幾何
+    // 中学・高校 代数・関数・図形
+    "concept-math-signed-letters": animLinearEquationBalance,
+    "math-linear-equation": animLinearEquationBalance,
+    "concept-math-function-graph": animLinearGraph,
+    "math-line": animLinearGraph,
+    "math-proportion": animLinearGraph,
+    "math-jh-linear-model": animLinearGraph,
     "math-pythagoras": animPythagoras,
     "math-jh-pythagorean-applications": animPythagoras,
+    "concept-math-geometry-proof": animCongruenceSimilarity,
+    "math-jh-congruence-proof": animCongruenceSimilarity,
+    "concept-math-solid-geometry": animSectorArea,
+    "math-sector": animSectorArea,
+    "math-jh-cone-net": animSectorArea,
+    "math-cone-pyramid-volume": animConeVolumeThird,
+    "math-sphere-volume-area": animConeVolumeThird,
     "math-quadratic-formula": animCompletingSquare,
     "math-completing-square": animCompletingSquare,
     "concept-math-quadratic-vertex": animCompletingSquare,
+    "math-discriminant": animQuadraticDiscriminant,
+    "math-quadratic-sign": animQuadraticDiscriminant,
+    "concept-math-polynomial-factor": animSquareExpansion,
     "math-expansion": animSquareExpansion,
     "math-jh-factorization": animSquareExpansion,
+    "concept-math-circle-theorems": animInscribedAngle,
     "math-inscribed-angle": animInscribedAngle,
+    "concept-math-coord-line-circle": animPointLineDistance,
+    "math-point-line-distance": animPointLineDistance,
+    "math-circle-equation": animPointLineDistance,
+    "concept-math-sets-logic": animVennSets,
+    "math-de-morgan": animVennSets,
+    "math-set-operations-elements": animVennSets,
+    "math-event-inclusion-exclusion": animVennSets,
+    "concept-math-mod-gcd": animEuclidGcd,
+    "math-euclidean-gcd": animEuclidGcd,
+    "math-a-modular-arithmetic": animEuclidGcd,
 
     // 三角比・三角関数
     "concept-math-trig-ratio": animUnitCircleTrig,
@@ -2433,8 +3692,11 @@
     "math-trig-graph-period": animUnitCircleWave,
     "math-sine-rule": animSineRule,
     "math-cosine-rule": animCosineRule,
+    "math-trig-addition": animTrigAddition,
+    "math-trig-double-half": animTrigAddition,
+    "math-trig-synthesis": animTrigAddition,
 
-    // 対数・微積・極限
+    // 対数・微積・極限・二次曲線
     "concept-math-log-exp": animLogarithm,
     "math-logarithm": animLogarithm,
     "math-log-change-base": animLogarithm,
@@ -2447,6 +3709,10 @@
     "math-area-one-sixth": animAreaOneSixth,
     "concept-math-limit-intro": animTrigLimitZero,
     "math-trig-limit-zero": animTrigLimitZero,
+    "concept-math-conic-intro": animConicSections,
+    "math-ellipse-focus-parametric": animConicSections,
+    "math-hyperbola-focus-asymptote": animConicSections,
+    "math-parabola-focus-directrix": animConicSections,
 
     // ベクトル・複素数・確率・統計
     "concept-math-vector-intro": animDotProduct,
@@ -2458,12 +3724,23 @@
     "concept-math-counting-pc": animPermComb,
     "math-counting": animPermComb,
     "math-binomial": animBinomialPascal,
+    "concept-math-stats-sigma-var": animVarianceDeviation,
+    "math-variance": animVarianceDeviation,
+    "math-correlation": animVarianceDeviation,
     "math-normal-standardization": animNormalStandardize,
+    "math-conditional-probability": animBayesConditional,
+    "math-bayes": animBayesConditional,
 
     // 物理
     "concept-physics-vectors-graphs": animUniformAccel,
     "physics-uniform-acceleration": animUniformAccel,
     "physics-vertical-free-fall": animUniformAccel,
+    "physics-newton-second-law": animNewtonForce,
+    "physics-mechanical-energy": animNewtonForce,
+    "physics-kinetic-energy": animNewtonForce,
+    "physics-momentum-conservation": animMomentumCollision,
+    "physics-impulse-momentum": animMomentumCollision,
+    "physics-elastic-collision": animMomentumCollision,
     "physics-uniform-gravity-projectile": animProjectile,
     "physics-circular-motion": animCircularSHM,
     "physics-shm-kinematics": animCircularSHM,
@@ -2474,8 +3751,17 @@
     "physics-standing-string": animStandingWave,
     "physics-sound-doppler": animDoppler,
     "physics-refraction": animRefraction,
+    "physics-middle-convex-lens-rays": animLensRay,
+    "physics-thin-lens": animLensRay,
+    "concept-physics-thermo": animIdealGas,
     "physics-ideal-gas": animIdealGas,
     "physics-kinetic-pressure": animIdealGas,
+    "concept-physics-em-atoms": animOhmCircuit,
+    "physics-resistivity": animOhmCircuit,
+    "physics-household-loads": animOhmCircuit,
+    "physics-sup-parallel-resistors": animOhmCircuit,
+    "physics-sup-voltage-divider": animOhmCircuit,
+    "physics-capacitor": animOhmCircuit,
 
     // 化学
     "concept-chemistry-mol": animChemMol,
@@ -2488,7 +3774,20 @@
     "chemistry-neutralization-equivalence": animChemNeutralization,
     "chemistry-equilibrium-constant": animChemEquilibrium,
 
-    // 情報Ⅰ
+    // 生物・地学
+    "concept-biology-dna-energy": animBioCentralDogma,
+    "bio-transcription-splicing": animBioCentralDogma,
+    "bio-dna-semiconservative": animBioCentralDogma,
+    "concept-earth-scale-waves": animEarthquakePS,
+    "earth-mid-earthquake-ps": animEarthquakePS,
+    "earth-basic-omori-magnitude": animEarthquakePS,
+
+    // 英語・社会・情報Ⅰ
+    "concept-english-5patterns": animEnglish5Patterns,
+    "eng-basic-5patterns-overview": animEnglish5Patterns,
+    "concept-social-economy-politics": animSupplyDemand,
+    "ms-civ-market-price": animSupplyDemand,
+    "civ-pub-market-failure": animSupplyDemand,
     "concept-info-bits-binary": animBinaryBits,
     "info-07-required-bits": animBinaryBits,
     "info-08-binary-hex": animBinaryBits

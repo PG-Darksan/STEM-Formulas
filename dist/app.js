@@ -1417,6 +1417,26 @@
       }
     }
 
+    // 概念・記号ガイド一覧ボタン（該当教科の入門ガイド＋インタラクティブ実験へ1クリック）
+    if (!isTerms && !state.savedOnly && globalThis.ConceptGuides && typeof globalThis.ConceptGuides.listForSubject === "function") {
+      const stageVis = getStageVisibility(snapshot);
+      const subjectConcepts = globalThis.ConceptGuides.listForSubject(state.subject).filter((c) => {
+        if (c.level === "middle" && !stageVis.hasMiddle) return false;
+        if (c.level === "high" && !stageVis.hasHigh) return false;
+        return true;
+      });
+      if (subjectConcepts.length > 0) {
+        const cgBtn = document.createElement("button");
+        cgBtn.type = "button";
+        cgBtn.className = "btn btn-sm concept-index-trigger";
+        cgBtn.id = "concept-index-btn";
+        cgBtn.innerHTML = `<span aria-hidden="true">✦</span> 概念ガイド一覧 <span class="concept-index-count">${subjectConcepts.length}</span>`;
+        cgBtn.title = "この教科の『最初の概念・記号ガイド』一覧を開く";
+        cgBtn.addEventListener("click", () => openConceptsDialog(subjectConcepts));
+        statusRight.appendChild(cgBtn);
+      }
+    }
+
     // すべて展開／すべて閉じるボタン（複数グループまたは単元があるとき）
     const expandableKeys = [];
     for (const g of allGroups) {
@@ -2253,6 +2273,87 @@
     if (!dialog.open) dialog.showModal();
   }
 
+  function openConceptsDialog(concepts) {
+    const dialog = document.getElementById("concepts-dialog");
+    const titleEl = document.getElementById("concepts-dialog-title");
+    const body = document.getElementById("concepts-dialog-body");
+    if (!dialog || !body) return;
+
+    const scopeLabel = state.subject === "all"
+      ? "全教科"
+      : (C.subjects[state.subject] ? C.subjects[state.subject].label : state.subject);
+    if (titleEl) {
+      titleEl.textContent = `${scopeLabel}の概念・記号ガイド（${concepts.length}件）`;
+    }
+
+    body.innerHTML = "";
+    const intro = document.createElement("p");
+    intro.className = "concept-index-intro";
+    intro.textContent = "公式を覚える前に知っておきたい記号の読み方・計算手順・専用アニメーション・実験ラボをまとめました。";
+    body.appendChild(intro);
+
+    const list = document.createElement("div");
+    list.className = "concept-index-list";
+
+    for (const c of concepts) {
+      const card = document.createElement("div");
+      card.className = "concept-index-item";
+      const hasLab = globalThis.ConceptLabs && globalThis.ConceptLabs.has(c.id);
+      const hasAnim = globalThis.DerivationAnimations && globalThis.DerivationAnimations.has(c.id);
+      const courseLabel = C.getCourseLabel(C.resolveCourse(c));
+      const subjLabel = C.subjects[c.subject] ? C.subjects[c.subject].label : c.subject;
+
+      const meta = document.createElement("div");
+      meta.className = "concept-index-meta";
+      meta.innerHTML = `
+        <span class="badge badge-${c.subject}">${escapeHtml(subjLabel)}</span>
+        <span class="badge">${escapeHtml(courseLabel)}</span>
+        ${hasAnim ? `<span class="badge is-custom-anim-badge">✦ アニメ</span>` : ""}
+        ${hasLab ? `<span class="badge concept-lab-badge">実験ラボ</span>` : ""}
+      `;
+
+      const h3 = document.createElement("h3");
+      h3.className = "concept-index-title";
+      h3.textContent = c.title;
+
+      const rule = document.createElement("p");
+      rule.className = "concept-index-rule";
+      rule.textContent = c.quickRule || c.summary || "";
+
+      const info = document.createElement("div");
+      info.className = "concept-index-info";
+      info.append(meta, h3, rule);
+
+      const acts = document.createElement("div");
+      acts.className = "concept-index-actions";
+
+      const vidBtn = document.createElement("button");
+      vidBtn.type = "button";
+      vidBtn.className = "btn btn-sm concept-banner-video-btn";
+      vidBtn.innerHTML = `<span aria-hidden="true">▶</span> 動画`;
+      vidBtn.addEventListener("click", () => {
+        if (dialog.open) dialog.close();
+        openDetail(c.id, { autoplayVideo: true });
+      });
+
+      const readBtn = document.createElement("button");
+      readBtn.type = "button";
+      readBtn.className = "btn btn-sm btn-ghost";
+      readBtn.textContent = hasLab ? "読む・実験 →" : "読む →";
+      readBtn.addEventListener("click", () => {
+        if (dialog.open) dialog.close();
+        openDetail(c.id);
+      });
+
+      acts.append(vidBtn, readBtn);
+      card.append(info, acts);
+      list.appendChild(card);
+    }
+
+    body.appendChild(list);
+    if (!dialog.open) dialog.showModal();
+  }
+
   // ==================== 概念・記号ガイド詳細ページ ====================
   function renderConceptDetailBody(concept, body, snapshot, autoplayVideo) {
     const h1 = document.createElement("h1");
@@ -2313,7 +2414,8 @@
       vidSec.className = "detail-section dvp-section";
       const vh = document.createElement("h3");
       vh.className = "detail-section-title";
-      vh.innerHTML = `<span>概念解説動画</span><span class="group-count-badge">アニメ解説</span>`;
+      const hasCustom = globalThis.DerivationAnimations && globalThis.DerivationAnimations.has(concept.id);
+      vh.innerHTML = `<span>概念解説動画</span><span class="group-count-badge${hasCustom ? " is-custom-anim-badge" : ""}">${hasCustom ? "✦ 専用アニメ" : "ステップ解説"}</span>`;
       vidSec.appendChild(vh);
       videoPlayer = globalThis.DerivationVideoPlayer.createPlayer({
         item: concept,
@@ -2329,6 +2431,17 @@
       vidSec.appendChild(videoPlayer.element);
       body.appendChild(vidSec);
       videoSectionEl = vidSec;
+    }
+
+    // 2.5 手を動かして試せるインタラクティブ実験ラボ（Σ・log・単位円・微積・mol・2進数）
+    if (globalThis.ConceptLabs && globalThis.ConceptLabs.has(concept.id)) {
+      const labEl = globalThis.ConceptLabs.create(concept.id);
+      if (labEl) {
+        const labSec = document.createElement("section");
+        labSec.className = "detail-section clab-section";
+        labSec.appendChild(labEl);
+        body.appendChild(labSec);
+      }
     }
 
     // 3. 基本の計算手順・考え方
@@ -2489,6 +2602,7 @@
     sec.className = "detail-section concept-prereq-section";
 
     const primary = concepts[0];
+    const hasLab = globalThis.ConceptLabs && globalThis.ConceptLabs.has(primary.id);
     const head = document.createElement("div");
     head.className = "concept-prereq-head";
     head.innerHTML = `
@@ -2509,7 +2623,7 @@
     const openBtn = document.createElement("button");
     openBtn.type = "button";
     openBtn.className = "btn btn-sm btn-ghost";
-    openBtn.textContent = "詳しいガイド →";
+    openBtn.textContent = hasLab ? "詳しいガイド・実験ラボ →" : "詳しいガイド →";
     openBtn.addEventListener("click", () => openDetail(primary.id));
 
     btns.append(vidBtn, openBtn);
@@ -2636,6 +2750,7 @@
         body.classList.remove("is-entering");
         void body.offsetWidth;
         body.classList.add("is-entering");
+        body.addEventListener("animationend", () => body.classList.remove("is-entering"), { once: true });
         window.scrollTo(0, 0);
         h1.focus({ preventScroll: true });
       }
@@ -3231,6 +3346,7 @@
       body.classList.remove("is-entering");
       void body.offsetWidth;
       body.classList.add("is-entering");
+      body.addEventListener("animationend", () => body.classList.remove("is-entering"), { once: true });
       window.scrollTo(0, 0);
       h1.focus({ preventScroll: true });
     }
@@ -3898,10 +4014,8 @@
         const role = (e.target && e.target.getAttribute && e.target.getAttribute("role")) || "";
         if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
           if (e.key === "Escape") {
-            const expanded = document.querySelector(".dvp-player.is-expanded");
-            if (expanded) {
+            if (globalThis.DerivationVideoPlayer && globalThis.DerivationVideoPlayer.exitActiveExpand()) {
               e.preventDefault();
-              expanded.classList.remove("is-expanded");
               return;
             }
             e.preventDefault();

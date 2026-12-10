@@ -22,7 +22,7 @@
   <meta name="theme-color" content="#f4f6fb">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131e'/%3E%3Ctext x='28' y='43' text-anchor='middle' font-size='29' font-weight='800' letter-spacing='-1.5' font-family='system-ui,sans-serif' fill='%23d4f989'%3ESL%3C/text%3E%3Ccircle cx='53' cy='15' r='4.2' fill='%235eead4'/%3E%3Ccircle cx='53' cy='27' r='3.8' fill='%23fda4af'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=28">
+  <link rel="stylesheet" href="./styles.css?v=30">
 
   <!-- 1. KaTeX -->
   <script defer src="./vendor/katex/katex.min.js"></script>
@@ -139,9 +139,10 @@
 
   <!-- 7. 描画・学習ツール・設定 -->
   <script defer src="./diagram.js?v=13"></script>
-  <script defer src="./concepts-data.js?v=1"></script>
-  <script defer src="./derivation-animations.js?v=1"></script>
-  <script defer src="./derivation-player.js?v=1"></script>
+  <script defer src="./concepts-data.js?v=2"></script>
+  <script defer src="./concept-labs.js?v=1"></script>
+  <script defer src="./derivation-animations.js?v=2"></script>
+  <script defer src="./derivation-player.js?v=3"></script>
   <script defer src="./area-previews.js?v=2"></script>
   <script defer src="./plain-math.js?v=6"></script>
   <script defer src="./visibility-settings.js?v=18"></script>
@@ -156,7 +157,7 @@
   <script defer src="./settings.js?v=5"></script>
 
   <!-- 8. 画面制御 -->
-  <script defer src="./app.js?v=27"></script>
+  <script defer src="./app.js?v=28"></script>
 </head>
 <body data-subject="math">
   <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -593,6 +594,17 @@
         <button type="button" class="btn btn-sm btn-close" data-close-dialog="hidden-dialog">閉じる</button>
       </header>
       <div class="dialog-body" id="hidden-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <!-- 概念・記号ガイド一覧ダイアログ -->
+  <dialog class="app-dialog settings-dialog" id="concepts-dialog" aria-labelledby="concepts-dialog-title">
+    <div class="dialog-inner">
+      <header class="dialog-header">
+        <h2 id="concepts-dialog-title" class="dialog-title">概念・記号ガイド一覧</h2>
+        <button type="button" class="btn btn-sm btn-close" data-close-dialog="concepts-dialog">閉じる</button>
+      </header>
+      <div class="dialog-body" id="concepts-dialog-body"></div>
     </div>
   </dialog>
 

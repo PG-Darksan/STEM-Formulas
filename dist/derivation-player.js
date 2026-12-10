@@ -623,15 +623,31 @@
     const stage = document.createElement("div");
     stage.className = "dvp-stage";
 
-    // 上部HUD（チャプターバッジ＋種類バッジ）
+    // 上部HUD（チャプターバッジ＋種類バッジ＋全画面時の閉じるボタン）
     const hud = document.createElement("div");
     hud.className = "dvp-hud";
+    const hudLeft = document.createElement("div");
+    hudLeft.className = "dvp-hud-left";
     const sceneBadge = document.createElement("span");
     sceneBadge.className = "dvp-scene-badge";
+    const hudTitle = document.createElement("span");
+    hudTitle.className = "dvp-hud-title";
+    hudTitle.textContent = presented.title;
+    hudLeft.append(sceneBadge, hudTitle);
+
+    const hudRight = document.createElement("div");
+    hudRight.className = "dvp-hud-right";
     const kindBadge = document.createElement("span");
     kindBadge.className = "dvp-kind-badge" + (hasCustomAnim ? " is-custom" : "");
     kindBadge.textContent = hasCustomAnim ? "✦ 専用アニメーション" : "図解ステップ動画";
-    hud.append(sceneBadge, kindBadge);
+    const fsCloseBtn = document.createElement("button");
+    fsCloseBtn.type = "button";
+    fsCloseBtn.className = "dvp-fs-close";
+    fsCloseBtn.setAttribute("aria-label", "全画面を閉じる");
+    fsCloseBtn.textContent = "✕ 閉じる";
+    fsCloseBtn.hidden = true;
+    hudRight.append(kindBadge, fsCloseBtn);
+    hud.append(hudLeft, hudRight);
 
     // Canvas
     const canvasWrap = document.createElement("div");
@@ -660,7 +676,8 @@
       next: `<svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="13.8" y="4.5" width="2.2" height="11" rx=".6"/><path d="M4.8 4.8v10.4a.6.6 0 0 0 .95.48l7.05-5.2a.6.6 0 0 0 0-.96l-7.05-5.2a.6.6 0 0 0-.95.48z"/></svg>`,
       volOff: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h3.2L10 4v12l-3.8-3.5H3z"/><path d="M13.5 7.5l4 5m0-5l-4 5"/></svg>`,
       volOn: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h3.2L10 4v12l-3.8-3.5H3z"/><path d="M13 7.2a4 4 0 0 1 0 5.6"/><path d="M15.3 4.8a7.2 7.2 0 0 1 0 10.4"/></svg>`,
-      expand: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg>`
+      expand: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg>`,
+      compress: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.5v4h-4M16.5 7.5h-4v-4M12.5 16.5v-4h4M3.5 12.5h4v4"/></svg>`
     };
     let lastPlayIconState = "";
 
@@ -688,7 +705,7 @@
     });
     root.appendChild(stage);
 
-    // コントロールバー（シークバー＋ボタン群）
+    // コントロールバー（シークバー＋ボタン群＋チャプター早送り）
     const controls = document.createElement("div");
     controls.className = "dvp-controls";
 
@@ -795,27 +812,53 @@
     const expandBtn = document.createElement("button");
     expandBtn.type = "button";
     expandBtn.className = "dvp-btn";
-    expandBtn.setAttribute("aria-label", "拡大表示を切り替え");
-    expandBtn.title = "拡大表示 / フルスクリーン";
+    expandBtn.setAttribute("aria-label", "全画面表示に切り替え");
+    expandBtn.title = "全画面表示 (Esc で解除)";
     expandBtn.innerHTML = ICONS.expand;
     expandBtn.addEventListener("click", toggleExpand);
+    fsCloseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      exitExpand();
+    });
 
     rightBtns.append(speedBtn, expandBtn);
     barRow.append(leftBtns, rightBtns);
-    controls.append(scrubWrap, barRow);
+
+    // チャプター早送りピル（導入・Step 1・Step 2・…・まとめ）
+    const chapterBar = document.createElement("div");
+    chapterBar.className = "dvp-chapter-bar";
+    chapterBar.setAttribute("role", "group");
+    chapterBar.setAttribute("aria-label", "チャプター移動");
+
+    controls.append(scrubWrap, barRow, chapterBar);
     root.appendChild(controls);
 
     // ==================== 内部ロジック ====================
+    let chapterBtns = [];
     function rebuildTicks() {
       scrubTicks.innerHTML = "";
-      for (let i = 1; i < timeline.scenes.length; i++) {
-        const sc = timeline.scenes[i];
-        const tick = document.createElement("span");
-        tick.className = "dvp-scrub-tick";
-        tick.style.left = `${(sc.start / timeline.totalDuration) * 100}%`;
-        tick.title = `${sc.label} (${formatTime(sc.start)})`;
-        scrubTicks.appendChild(tick);
-      }
+      chapterBar.innerHTML = "";
+      chapterBtns = [];
+      timeline.scenes.forEach((sc, i) => {
+        if (i > 0) {
+          const tick = document.createElement("span");
+          tick.className = "dvp-scrub-tick";
+          tick.style.left = `${(sc.start / timeline.totalDuration) * 100}%`;
+          tick.title = `${sc.label} (${formatTime(sc.start)})`;
+          scrubTicks.appendChild(tick);
+        }
+        const cb = document.createElement("button");
+        cb.type = "button";
+        cb.className = "dvp-chapter-btn";
+        cb.textContent = sc.label;
+        cb.title = `${sc.label} (${formatTime(sc.start)}) へ移動`;
+        cb.addEventListener("click", () => {
+          jumpToScene(i);
+          if (!isPlaying) play();
+        });
+        chapterBar.appendChild(cb);
+        chapterBtns.push(cb);
+      });
       scrubTrack.setAttribute("aria-valuemax", String(Math.round(timeline.totalDuration)));
     }
 
@@ -948,6 +991,11 @@
         void mathStage.offsetWidth;
         mathStage.classList.add("is-flash");
 
+        chapterBtns.forEach((cb, i) => {
+          cb.classList.toggle("is-active", i === displayScIdx);
+          cb.setAttribute("aria-current", i === displayScIdx ? "step" : "false");
+        });
+
         if (typeof onStepChange === "function" && hasStarted) {
           onStepChange(displaySc.stepIdx, trackIdx);
         }
@@ -1067,20 +1115,133 @@
       if (playNow && !isPlaying) play();
     }
 
-    function toggleExpand() {
-      const fsEl = document.fullscreenElement;
-      if (fsEl === root) {
-        document.exitFullscreen && document.exitFullscreen().catch(() => {});
-        return;
+    // ==================== 全画面・拡大シアター表示（bodyポータル＋Native Fullscreen対応） ====================
+    // 親要素の transform / animation / overflow の影響を一切受けないよう、拡大時は body 直下へ一時移動する
+    let isExpanded = false;
+    let portalPlaceholder = null;
+    let portalHost = null;
+    let enteredNativeFs = false;
+    let nativeFsEnteredAt = 0;
+
+    function getNativeFullscreenEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function syncExpandUI(active) {
+      fsCloseBtn.hidden = !active;
+      expandBtn.innerHTML = active ? ICONS.compress : ICONS.expand;
+      expandBtn.setAttribute("aria-label", active ? "全画面を閉じる" : "全画面表示に切り替え");
+      expandBtn.title = active ? "全画面を閉じる (Esc)" : "全画面表示 (Esc で解除)";
+      // 画面サイズ変化後に即座にフレームを再描画して鮮明に保つ
+      requestAnimationFrame(() => {
+        if (!destroyed) drawCurrentFrame();
+      });
+    }
+
+    function mountPortal() {
+      if (portalHost) return;
+      portalPlaceholder = document.createComment("dvp-portal-placeholder");
+      if (root.parentNode) {
+        root.parentNode.insertBefore(portalPlaceholder, root);
       }
-      if (!fsEl && root.requestFullscreen && window.innerWidth >= 720) {
-        root.requestFullscreen().catch(() => {
-          root.classList.toggle("is-expanded");
-        });
-      } else {
-        root.classList.toggle("is-expanded");
+      portalHost = document.createElement("div");
+      portalHost.className = "dvp-fs-host";
+      portalHost.appendChild(root);
+      document.body.appendChild(portalHost);
+      document.documentElement.classList.add("is-dvp-fullscreen");
+      document.body.classList.add("is-dvp-fullscreen");
+      root.classList.add("is-expanded");
+      isExpanded = true;
+      syncExpandUI(true);
+    }
+
+    function unmountPortal() {
+      enteredNativeFs = false;
+      nativeFsEnteredAt = 0;
+      if (portalHost) {
+        if (portalPlaceholder && portalPlaceholder.parentNode) {
+          portalPlaceholder.parentNode.insertBefore(root, portalPlaceholder);
+          portalPlaceholder.parentNode.removeChild(portalPlaceholder);
+        }
+        if (portalHost.parentNode) portalHost.parentNode.removeChild(portalHost);
+        portalHost = null;
+        portalPlaceholder = null;
+      }
+      root.classList.remove("is-expanded");
+      document.documentElement.classList.remove("is-dvp-fullscreen");
+      document.body.classList.remove("is-dvp-fullscreen");
+      isExpanded = false;
+      syncExpandUI(false);
+    }
+
+    function enterExpand() {
+      enteredNativeFs = false;
+      nativeFsEnteredAt = 0;
+      mountPortal();
+      // PC ではブラウザのネイティブ全画面も試行（非対応・拒否・直後の自動解除時はビューポート全画面を維持）
+      const reqFs = portalHost && (portalHost.requestFullscreen || portalHost.webkitRequestFullscreen);
+      if (reqFs && window.innerWidth >= 720) {
+        try {
+          const res = reqFs.call(portalHost);
+          if (res && typeof res.catch === "function") {
+            res.catch(() => {
+              enteredNativeFs = false;
+              syncExpandUI(true);
+            });
+          }
+        } catch {
+          enteredNativeFs = false;
+        }
       }
     }
+
+    function exitExpand() {
+      enteredNativeFs = false;
+      nativeFsEnteredAt = 0;
+      const fsEl = getNativeFullscreenEl();
+      if (fsEl && (fsEl === portalHost || fsEl === root)) {
+        const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFs) {
+          try {
+            const res = exitFs.call(document);
+            if (res && typeof res.catch === "function") res.catch(() => {});
+          } catch {
+            // ignore
+          }
+        }
+      }
+      if (isExpanded || portalHost) {
+        unmountPortal();
+      }
+    }
+
+    function toggleExpand() {
+      const fsEl = getNativeFullscreenEl();
+      if (isExpanded || (fsEl && (fsEl === portalHost || fsEl === root))) {
+        exitExpand();
+      } else {
+        enterExpand();
+      }
+    }
+
+    function onFullscreenChange() {
+      const fsEl = getNativeFullscreenEl();
+      if (fsEl && (fsEl === portalHost || fsEl === root)) {
+        enteredNativeFs = true;
+        nativeFsEnteredAt = Date.now();
+        syncExpandUI(true);
+      } else if (!fsEl && isExpanded && portalHost) {
+        // ネイティブ全画面に正常滞在したあとユーザーが Esc 等で抜けた場合のみポータルも解除
+        if (enteredNativeFs && Date.now() - nativeFsEnteredAt > 450) {
+          unmountPortal();
+        } else {
+          enteredNativeFs = false;
+          syncExpandUI(true);
+        }
+      }
+    }
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", onFullscreenChange);
 
     // シークバーのポインタードラッグ操作
     function pointerTimeFromEvent(e) {
@@ -1115,6 +1276,9 @@
 
     function destroy() {
       destroyed = true;
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+      document.removeEventListener("webkitfullscreenchange", onFullscreenChange);
+      exitExpand();
       pause();
       activeInstances.delete(api);
     }
@@ -1127,6 +1291,8 @@
       seekTo,
       jumpToStep,
       selectTrack,
+      exitExpand,
+      isExpanded: () => isExpanded,
       destroy,
       isPlaying: () => isPlaying
     };
@@ -1152,6 +1318,16 @@
     cancelSpeech();
   }
 
+  function exitActiveExpand() {
+    for (const inst of [...activeInstances]) {
+      if (inst.isExpanded && inst.isExpanded()) {
+        inst.exitExpand();
+        return true;
+      }
+    }
+    return false;
+  }
+
   function toggleActive() {
     const arr = [...activeInstances];
     if (arr.length === 0) return false;
@@ -1162,6 +1338,7 @@
   globalThis.DerivationVideoPlayer = {
     createPlayer,
     stopAll,
-    toggleActive
+    toggleActive,
+    exitActiveExpand
   };
 }
