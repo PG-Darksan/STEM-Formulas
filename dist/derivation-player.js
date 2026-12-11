@@ -27,7 +27,7 @@
       .replace(/"/g, "&quot;");
   }
 
-  // 日本語音声読み上げ用に記号を読みやすい言葉へ整える
+  // 日本語音声読み上げ用に数学・理科記号を読みやすい言葉へ整える
   function toSpeechText(raw) {
     return String(raw || "")
       .replace(/Σ/g, "シグマ")
@@ -44,11 +44,31 @@
       .replace(/σ/g, "シグマ")
       .replace(/∞/g, "無限大")
       .replace(/√/g, "ルート")
+      .replace(/∫/g, "インテグラル")
+      .replace(/∠/g, "角")
+      .replace(/△/g, "三角形")
+      .replace(/½/g, "2分の1")
+      .replace(/⅓/g, "3分の1")
+      .replace(/⅙/g, "6分の1")
+      .replace(/⁻¹/g, "のマイナス1乗")
+      .replace(/ⁿ⁻¹/g, "のn引く1乗")
       .replace(/²/g, "の2乗")
       .replace(/³/g, "の3乗")
       .replace(/⁴/g, "の4乗")
       .replace(/ⁿ/g, "のn乗")
-      .replace(/⁻¹/g, "のマイナス1乗")
+      .replace(/ᵏ/g, "のk乗")
+      .replace(/₀/g, "0")
+      .replace(/₁/g, "1")
+      .replace(/₂/g, "2")
+      .replace(/₃/g, "3")
+      .replace(/₄/g, "4")
+      .replace(/ₙ/g, "エヌ")
+      .replace(/ₖ/g, "ケイ")
+      .replace(/ᵢ/g, "アイ")
+      .replace(/ₐ/g, "エー")
+      .replace(/ᵇ/g, "ビー")
+      .replace(/°/g, "度")
+      .replace(/′|'/g, "ダッシュ")
       .replace(/≠/g, "ノットイコール")
       .replace(/≦|≤/g, "以下")
       .replace(/≧|≥/g, "以上")
@@ -60,14 +80,34 @@
       .replace(/≡/g, "合同")
       .replace(/∽/g, "相似")
       .replace(/±/g, "プラスマイナス")
-      .replace(/×/g, "かける")
+      .replace(/×|·/g, "かける")
       .replace(/÷/g, "わる")
       .replace(/＝/g, "イコール")
       .replace(/−/g, "マイナス")
       .replace(/＋/g, "プラス")
+      .replace(/…/g, "、")
       .replace(/[「」『』（）()【】]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
+  }
+
+  // 長い解説文を句点ごとに区切り、ブラウザの音声合成が途中で途切れないよう順番に読み上げる
+  function splitSpeechChunks(raw) {
+    const clean = toSpeechText(raw);
+    if (!clean) return [];
+    const parts = clean
+      .split(/(?<=[。！？])/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const merged = [];
+    for (const part of parts) {
+      if (merged.length > 0 && merged[merged.length - 1].length + part.length <= 42) {
+        merged[merged.length - 1] += " " + part;
+      } else {
+        merged.push(part);
+      }
+    }
+    return merged.length > 0 ? merged : [clean];
   }
 
   let cachedJaVoice = null;
@@ -458,12 +498,13 @@
         : presented.plainFormula || item.formula || "";
     const mainIsPlain = Boolean(!isConcept && !isTerm && presented.plainFormula);
 
-    // Scene 0: Intro
+    // Scene 0: Intro（日本語の読み上げ・読解に十分な長さを確保）
     const introSubtitle = isConcept
       ? `${presented.title} — ${item.quickRule || item.summary || ""}`
       : isTerm
         ? `${presented.title}：${item.definition || item.summary || ""}`
         : `${presented.title}（${track.label}）— ${presented.summary || ""}`;
+    const introSpokenLen = toSpeechText(introSubtitle).length;
 
     scenes.push({
       kind: "intro",
@@ -474,21 +515,25 @@
       mathHtml: mainFormula
         ? renderMathHtml(mainIsPlain ? "" : mainFormula, mainIsPlain ? mainFormula : "", isTextMode, renderMathFn)
         : "",
-      duration: clamp(3.0 + Math.min(introSubtitle.length, 60) * 0.04, 3.2, 5.2),
+      duration: clamp(4.2 + introSpokenLen * 0.11 + (mainFormula ? 1.5 : 0), 5.5, 13.0),
       speech: introSubtitle
     });
 
-    // Steps 1..N
+    // Steps 1..N（解説文の長さ＋数式の複雑さに応じて、読み切れる十分な時間を確保）
     let lastMathHtml = scenes[0].mathHtml;
     rawSteps.forEach((st, idx) => {
       const text = st.text || "";
-      const hasOwnMath = Boolean(st.plainMath || st.math);
+      const rawMath = st.plainMath || st.math || "";
+      const hasOwnMath = Boolean(rawMath);
       const mathHtml = hasOwnMath
         ? renderMathHtml(st.math || "", st.plainMath || "", false, renderMathFn)
         : lastMathHtml;
       if (hasOwnMath) lastMathHtml = mathHtml;
 
-      const dur = clamp(4.2 + text.length * 0.068, 4.6, 10.2);
+      const spokenLen = toSpeechText(text).length;
+      const isComplexMath = hasOwnMath && (rawMath.length > 48 || /\\\\|aligned|frac|sum|int/.test(rawMath));
+      const mathBonus = hasOwnMath ? (isComplexMath ? 3.2 : 2.0) : 0.4;
+      const dur = clamp(5.2 + spokenLen * 0.125 + mathBonus, 6.8, 24.0);
       scenes.push({
         kind: "step",
         stepIdx: idx,
@@ -510,6 +555,7 @@
         : (presented.example && presented.example.answer
             ? `導出完了！ 例題の答え目安：${presented.example.answer}`
             : `導出完了！ ${presented.summary || ""}`);
+    const outroSpokenLen = toSpeechText(outroSubtitle).length;
 
     scenes.push({
       kind: "outro",
@@ -520,7 +566,7 @@
       mathHtml: mainFormula
         ? renderMathHtml(mainIsPlain ? "" : mainFormula, mainIsPlain ? mainFormula : "", isTextMode, renderMathFn)
         : lastMathHtml,
-      duration: 4.0,
+      duration: clamp(4.8 + outroSpokenLen * 0.10, 5.5, 11.0),
       speech: outroSubtitle
     });
 
@@ -586,12 +632,20 @@
     let speedIdx = 1; // 1.0x
     let voiceOn = false;
     let speakingSceneIdx = -1;
+    let speechToken = 0;
     let isSpeechBusy = false;
+    let speechStartedAt = 0;
     let speechHoldElapsed = 0;
+    let postSpeechPause = 0;
     let lastRenderedSceneIdx = -2;
     let rafId = 0;
     let lastFrameTs = 0;
     let destroyed = false;
+
+    // 再生中の下部ボタン折りたたみ状態
+    let isControlsCollapsed = false;
+    let isPointerInControls = false;
+    let collapseTimer = 0;
 
     // ルートDOM構築
     const root = document.createElement("div");
@@ -663,10 +717,18 @@
     mathStage.className = "dvp-math-stage";
     mathStage.setAttribute("aria-live", "polite");
 
-    // 字幕バー
+    // 字幕バー（上端に現在ステップの進捗ラインを表示）
     const subtitleBar = document.createElement("div");
     subtitleBar.className = "dvp-subtitle";
     subtitleBar.setAttribute("aria-live", "polite");
+    const stepProgTrack = document.createElement("div");
+    stepProgTrack.className = "dvp-step-prog-track";
+    const stepProgFill = document.createElement("div");
+    stepProgFill.className = "dvp-step-prog-fill";
+    stepProgTrack.appendChild(stepProgFill);
+    const subtitleTextEl = document.createElement("div");
+    subtitleTextEl.className = "dvp-subtitle-text";
+    subtitleBar.append(stepProgTrack, subtitleTextEl);
 
     const ICONS = {
       play: `<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5.5 3.8v12.4a.8.8 0 0 0 1.22.68l9.8-6.2a.8.8 0 0 0 0-1.36l-9.8-6.2A.8.8 0 0 0 5.5 3.8z"/></svg>`,
@@ -677,7 +739,9 @@
       volOff: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h3.2L10 4v12l-3.8-3.5H3z"/><path d="M13.5 7.5l4 5m0-5l-4 5"/></svg>`,
       volOn: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h3.2L10 4v12l-3.8-3.5H3z"/><path d="M13 7.2a4 4 0 0 1 0 5.6"/><path d="M15.3 4.8a7.2 7.2 0 0 1 0 10.4"/></svg>`,
       expand: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg>`,
-      compress: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.5v4h-4M16.5 7.5h-4v-4M12.5 16.5v-4h4M3.5 12.5h4v4"/></svg>`
+      compress: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.5v4h-4M16.5 7.5h-4v-4M12.5 16.5v-4h4M3.5 12.5h4v4"/></svg>`,
+      chevDown: `<svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg>`,
+      chevUp: `<svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg>`
     };
     let lastPlayIconState = "";
 
@@ -705,7 +769,7 @@
     });
     root.appendChild(stage);
 
-    // コントロールバー（シークバー＋ボタン群＋チャプター早送り）
+    // コントロールバー（シークバー＋スリム開閉バー＋折りたたみ可能なボタン一覧＆チャプター）
     const controls = document.createElement("div");
     controls.className = "dvp-controls";
 
@@ -732,6 +796,32 @@
 
     scrubTrack.append(scrubFill, scrubTicks, scrubThumb, scrubTip);
     scrubWrap.appendChild(scrubTrack);
+
+    // 再生中に下部ボタン一覧を折りたたむためのスリム状態・開閉バー
+    const controlsMini = document.createElement("div");
+    controlsMini.className = "dvp-controls-mini";
+    const miniStatus = document.createElement("span");
+    miniStatus.className = "dvp-mini-status";
+    const controlsToggleBtn = document.createElement("button");
+    controlsToggleBtn.type = "button";
+    controlsToggleBtn.className = "dvp-controls-toggle-btn";
+    controlsToggleBtn.setAttribute("aria-expanded", "true");
+    controlsToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isControlsCollapsed) {
+        setControlsCollapsed(false);
+        if (isPlaying) scheduleControlsCollapse(5000);
+      } else {
+        setControlsCollapsed(true);
+      }
+    });
+    controlsMini.append(miniStatus, controlsToggleBtn);
+
+    // 折りたたみ本体（操作ボタン行＋チャプター一覧行）
+    const controlsBody = document.createElement("div");
+    controlsBody.className = "dvp-controls-body";
+    const controlsBodyInner = document.createElement("div");
+    controlsBodyInner.className = "dvp-controls-body-inner";
 
     const barRow = document.createElement("div");
     barRow.className = "dvp-bar-row";
@@ -800,8 +890,7 @@
         voiceBtn.setAttribute("aria-pressed", String(voiceOn));
         voiceBtn.innerHTML = voiceOn ? `${ICONS.volOn}<span>音声ON</span>` : `${ICONS.volOff}<span>音声</span>`;
         if (!voiceOn) {
-          cancelSpeech();
-          isSpeechBusy = false;
+          stopSpeechQueue();
         } else if (isPlaying) {
           speakScene(findSceneIndex(currentTime));
         }
@@ -830,8 +919,75 @@
     chapterBar.setAttribute("role", "group");
     chapterBar.setAttribute("aria-label", "チャプター移動");
 
-    controls.append(scrubWrap, barRow, chapterBar);
+    controlsBodyInner.append(barRow, chapterBar);
+    controlsBody.appendChild(controlsBodyInner);
+    controls.append(scrubWrap, controlsMini, controlsBody);
     root.appendChild(controls);
+
+    // ==================== 再生中の操作バー折りたたみ制御 ====================
+    function clearCollapseTimer() {
+      if (collapseTimer) {
+        clearTimeout(collapseTimer);
+        collapseTimer = 0;
+      }
+    }
+
+    let lastToggleBtnCollapsed = null;
+    function syncControlsCollapseUI() {
+      root.classList.toggle("is-controls-collapsed", isControlsCollapsed);
+      root.classList.toggle("is-playing", isPlaying);
+      if (controlsMini.hidden !== !hasStarted) {
+        controlsMini.hidden = !hasStarted;
+      }
+      if (lastToggleBtnCollapsed !== isControlsCollapsed) {
+        lastToggleBtnCollapsed = isControlsCollapsed;
+        controlsToggleBtn.setAttribute("aria-expanded", String(!isControlsCollapsed));
+        controlsToggleBtn.setAttribute("aria-label", isControlsCollapsed ? "操作ボタンとチャプターを開く" : "操作ボタンとチャプターを折りたたむ");
+        controlsToggleBtn.innerHTML = isControlsCollapsed
+          ? `<span>操作を開く</span>${ICONS.chevDown}`
+          : `<span>折りたたむ</span>${ICONS.chevUp}`;
+      }
+    }
+
+    function setControlsCollapsed(collapsed) {
+      clearCollapseTimer();
+      isControlsCollapsed = Boolean(collapsed);
+      syncControlsCollapseUI();
+      if (isExpanded) {
+        requestAnimationFrame(() => {
+          if (!destroyed) drawCurrentFrame();
+        });
+      }
+    }
+
+    function scheduleControlsCollapse(delayMs = 1600, force = false) {
+      clearCollapseTimer();
+      if (!isPlaying || destroyed) return;
+      collapseTimer = setTimeout(() => {
+        collapseTimer = 0;
+        if (!destroyed && isPlaying && (force || !isPointerInControls)) {
+          setControlsCollapsed(true);
+        }
+      }, delayMs);
+    }
+
+    controls.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") {
+        isPointerInControls = true;
+        if (!isControlsCollapsed) clearCollapseTimer();
+      }
+    });
+    controls.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") {
+        isPointerInControls = false;
+        if (isPlaying && !isControlsCollapsed) {
+          scheduleControlsCollapse(2400, false);
+        }
+      }
+    });
+    controlsBody.addEventListener("pointerdown", () => {
+      if (isPlaying) scheduleControlsCollapse(5000, false);
+    });
 
     // ==================== 内部ロジック ====================
     let chapterBtns = [];
@@ -855,6 +1011,7 @@
         cb.addEventListener("click", () => {
           jumpToScene(i);
           if (!isPlaying) play();
+          else scheduleControlsCollapse(1400, true);
         });
         chapterBar.appendChild(cb);
         chapterBtns.push(cb);
@@ -862,11 +1019,18 @@
       scrubTrack.setAttribute("aria-valuemax", String(Math.round(timeline.totalDuration)));
     }
 
+    function stopSpeechQueue() {
+      speechToken++;
+      cancelSpeech();
+      isSpeechBusy = false;
+      speechHoldElapsed = 0;
+      postSpeechPause = 0;
+    }
+
     function selectTrack(idx, autoPlayAfter) {
       if (idx < 0 || idx >= tracks.length) return;
       trackIdx = idx;
-      cancelSpeech();
-      isSpeechBusy = false;
+      stopSpeechQueue();
       speakingSceneIdx = -1;
       lastRenderedSceneIdx = -2;
       currentTime = 0;
@@ -906,22 +1070,47 @@
       if (!voiceOn || !hasSpeech || destroyed) return;
       const sc = timeline.scenes[scIdx];
       if (!sc || !sc.speech) return;
-      cancelSpeech();
+      stopSpeechQueue();
+      const myToken = speechToken;
       speakingSceneIdx = scIdx;
+      const chunks = splitSpeechChunks(sc.speech);
+      if (chunks.length === 0) return;
+
+      isSpeechBusy = true;
+      speechStartedAt = Date.now();
       speechHoldElapsed = 0;
-      try {
-        const utt = new SpeechSynthesisUtterance(toSpeechText(sc.speech));
-        utt.lang = "ja-JP";
-        const v = pickJapaneseVoice();
-        if (v) utt.voice = v;
-        utt.rate = clamp(SPEEDS[speedIdx], 0.75, 1.8);
-        isSpeechBusy = true;
-        utt.onend = () => { isSpeechBusy = false; };
-        utt.onerror = () => { isSpeechBusy = false; };
-        window.speechSynthesis.speak(utt);
-      } catch {
-        isSpeechBusy = false;
-      }
+      postSpeechPause = 0;
+
+      const speakChunkAt = (chunkIdx) => {
+        if (destroyed || !voiceOn || myToken !== speechToken) return;
+        if (chunkIdx >= chunks.length) {
+          isSpeechBusy = false;
+          postSpeechPause = 0.6;
+          return;
+        }
+        try {
+          const utt = new SpeechSynthesisUtterance(chunks[chunkIdx]);
+          utt.lang = "ja-JP";
+          const v = pickJapaneseVoice();
+          if (v) utt.voice = v;
+          utt.rate = clamp(SPEEDS[speedIdx], 0.75, 1.8);
+          utt.onend = () => {
+            if (myToken !== speechToken) return;
+            speakChunkAt(chunkIdx + 1);
+          };
+          utt.onerror = () => {
+            if (myToken !== speechToken) return;
+            isSpeechBusy = false;
+            postSpeechPause = 0.3;
+          };
+          window.speechSynthesis.speak(utt);
+        } catch {
+          isSpeechBusy = false;
+          postSpeechPause = 0;
+        }
+      };
+
+      speakChunkAt(0);
     }
 
     function drawCanvas(sceneIdx, sceneP, totalP, elapsedTime) {
@@ -941,13 +1130,24 @@
       ctx.fillRect(0, 0, STAGE_W, STAGE_H);
 
       const sc = timeline.scenes[sceneIdx] || timeline.scenes[0];
+      // ステップの最初の 65% で描画・動きを 100% 完了させ、残り 35% は完成図をしっかり見ながら解説を聞き終えられるようにする
+      const animP = clamp01(sceneP / 0.65);
+      const stepAlignedTotalP = !sc
+        ? clamp01(totalP)
+        : sc.kind === "intro"
+          ? clamp01(animP * 0.12)
+          : sc.kind === "outro"
+            ? 1
+            : clamp01((sc.stepIdx + animP) / Math.max(1, timeline.stepCount));
+
       const animState = {
         sceneIdx,
         sceneCount: timeline.scenes.length,
         stepIdx: sc ? sc.stepIdx : 0,
         stepCount: timeline.stepCount,
-        p: clamp01(sceneP),
-        totalP: clamp01(totalP),
+        p: animP,
+        rawP: clamp01(sceneP),
+        totalP: stepAlignedTotalP,
         time: elapsedTime,
         item
       };
@@ -983,7 +1183,7 @@
         lastRenderedSceneIdx = displayScIdx;
         sceneBadge.textContent = displaySc.badge;
         sceneBadge.classList.toggle("is-done", displaySc.kind === "outro");
-        subtitleBar.textContent = displaySc.subtitle;
+        subtitleTextEl.textContent = displaySc.subtitle;
         mathStage.innerHTML = displaySc.mathHtml || "";
         mathStage.hidden = !displaySc.mathHtml;
         mathStage.classList.toggle("is-carried", Boolean(displaySc.mathIsCarried));
@@ -1001,12 +1201,19 @@
         }
       }
 
-      // タイムラインUI更新
+      // ステップ進捗バー＆タイムラインUI更新
+      stepProgFill.style.width = `${previewMode ? 0 : sceneP * 100}%`;
       const pct = timeline.totalDuration > 0 ? clamp01(currentTime / timeline.totalDuration) * 100 : 0;
       scrubFill.style.width = `${pct}%`;
       scrubThumb.style.left = `${pct}%`;
       scrubTrack.setAttribute("aria-valuenow", String(Math.round(currentTime)));
-      timeEl.textContent = `${formatTime(currentTime)} / ${formatTime(timeline.totalDuration)}`;
+      const timeStr = `${formatTime(currentTime)} / ${formatTime(timeline.totalDuration)}`;
+      if (timeEl.textContent !== timeStr) timeEl.textContent = timeStr;
+      const isHoldingSpeech = Boolean(voiceOn && isSpeechBusy && sc && currentTime >= sc.end - 0.06);
+      const nextMiniText = isPlaying
+        ? (isHoldingSpeech ? `${timeStr} · 解説読み上げ中` : `${timeStr} · 再生中（タップで停止）`)
+        : `${timeStr} · 一時停止`;
+      if (miniStatus.textContent !== nextMiniText) miniStatus.textContent = nextMiniText;
 
       const isEnded = currentTime >= timeline.totalDuration - 0.02;
       const nextIconState = isPlaying ? "pause" : isEnded ? "replay" : "play";
@@ -1016,6 +1223,7 @@
         playBtn.setAttribute("aria-label", isPlaying ? "一時停止" : isEnded ? "もう一度再生" : "再生");
       }
       poster.hidden = hasStarted;
+      syncControlsCollapseUI();
     }
 
     function tick(ts) {
@@ -1027,10 +1235,26 @@
       const curScIdx = findSceneIndex(currentTime);
       const curSc = timeline.scenes[curScIdx];
 
-      // 音声読み上げ中の場合、ステップ末尾で読み終わるまで最大 4.5 秒だけ優しく待機する
+      // 音声合成エンジンが非対応・無音で終了してしまった場合のスタック防止
+      if (voiceOn && isSpeechBusy && Date.now() - speechStartedAt > 1800) {
+        try {
+          if (window.speechSynthesis && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+            isSpeechBusy = false;
+          }
+        } catch {
+          isSpeechBusy = false;
+        }
+      }
+
+      // 音声読み上げ中は、そのステップの全文章を読み終えて一呼吸おくまで次のステップへ進めない
       const nextTime = currentTime + dt * SPEEDS[speedIdx];
-      if (voiceOn && isSpeechBusy && curSc && nextTime >= curSc.end - 0.05 && speechHoldElapsed < 4.5) {
+      const atSceneEnd = Boolean(curSc && nextTime >= curSc.end - 0.03);
+      if (voiceOn && atSceneEnd && isSpeechBusy && speechHoldElapsed < 45) {
         speechHoldElapsed += dt;
+        currentTime = Math.min(curSc.end - 0.02, Math.max(currentTime, curSc.end - 0.03));
+      } else if (voiceOn && atSceneEnd && postSpeechPause > 0) {
+        postSpeechPause = Math.max(0, postSpeechPause - dt);
+        currentTime = Math.min(curSc.end - 0.02, Math.max(currentTime, curSc.end - 0.03));
       } else {
         currentTime = Math.min(timeline.totalDuration, nextTime);
       }
@@ -1045,6 +1269,7 @@
       if (currentTime >= timeline.totalDuration - 0.01) {
         isPlaying = false;
         rafId = 0;
+        setControlsCollapsed(false);
         drawCurrentFrame();
         return;
       }
@@ -1068,18 +1293,20 @@
       if (voiceOn && scIdx !== speakingSceneIdx) {
         speakScene(scIdx);
       }
+      scheduleControlsCollapse(1400, true);
       drawCurrentFrame();
       if (!rafId) rafId = requestAnimationFrame(tick);
     }
 
     function pause() {
       isPlaying = false;
+      clearCollapseTimer();
+      isControlsCollapsed = false;
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = 0;
       }
-      cancelSpeech();
-      isSpeechBusy = false;
+      stopSpeechQueue();
       drawCurrentFrame();
     }
 
@@ -1092,13 +1319,10 @@
       hasStarted = true;
       currentTime = clamp(sec, 0, timeline.totalDuration);
       speakingSceneIdx = -1;
-      speechHoldElapsed = 0;
+      stopSpeechQueue();
       const scIdx = findSceneIndex(currentTime);
       if (isPlaying && voiceOn) {
         speakScene(scIdx);
-      } else {
-        cancelSpeech();
-        isSpeechBusy = false;
       }
       drawCurrentFrame();
     }
@@ -1178,6 +1402,9 @@
       enteredNativeFs = false;
       nativeFsEnteredAt = 0;
       mountPortal();
+      if (isPlaying && !isControlsCollapsed) {
+        scheduleControlsCollapse(1200, true);
+      }
       // PC ではブラウザのネイティブ全画面も試行（非対応・拒否・直後の自動解除時はビューポート全画面を維持）
       const reqFs = portalHost && (portalHost.requestFullscreen || portalHost.webkitRequestFullscreen);
       if (reqFs && window.innerWidth >= 720) {
@@ -1276,6 +1503,7 @@
 
     function destroy() {
       destroyed = true;
+      clearCollapseTimer();
       document.removeEventListener("fullscreenchange", onFullscreenChange);
       document.removeEventListener("webkitfullscreenchange", onFullscreenChange);
       exitExpand();

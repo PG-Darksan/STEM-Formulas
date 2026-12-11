@@ -157,33 +157,51 @@
   }
 
   // =========================================================================
-  // 1. Σ（シグマ）の読み方と計算の仕方（概念ガイド専用）
+  // 1. Σ（シグマ）の読み方と計算の仕方（概念ガイド専用・全5ステップ完全連動）
   // =========================================================================
   function animConceptSigma(ctx, W, H, st) {
     drawGrid(ctx, W, H);
     const { stepIdx, p } = st;
 
-    // Intro or Step 0: Σ 記号の解剖と k=1..4 の書き下し
-    if (stepIdx <= 0) {
+    // 導入 (stepIdx === -1): Σ 記号の構造をパーツごとに丁寧に紹介
+    if (stepIdx < 0) {
       const e = easeOut(p);
-      // 左側に大きな Σ 構造
-      const sx = 175, sy = 168;
-      drawText(ctx, "Σ", sx, sy, P.green, 112, "center", 800, 1);
-      drawText(ctx, "n = 4", sx, sy - 76, P.amber, 22, "center", 800, 0.7 + 0.3 * e);
-      drawText(ctx, "k = 1", sx, sy + 76, P.cyan, 22, "center", 800, 0.7 + 0.3 * e);
-      drawText(ctx, "k", sx + 68, sy + 4, P.purple, 44, "center", 800, 0.7 + 0.3 * e);
+      const sx = 210, sy = 176;
+      drawText(ctx, "Σ（シグマ）は「番号を 1 ずつ増やしながら足し合わせる」記号", 360, 32, P.green, 16, "center", 800);
+      drawText(ctx, "Σ", sx, sy, P.green, 118, "center", 800, 1);
+      drawText(ctx, "n", sx, sy - 78, P.amber, 26, "center", 800, 0.4 + 0.6 * sub(p, 0.1, 0.45));
+      drawText(ctx, "k = 1", sx, sy + 78, P.cyan, 24, "center", 800, 0.4 + 0.6 * sub(p, 0.0, 0.35));
+      drawText(ctx, "aₖ", sx + 74, sy + 4, P.purple, 44, "center", 800, 0.4 + 0.6 * sub(p, 0.2, 0.55));
 
-      // コールアウト吹き出し
-      drawPill(ctx, "ゴール（終わり）", sx + 125, sy - 78, P.amber, P.amberFill, P.amber, 0.55 + 0.45 * sub(p, 0, 0.25));
-      drawPill(ctx, "スタート（始まり）", sx + 125, sy + 78, P.cyan, P.cyanFill, P.cyan, 0.55 + 0.45 * sub(p, 0.05, 0.3));
-      drawPill(ctx, "足す式", sx + 148, sy + 4, P.purple, P.purpleFill, P.purple, 0.55 + 0.45 * sub(p, 0.1, 0.35));
+      drawPill(ctx, "上：ゴール（終わりの数）", 498, 98, P.amber, P.amberFill, P.amber, sub(p, 0.12, 0.48), 14);
+      drawPill(ctx, "右：k を代入して足す式", 498, 178, P.purple, P.purpleFill, P.purple, sub(p, 0.25, 0.62), 14);
+      drawPill(ctx, "下：スタート（変数と最初の数）", 498, 256, P.cyan, P.cyanFill, P.cyan, sub(p, 0.02, 0.38), 14);
 
-      // 右側：k = 1, 2, 3, 4 のブロックが順に積み上がる
-      const baseX = 415, baseY = 258, bw = 46, gap = 16;
+      drawArrow(ctx, 254, sy - 78, 376, 98, P.amber, 2, sub(p, 0.15, 0.5));
+      drawArrow(ctx, 314, sy + 4, 376, 178, P.purple, 2, sub(p, 0.28, 0.65));
+      drawArrow(ctx, 264, sy + 78, 360, 256, P.cyan, 2, sub(p, 0.05, 0.4));
+      drawText(ctx, "順番に代入して ＋ でつなぐだけ！", 360, 312, P.text, 14, "center", 700, e);
+      return;
+    }
+
+    // Step 1 (stepIdx === 0): Σ(k=1..4) k = 1 + 2 + 3 + 4 = 10
+    if (stepIdx === 0) {
+      const e = easeOut(p);
+      drawText(ctx, "Step 1：k = 1 から 4 まで順に入れて書き下す", 360, 30, P.green, 16, "center", 800);
+      const sx = 152, sy = 176;
+      drawText(ctx, "Σ", sx, sy, P.green, 104, "center", 800, 1);
+      drawText(ctx, "4", sx, sy - 70, P.amber, 24, "center", 800);
+      drawText(ctx, "k = 1", sx, sy + 70, P.cyan, 20, "center", 800);
+      drawText(ctx, "k", sx + 62, sy + 4, P.purple, 42, "center", 800);
+
+      drawArrow(ctx, 248, 176, 308, 176, P.muted, 2.4, 1);
+
+      const baseX = 342, baseY = 256, bw = 54, gap = 22;
       const vals = [1, 2, 3, 4];
+      const shownTerms = [];
       let sumShown = 0;
       for (let i = 0; i < vals.length; i++) {
-        const bp = easeOut(sub(p, 0.08 + i * 0.14, 0.32 + i * 0.14));
+        const bp = easeOut(sub(p, i * 0.18, 0.26 + i * 0.18));
         if (bp <= 0) continue;
         const bh = vals[i] * 34 * bp;
         const bx = baseX + i * (bw + gap);
@@ -194,31 +212,34 @@
         ctx.lineWidth = 2;
         ctx.stroke();
         drawText(ctx, `k=${i + 1}`, bx + bw / 2, baseY + 20, P.cyan, 13, "center", 700, bp);
-        drawText(ctx, `${vals[i]}`, bx + bw / 2, baseY - bh - 14, P.text, 16, "center", 800, bp);
-        if (i < vals.length - 1 && bp > 0.7) {
-          drawText(ctx, "+", bx + bw + gap / 2, baseY - 22, P.green, 18, "center", 800, bp);
+        drawText(ctx, `${vals[i]}`, bx + bw / 2, baseY - bh - 14, P.text, 17, "center", 800, bp);
+        if (i < vals.length - 1 && bp > 0.5) {
+          drawText(ctx, "+", bx + bw + gap / 2, baseY - 22, P.green, 20, "center", 800, bp);
         }
-        if (bp > 0.6) sumShown += vals[i];
+        if (bp > 0.5) {
+          shownTerms.push(vals[i]);
+          sumShown += vals[i];
+        }
       }
-      if (sumShown > 0) {
-        drawPill(ctx, `合計 = ${sumShown}`, 540, 56, P.green, P.greenFill, P.green, Math.max(0.6, e), 16);
+      if (shownTerms.length > 0) {
+        drawPill(ctx, `${shownTerms.join(" + ")} = ${sumShown}`, 498, 72, P.green, P.greenFill, P.green, Math.max(0.5, e), 16);
       }
       return;
     }
 
-    // Step 1: Σ(k=1..4) (2k + 1) = 3 + 5 + 7 + 9 = 24
+    // Step 2 (stepIdx === 1): Σ(k=1..4) (2k + 1) = 3 + 5 + 7 + 9 = 24
     if (stepIdx === 1) {
-      drawText(ctx, "Σ (k=1 → 4)  (2k + 1)", 360, 38, P.green, 22, "center", 800);
+      drawText(ctx, "Step 2：式 2k + 1 に k = 1, 2, 3, 4 をそれぞれ代入して足す", 360, 32, P.green, 17, "center", 800);
       const ks = [1, 2, 3, 4];
       const vals = [3, 5, 7, 9];
-      const startX = 92, bw = 112, gap = 28, baseY = 266;
+      const startX = 92, bw = 112, gap = 28, baseY = 264;
+      const shownVals = [];
       let total = 0;
       for (let i = 0; i < 4; i++) {
-        const tp = easeOut(sub(p, i * 0.18, 0.25 + i * 0.18));
+        const tp = easeOut(sub(p, i * 0.18, 0.26 + i * 0.18));
         if (tp <= 0) continue;
         const x = startX + i * (bw + gap);
         const h = vals[i] * 17 * tp;
-        // バー本体（2k 部分 + 1 部分）
         const h2k = (2 * ks[i]) * 17 * tp;
         const h1 = 17 * tp;
         roundRect(ctx, x, baseY - h2k, bw, h2k, 5);
@@ -235,26 +256,31 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        drawText(ctx, `k = ${ks[i]}`, x + bw / 2, baseY + 22, P.cyan, 14, "center", 700, tp);
+        drawText(ctx, `k = ${ks[i]}`, x + bw / 2, baseY + 20, P.cyan, 14, "center", 700, tp);
         drawText(ctx, `2(${ks[i]})+1 = ${vals[i]}`, x + bw / 2, baseY - h - 18, P.text, 14, "center", 800, tp);
         if (i < 3) drawText(ctx, "+", x + bw + gap / 2, baseY - 40, P.green, 22, "center", 800, tp);
-        if (tp > 0.5) total += vals[i];
+        if (tp > 0.5) {
+          shownVals.push(vals[i]);
+          total += vals[i];
+        }
       }
-      drawPill(ctx, `3 + 5 + 7 + 9 = ${total}`, 360, 314, P.green, P.greenFill, P.green, sub(p, 0.65, 0.9), 15);
+      if (shownVals.length > 0) {
+        drawPill(ctx, `${shownVals.join(" + ")} = ${total}`, 360, 312, P.green, P.greenFill, P.green, sub(p, 0.18, 0.48), 16);
+      }
       return;
     }
 
-    // Step 2: 定数の和 Σ(k=1..5) 3 = 3 × 5 = 15
+    // Step 3 (stepIdx === 2): 定数の和 Σ(k=1..5) 3 = 3 × 5 = 15
     if (stepIdx === 2) {
-      drawText(ctx, "定数の和：Σ (k=1 → 5) 3  =  3 × 5 = 15", 360, 42, P.amber, 20, "center", 800);
-      const merge = easeInOut(sub(p, 0.52, 0.88));
+      drawText(ctx, "Step 3：k を含まない定数は「定数 × 項の個数」になる", 360, 36, P.amber, 17, "center", 800);
+      const merge = easeInOut(sub(p, 0.5, 0.9));
       const bw = 78, bh = 96;
       const gap = lerp(22, 0, merge);
       const totalW = 5 * bw + 4 * gap;
       const startX = (W - totalW) / 2;
       const baseY = 236;
       for (let i = 0; i < 5; i++) {
-        const appear = easeOut(sub(p, i * 0.09, 0.22 + i * 0.09));
+        const appear = easeOut(sub(p, i * 0.08, 0.2 + i * 0.08));
         if (appear <= 0) continue;
         const x = startX + i * (bw + gap);
         const y = baseY - bh * appear;
@@ -267,91 +293,177 @@
         drawText(ctx, "3", x + bw / 2, y + (bh * appear) / 2, P.text, 22, "center", 800, appear);
         drawText(ctx, `k=${i + 1}`, x + bw / 2, baseY + 22, P.muted, 13, "center", 700, appear);
       }
-      // 合体後の幅・高さラベル
-      if (merge > 0.4) {
-        const a = sub(merge, 0.4, 1);
-        drawText(ctx, "高さ 3", startX - 42, baseY - bh / 2, P.amber, 15, "center", 800, a);
-        drawText(ctx, "5 個分（幅 5）→ 面積 3 × 5 = 15", 360, 294, P.green, 17, "center", 800, a);
+      if (merge > 0.3) {
+        const a = sub(merge, 0.3, 1);
+        drawText(ctx, "高さ 3", startX - 44, baseY - bh / 2, P.amber, 15, "center", 800, a);
+        drawPill(ctx, "3 を 5 回足す ＝ 3 × 5 = 15", 360, 296, P.green, P.greenFill, P.green, a, 16);
       }
       return;
     }
 
-    // Step 3+: 線形性の分解 Σ(2k + 3) = 2Σk + Σ3
-    const split = easeInOut(sub(p, 0.15, 0.7));
-    drawText(ctx, "和で分解し、定数倍を外へ出す：Σ(2k + 3) = 2Σk + Σ3", 360, 36, P.green, 18, "center", 800);
-    const baseY = 266;
-    const bw = 42, gap = 12;
-    for (let k = 1; k <= 4; k++) {
-      const h2k = k * 28;
-      const h3 = 42;
-      // 合成位置 vs 分離位置
-      const cx = 252 + (k - 1) * (bw + gap);
-      const lx = 90 + (k - 1) * (bw + gap);
-      const rx = 430 + (k - 1) * (bw + gap);
+    // Step 4 (stepIdx === 3): 線形性の分解 Σ(2k + 3) = 2Σk + Σ3 = n(n+4)
+    if (stepIdx === 3) {
+      const split = easeInOut(sub(p, 0.1, 0.65));
+      const done = easeOut(sub(p, 0.6, 0.95));
+      drawText(ctx, "Step 4：和で分解し、定数倍を外へ出して基本公式を代入", 360, 32, P.green, 17, "center", 800);
+      const baseY = 250;
+      const bw = 42, gap = 12;
+      for (let k = 1; k <= 4; k++) {
+        const h2k = k * 26;
+        const h3 = 38;
+        const cx = 252 + (k - 1) * (bw + gap);
+        const lx = 86 + (k - 1) * (bw + gap);
+        const rx = 434 + (k - 1) * (bw + gap);
 
-      const x2k = lerp(cx, lx, split);
-      const y2k = baseY - h2k;
-      roundRect(ctx, x2k, y2k, bw, h2k, 5);
-      ctx.fillStyle = P.blueFill;
+        const x2k = lerp(cx, lx, split);
+        const y2k = baseY - h2k;
+        roundRect(ctx, x2k, y2k, bw, h2k, 5);
+        ctx.fillStyle = P.blueFill;
+        ctx.fill();
+        ctx.strokeStyle = P.blue;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        drawText(ctx, `${2 * k}`, x2k + bw / 2, y2k + h2k / 2, P.text, 13, "center", 700);
+
+        const x3 = lerp(cx, rx, split);
+        const y3 = lerp(baseY - h2k - h3, baseY - h3, split);
+        roundRect(ctx, x3, y3, bw, h3, 5);
+        ctx.fillStyle = P.amberFill;
+        ctx.fill();
+        ctx.strokeStyle = P.amber;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        drawText(ctx, "3", x3 + bw / 2, y3 + h3 / 2, P.text, 13, "center", 700);
+      }
+      if (split > 0.3) {
+        const a = sub(split, 0.3, 0.9);
+        drawText(ctx, "+", 362, 196, P.green, 32, "center", 800, a);
+        drawPill(ctx, "2 Σk = 2 · ½n(n+1) = n(n+1)", 190, 286, P.blue, P.blueFill, P.blue, a, 13);
+        drawPill(ctx, "Σ3 = 3n", 536, 286, P.amber, P.amberFill, P.amber, a, 13.5);
+      }
+      if (done > 0.1) {
+        drawPill(ctx, "合計 ＝ n(n+1) + 3n = n(n+4)", 360, 320, P.green, P.greenFill, P.green, done, 14);
+      }
+      return;
+    }
+
+    // Step 5 (stepIdx === 4): 共通因数でくくり、n=1・n=2 を代入して検算！
+    if (stepIdx === 4) {
+      const f1 = easeOut(sub(p, 0.0, 0.4));
+      const f2 = easeOut(sub(p, 0.35, 0.75));
+      const f3 = easeOut(sub(p, 0.62, 0.95));
+      drawText(ctx, "Step 5：共通因数 n でくくり、n = 1, 2 を入れて検算する", 360, 32, P.green, 17, "center", 800);
+
+      // 上段：共通因数でくくる流れ
+      roundRect(ctx, 88, 66, 544, 72, 12);
+      ctx.fillStyle = P.panel;
       ctx.fill();
       ctx.strokeStyle = P.blue;
       ctx.lineWidth = 2;
       ctx.stroke();
-      drawText(ctx, `${2 * k}`, x2k + bw / 2, y2k + h2k / 2, P.text, 13, "center", 700);
+      drawText(ctx, "n(n + 1) + 3n", 216, 102, P.blue, 20, "center", 800, f1);
+      drawArrow(ctx, 304, 102, 344, 102, P.amber, 2.5, f1);
+      drawText(ctx, "n { (n + 1) + 3 } = n(n + 4)", 492, 102, P.green, 20, "center", 800, f1);
 
-      const x3 = lerp(cx, rx, split);
-      const y3 = lerp(baseY - h2k - h3, baseY - h3, split);
-      roundRect(ctx, x3, y3, bw, h3, 5);
-      ctx.fillStyle = P.amberFill;
+      // 下段左：n = 1 検算カード
+      ctx.save();
+      ctx.globalAlpha = f2;
+      roundRect(ctx, 88, 162, 258, 134, 12);
+      ctx.fillStyle = P.greenFill;
       ctx.fill();
-      ctx.strokeStyle = P.amber;
+      ctx.strokeStyle = P.green;
       ctx.lineWidth = 2;
       ctx.stroke();
-      drawText(ctx, "3", x3 + bw / 2, y3 + h3 / 2, P.text, 13, "center", 700);
+      drawText(ctx, "検算①：n = 1 を代入", 217, 192, P.amber, 15);
+      drawText(ctx, "元の式：2(1) + 3 = 5", 217, 226, P.text, 15);
+      drawText(ctx, "答えの式：1 × (1 + 4) = 5  ✓", 217, 260, P.green, 15);
+      ctx.restore();
+
+      // 下段右：n = 2 検算カード
+      ctx.save();
+      ctx.globalAlpha = f3;
+      roundRect(ctx, 374, 162, 258, 134, 12);
+      ctx.fillStyle = P.cyanFill;
+      ctx.fill();
+      ctx.strokeStyle = P.cyan;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      drawText(ctx, "検算②：n = 2 を代入", 503, 192, P.amber, 15);
+      drawText(ctx, "元の式：5 + 7 = 12", 503, 226, P.text, 15);
+      drawText(ctx, "答えの式：2 × (2 + 4) = 12  ✓", 503, 260, P.cyan, 15);
+      ctx.restore();
+      return;
     }
-    if (split > 0.35) {
-      const a = sub(split, 0.35, 0.9);
-      drawText(ctx, "+", 362, 210, P.green, 34, "center", 800, a);
-      drawPill(ctx, "2 Σk = n(n+1)", 192, 298, P.blue, P.blueFill, P.blue, a, 14);
-      drawPill(ctx, "Σ3 = 3n", 532, 298, P.amber, P.amberFill, P.amber, a, 14);
-    }
+
+    // まとめ (stepIdx >= 5): Σ 計算の3大ポイント総まとめ
+    drawText(ctx, "Σ（シグマ）計算のまとめ — この3つで迷わない！", 360, 36, P.green, 18, "center", 800);
+    const cards = [
+      { title: "① 意味で書き下す", desc: "k = 下 → 上 を1ずつ増やして足す", col: P.cyan, fill: P.cyanFill },
+      { title: "② 定数と線形性", desc: "Σc = cn ／ Σ(pa+qb) = pΣa + qΣb", col: P.amber, fill: P.amberFill },
+      { title: "③ 因数分解＆検算", desc: "共通因数でくくり n=1, 2 で確かめる", col: P.green, fill: P.greenFill }
+    ];
+    cards.forEach((c, i) => {
+      const y = 84 + i * 76;
+      const a = easeOut(sub(p, i * 0.15, 0.45 + i * 0.15));
+      ctx.save();
+      ctx.globalAlpha = a;
+      roundRect(ctx, 96, y, 528, 60, 12);
+      ctx.fillStyle = c.fill;
+      ctx.fill();
+      ctx.strokeStyle = c.col;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      drawText(ctx, c.title, 200, y + 30, c.col, 16);
+      drawText(ctx, c.desc, 444, y + 30, P.text, 15);
+      ctx.restore();
+    });
   }
 
   // =========================================================================
-  // 2. 等差数列の和 & Σk（ガウスの階段反転ペアリング）
+  // 2. 等差数列の和 & Σk（ガウスの階段反転ペアリング・3ステップ完全連動）
   // =========================================================================
   function animArithmeticGauss(ctx, W, H, st) {
     drawGrid(ctx, W, H);
     const { stepIdx, p } = st;
     const n = 5;
     const unitW = 46, unitH = 26;
-    const ox = 155, baseY = 266;
+    const ox = 148, baseY = 262;
 
-    const flipP = stepIdx <= 0 ? 0 : stepIdx === 1 ? easeInOut(p) : 1;
-    const lockP = stepIdx >= 2 ? easeInOut(stepIdx === 2 ? p : 1) : 0;
+    // Step 1 (<=0): 青い階段を構築 / Step 2 (===1): 逆さま紫階段を出現させて合体→2S=n(a+l) / Step 3 (>=2): ÷2 で完成
+    const buildP = stepIdx <= 0 ? easeOut(p) : 1;
+    const flipP = stepIdx <= 0 ? 0 : stepIdx === 1 ? easeOut(sub(p, 0, 0.42)) : 1;
+    const lockP = stepIdx <= 0 ? 0 : stepIdx === 1 ? easeInOut(sub(p, 0.4, 0.92)) : 1;
+    const divP = stepIdx >= 2 ? easeOut(stepIdx === 2 ? p : 1) : 0;
 
-    drawText(ctx, "階段を複製して逆さまに合体 → 長方形の面積の半分！", 360, 34, P.green, 17, "center", 800);
+    const headText = stepIdx <= 0
+      ? "Step 1：等差数列 Sₙ = a + (a+d) + … + l を階段ブロックで並べる"
+      : stepIdx === 1
+        ? "Step 2：逆順の階段を重ねて足すと、どの列も高さ (a + l) の長方形に！"
+        : "Step 3：2 つ分の面積 2Sₙ = n(a + l) を ÷2 して和の公式が完成";
+    drawText(ctx, headText, 360, 32, P.green, 15.5, "center", 800);
 
-    // 元の階段（青：1, 2, 3, 4, 5）
+    // 元の階段（青：1..5）
     for (let k = 1; k <= n; k++) {
+      const kp = stepIdx <= 0 ? easeOut(sub(buildP, (k - 1) * 0.14, 0.35 + (k - 1) * 0.14)) : 1;
+      if (kp <= 0) continue;
       const x = ox + (k - 1) * unitW;
-      const h = k * unitH;
+      const h = k * unitH * kp;
       roundRect(ctx, x + 2, baseY - h, unitW - 4, h, 5);
       ctx.fillStyle = P.blueFill;
       ctx.fill();
       ctx.strokeStyle = P.blue;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = divP > 0.3 ? 2.6 : 2;
       ctx.stroke();
-      drawText(ctx, `${k}`, x + unitW / 2, baseY - h / 2, P.text, 14);
+      drawText(ctx, k === 1 ? "a" : k === n ? "l" : `${k}`, x + unitW / 2, baseY - h / 2, P.text, 14, "center", 700, kp);
     }
 
-    // 複製された逆さま階段（紫：5, 4, 3, 2, 1）
+    // 複製された逆さま階段（紫：5..1）— Step 3 では半分にしたので薄くして青を強調
     if (flipP > 0.01) {
       const totalH = (n + 1) * unitH;
-      const shiftX = lerp(240, 0, lockP);
-      const shiftY = lerp(-20, 0, lockP);
+      const shiftX = lerp(210, 0, lockP);
+      const shiftY = lerp(-18, 0, lockP);
       ctx.save();
-      ctx.globalAlpha = clamp01(flipP);
+      ctx.globalAlpha = clamp01(flipP) * lerp(1, 0.32, divP);
       for (let k = 1; k <= n; k++) {
         const revH = (n + 1 - k) * unitH;
         const x = ox + (k - 1) * unitW + shiftX;
@@ -362,7 +474,7 @@
         ctx.strokeStyle = P.purple;
         ctx.lineWidth = 2;
         ctx.stroke();
-        drawText(ctx, `${n + 1 - k}`, x + unitW / 2, y + revH / 2, P.text, 14);
+        drawText(ctx, k === 1 ? "l" : k === n ? "a" : `${n + 1 - k}`, x + unitW / 2, y + revH / 2, P.text, 14);
       }
       ctx.restore();
     }
@@ -378,14 +490,25 @@
       ctx.lineWidth = 2.6;
       ctx.strokeRect(ox, baseY - totalH, totalW, totalH);
       ctx.restore();
-      drawText(ctx, `横 n = ${n}`, ox + totalW / 2, baseY + 24, P.cyan, 15, "center", 800, a);
-      drawText(ctx, `縦 n+1 = ${n + 1}`, ox - 56, baseY - totalH / 2, P.amber, 15, "center", 800, a);
-      drawPill(ctx, "2S = n(n + 1)  ⇒  S = ½ n(n + 1)", 535, 165, P.green, P.greenFill, P.green, a, 15);
-    } else {
-      drawText(ctx, "S = 1 + 2 + 3 + 4 + 5", 525, 145, P.blue, 17, "center", 800);
-      if (flipP > 0.2) {
-        drawText(ctx, "+  5 + 4 + 3 + 2 + 1", 525, 180, P.purple, 17, "center", 800, flipP);
-      }
+      drawText(ctx, "横：項数 n", ox + totalW / 2, baseY + 24, P.cyan, 14, "center", 800, a);
+      drawText(ctx, "縦：a + l", ox - 46, baseY - totalH / 2, P.amber, 14, "center", 800, a);
+    }
+
+    // 右側まとめカード
+    roundRect(ctx, 412, 82, 278, 194, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawText(ctx, "Sₙ = a + (a+d) + … + l", 551, 118, P.blue, 15);
+    if (flipP > 0.2) {
+      drawText(ctx, "Sₙ = l + (l−d) + … + a", 551, 150, P.purple, 15, "center", 700, flipP);
+    }
+    if (lockP > 0.6) {
+      drawText(ctx, "2Sₙ = n(a + l)", 551, 188, P.amber, 18, "center", 800, sub(lockP, 0.6, 1));
+    }
+    if (divP > 0.1) {
+      drawPill(ctx, "÷ 2 ⇒ Sₙ = ½ n(a + l)", 551, 238, P.green, P.greenFill, P.green, divP, 15.5);
     }
   }
 
@@ -733,21 +856,33 @@
   }
 
   // =========================================================================
-  // 8. 単位円と三角比（sin θ, cos θ, tan θ, sin²+cos²=1）
+  // 8. 単位円と三角比（ステップ連動：直角三角形 → 有名角 → 鈍角の符号）
   // =========================================================================
   function animUnitCircleTrig(ctx, W, H, st) {
     drawGrid(ctx, W, H);
-    const { stepIdx, p, totalP } = st;
-    const cx = 215, cy = 182, R = 112;
+    const { stepIdx, p } = st;
+    const cx = 215, cy = 186, R = 108;
 
-    // 角度が滑らかに動く（鋭角 → 鈍角 → 1周）
-    const theta = stepIdx === 0
-      ? lerp(0.35, Math.PI / 3, easeInOut(p))
-      : lerp(Math.PI / 6, Math.PI * 1.35, easeInOut(clamp01((totalP - 0.1) / 0.85)));
+    // ステップごとに注目角度を明確に切り替え（Step 1: 鋭角 / Step 2: 30°→45°→60° / Step 3+: 鈍角 120°〜150°）
+    let theta;
+    if (stepIdx <= 0) {
+      theta = lerp(0.45, Math.PI / 3, easeInOut(p));
+    } else if (stepIdx === 1) {
+      const idx = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+      theta = [Math.PI / 6, Math.PI / 4, Math.PI / 3][idx];
+    } else {
+      theta = lerp(Math.PI / 3, (Math.PI * 3) / 4, easeInOut(stepIdx === 2 ? p : 1));
+    }
 
-    drawAxes(ctx, cx, cy, -R - 30, R + 34, -R - 28, R + 28, "x", "y");
+    const headTxt = stepIdx <= 0
+      ? "Step 1：直角三角形の辺の比（sin＝高さ/斜辺, cos＝底辺/斜辺, tan＝高さ/底辺）"
+      : stepIdx === 1
+        ? "Step 2：30°・45°・60° は三角定規（1:2:√3、1:1:√2）からすぐ再現できる"
+        : "Step 3：単位円上で 90°＜θ＜180°（鈍角）では x = cos θ が負、y = sin θ は正のまま";
+    drawText(ctx, headTxt, 360, 26, P.green, 14, "center", 800);
 
-    // 単位円
+    drawAxes(ctx, cx, cy, -R - 30, R + 34, -R - 24, R + 24, "x", "y");
+
     ctx.save();
     ctx.strokeStyle = P.muted;
     ctx.lineWidth = 2;
@@ -759,7 +894,6 @@
     const px = cx + R * Math.cos(theta);
     const py = cy - R * Math.sin(theta);
 
-    // 角度の扇形
     ctx.save();
     ctx.fillStyle = P.amberFill;
     ctx.beginPath();
@@ -769,7 +903,6 @@
     ctx.fill();
     ctx.restore();
 
-    // 直角三角形の投影
     ctx.save();
     ctx.strokeStyle = P.blue;
     ctx.lineWidth = 3.2;
@@ -799,22 +932,26 @@
     const cosV = Math.cos(theta).toFixed(2);
     const sinV = Math.sin(theta).toFixed(2);
 
-    drawText(ctx, `P(cos θ, sin θ)`, px + (Math.cos(theta) >= 0 ? 12 : -12), py - 16, P.text, 13, Math.cos(theta) >= 0 ? "left" : "right");
-    drawText(ctx, "cos θ", (cx + px) / 2, cy + 18, P.blue, 13);
+    drawText(ctx, `P(cos θ, sin θ)`, px + (Math.cos(theta) >= 0 ? 12 : -12), py - 14, P.text, 13, Math.cos(theta) >= 0 ? "left" : "right");
+    drawText(ctx, "cos θ", (cx + px) / 2, cy + 18, Math.cos(theta) < 0 ? P.rose : P.blue, 13);
     drawText(ctx, "sin θ", px + (Math.cos(theta) >= 0 ? 28 : -28), (cy + py) / 2, P.green, 13);
 
-    // 右側リアルタイム表示パネル
-    roundRect(ctx, 412, 62, 266, 218, 12);
+    roundRect(ctx, 412, 62, 272, 222, 12);
     ctx.fillStyle = P.panel;
     ctx.fill();
     ctx.strokeStyle = P.panelBorder;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    drawText(ctx, `角度 θ = ${deg}°`, 545, 96, P.amber, 18);
-    drawText(ctx, `x = cos θ = ${cosV}`, 545, 136, P.blue, 17);
-    drawText(ctx, `y = sin θ = ${sinV}`, 545, 172, P.green, 17);
-    drawPill(ctx, "cos²θ + sin²θ = 1（半径 1）", 545, 224, P.purple, P.purpleFill, P.purple, 1, 14);
+    drawText(ctx, `角度 θ = ${deg}°`, 548, 96, P.amber, 18);
+    drawText(ctx, `x = cos θ = ${cosV}`, 548, 136, Math.cos(theta) < 0 ? P.rose : P.blue, 17);
+    drawText(ctx, `y = sin θ = ${sinV}`, 548, 172, P.green, 17);
+    const statusPill = stepIdx === 1
+      ? (deg <= 32 ? "30° → sin=½, cos=√3/2" : deg <= 47 ? "45° → sin=cos=1/√2" : "60° → sin=√3/2, cos=½")
+      : Math.cos(theta) < 0
+        ? "鈍角：cos θ ＜ 0, sin θ ＞ 0"
+        : "cos²θ + sin²θ = 1（半径 1）";
+    drawPill(ctx, statusPill, 548, 228, P.purple, P.purpleFill, P.purple, 1, 14);
   }
 
   // =========================================================================
@@ -824,11 +961,10 @@
     drawGrid(ctx, W, H);
     const cx = 148, cy = 176, R = 84;
     const gx = 290, gw = 380;
-    const theta = lerp(0, Math.PI * 2, clamp01(st.totalP * 1.15));
+    const theta = lerp(0, Math.PI * 2, clamp01(st.totalP));
 
     drawText(ctx, "単位円上の高さ y = sin θ が、そのまま波のグラフになる", 360, 32, P.green, 16, "center", 800);
 
-    // 単位円
     ctx.strokeStyle = P.muted;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -839,7 +975,6 @@
     const px = cx + R * Math.cos(theta);
     const py = cy - R * Math.sin(theta);
 
-    // グラフ軸
     drawArrow(ctx, gx - 10, cy, gx + gw + 18, cy, P.axis, 1.6, 1);
     drawArrow(ctx, gx, cy + R + 20, gx, cy - R - 20, P.axis, 1.6, 1);
     drawText(ctx, "π/2", gx + gw * 0.25, cy + 18, P.muted, 12);
@@ -847,7 +982,6 @@
     drawText(ctx, "3π/2", gx + gw * 0.75, cy + 18, P.muted, 12);
     drawText(ctx, "2π", gx + gw, cy + 18, P.amber, 13);
 
-    // サイン波を現在角まで描画
     ctx.save();
     ctx.strokeStyle = P.green;
     ctx.lineWidth = 3;
@@ -864,7 +998,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // 水平投影破線
     const curGx = gx + (theta / (Math.PI * 2)) * gw;
     ctx.save();
     ctx.strokeStyle = P.cyan;
@@ -876,7 +1009,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // 半径と高さ
     ctx.strokeStyle = P.amber;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -889,17 +1021,71 @@
   }
 
   // =========================================================================
-  // 10. 正弦定理（円周角を保ったまま直径 2R の直角三角形へスライド）
+  // 10. 正弦定理（全3ステップ完全連動：鋭角スライド → 直角＆鈍角 → 3辺すべて 2R）
   // =========================================================================
   function animSineRule(ctx, W, H, st) {
     drawGrid(ctx, W, H);
     const { stepIdx, p } = st;
-    const cx = 230, cy = 178, R = 106;
-    const slide = stepIdx <= 0 ? 0 : stepIdx === 1 ? easeInOut(p) : 1;
+    const cx = 225, cy = 180, R = 104;
 
-    drawText(ctx, "頂点 A を円周上ですべらせると、円周角 A のまま直角三角形になる", 360, 30, P.green, 15, "center", 800);
+    // Step 2 (stepIdx === 1): A = 90° と 鈍角 A > 90°（内接四角形の対角 180° − A）
+    if (stepIdx === 1) {
+      const showObtuse = easeOut(sub(p, 0.38, 0.85));
+      drawText(ctx, "Step 2：A = 90° は BC = 2R、鈍角 A は内接四角形の対角 A' = 180° − A を使う", 360, 28, P.green, 14, "center", 800);
 
-    // 外接円
+      // 左：A = 90° の円
+      const lx = 182, ly = 182, r1 = 84;
+      ctx.strokeStyle = P.blue;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(lx, ly, r1, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = P.amber;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(lx - r1, ly); ctx.lineTo(lx + r1, ly); ctx.stroke();
+      ctx.strokeStyle = P.green;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(lx - r1, ly); ctx.lineTo(lx - 18, ly - Math.sqrt(r1 * r1 - 18 * 18)); ctx.lineTo(lx + r1, ly);
+      ctx.stroke();
+      drawText(ctx, "A = 90°", lx - 18, ly - r1 - 14, P.green, 13);
+      drawText(ctx, "BC = 直径 2R", lx, ly + 22, P.amber, 13);
+      drawPill(ctx, "sin 90° = 1 → a = 2R", lx, 298, P.blue, P.blueFill, P.blue, 1, 13);
+
+      // 右：鈍角 A > 90° の内接四角形
+      const rx = 516, ry = 182, r2 = 84;
+      ctx.save();
+      ctx.globalAlpha = 0.25 + 0.75 * showObtuse;
+      ctx.strokeStyle = P.blue;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(rx, ry, r2, 0, Math.PI * 2); ctx.stroke();
+      const bX = rx - r2 * 0.78, bY = ry + r2 * 0.45;
+      const cX = rx + r2 * 0.78, cY = ry + r2 * 0.45;
+      const aX = rx + 12, aY = ry + r2 * 0.99; // 下側の短い弧（鈍角 A）
+      const apX = rx - 16, apY = ry - r2 * 0.98; // 対角 A' = 180° - A
+      ctx.fillStyle = P.purpleFill;
+      ctx.strokeStyle = P.purple;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(aX, aY); ctx.lineTo(bX, bY); ctx.lineTo(apX, apY); ctx.lineTo(cX, cY);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = P.amber;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(bX, bY); ctx.lineTo(cX, cY); ctx.stroke();
+      drawText(ctx, "A（鈍角）", aX + 36, aY + 12, P.rose, 13);
+      drawText(ctx, "A' = 180°−A", apX, apY - 14, P.cyan, 13);
+      drawPill(ctx, "sin(180°−A) = sin A → 同じ式！", rx, 298, P.green, P.greenFill, P.green, 1, 13);
+      ctx.restore();
+      return;
+    }
+
+    // 導入 / Step 1 (stepIdx <= 0) / Step 3+ (stepIdx >= 2)
+    const slide = stepIdx < 0 ? 0 : stepIdx === 0 ? easeInOut(p) : 1;
+    const headTxt = stepIdx < 0
+      ? "外接円（半径 R）と三角形の辺・角を結ぶ正弦定理"
+      : stepIdx === 0
+        ? "Step 1：頂点 A を直径 BA' の端 A' へ動かすと ∠A' = A・∠C = 90°！"
+        : "Step 3：角 B, C でも同様に成り立ち、3 組の比がすべて 2R で等しい";
+    drawText(ctx, headTxt, 360, 28, P.green, 15, "center", 800);
+
     ctx.strokeStyle = P.blue;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -908,36 +1094,25 @@
     drawGlowDot(ctx, cx, cy, 4, P.muted);
     drawText(ctx, "O", cx - 12, cy + 12, P.muted, 13);
 
-    // 固定2点 B, C
     const angB = 2.45, angC = 0.45;
     const bx = cx + R * Math.cos(angB), by = cy + R * Math.sin(angB);
     const cxp = cx + R * Math.cos(angC), cyp = cy + R * Math.sin(angC);
 
-    // A が最初の位置 (-1.25) から B の対角 (angB - PI) へ滑らかに移動
     const angA0 = -1.25;
     const angA1 = angB - Math.PI;
     const angA = lerp(angA0, angA1, slide);
     const ax = cx + R * Math.cos(angA), ay = cy + R * Math.sin(angA);
 
-    // 三角形 ABC
     ctx.fillStyle = P.greenFill;
     ctx.strokeStyle = P.green;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(ax, ay);
-    ctx.lineTo(bx, by);
-    ctx.lineTo(cxp, cyp);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cxp, cyp);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // 辺 a (BC) を強調
     ctx.strokeStyle = P.amber;
     ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.moveTo(bx, by);
-    ctx.lineTo(cxp, cyp);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(cxp, cyp); ctx.stroke();
 
     drawGlowDot(ctx, ax, ay, 5.5, P.cyan);
     drawText(ctx, slide > 0.7 ? "A'" : "A", ax + 14, ay - 12, P.cyan, 16);
@@ -945,44 +1120,55 @@
     drawText(ctx, "C", cxp + 16, cyp + 10, P.text, 15);
     drawText(ctx, "a", (bx + cxp) / 2, (by + cyp) / 2 + 16, P.amber, 16);
 
-    if (slide > 0.75) {
-      const a = sub(slide, 0.75, 1);
+    if (slide > 0.65) {
+      const a = sub(slide, 0.65, 1);
       drawText(ctx, "直径 2R", (ax + bx) / 2 - 28, (ay + by) / 2 - 8, P.purple, 14, "center", 800, a);
       drawText(ctx, "∠C = 90°", cxp + 34, cyp - 12, P.rose, 13, "center", 800, a);
     }
 
-    drawText(ctx, "円周角の定理より ∠A' = ∠A", 528, 128, P.cyan, 15);
-    drawText(ctx, "直角三角形 A'BC で sin A' = a / 2R", 528, 168, P.text, 15, "center", 700, 0.35 + 0.65 * slide);
-    drawPill(ctx, "a / sin A = 2R", 528, 224, P.green, P.greenFill, P.green, 0.35 + 0.65 * slide, 18);
+    roundRect(ctx, 404, 82, 286, 194, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawText(ctx, "円周角の定理：∠A' = ∠A", 547, 118, P.cyan, 15);
+    drawText(ctx, "直角△A'BC：a = 2R sin A", 547, 156, P.text, 15, "center", 700, 0.35 + 0.65 * slide);
+    const eqPill = stepIdx >= 2 ? "a/sinA = b/sinB = c/sinC = 2R" : "a / sin A = 2R";
+    drawPill(ctx, eqPill, 547, 220, P.green, P.greenFill, P.green, 0.35 + 0.65 * slide, stepIdx >= 2 ? 14 : 17);
   }
 
   // =========================================================================
-  // 11. 余弦定理（垂線 h = b sin C と三平方）
+  // 11. 余弦定理（座標証明に完全連動：A(0,0), B(c,0), C(b cos A, b sin A)）
   // =========================================================================
   function animCosineRule(ctx, W, H, st) {
     drawGrid(ctx, W, H);
     const { stepIdx, p } = st;
-    const bx = 110, by = 250;
-    const cx = 370, cy = 250;
-    const ax = 285, ay = 95;
-    const hx = ax, hy = by;
+    const ax = 112, ay = 248;
+    const bx = 356, by = 248;
+    const cx = 216, cy = 104;
+    const hx = cx, hy = ay;
 
-    const altP = stepIdx >= 0 ? easeOut(stepIdx === 0 ? p : 1) : 1;
-    const pythP = stepIdx >= 1 ? easeOut(stepIdx === 1 ? p : 1) : 0;
+    const coordP = stepIdx <= 0 ? easeOut(p) : 1;
+    const distP = stepIdx >= 1 ? easeOut(stepIdx === 1 ? p : 1) : 0;
+    const angleP = stepIdx >= 2 ? easeOut(stepIdx === 2 ? p : 1) : 0;
 
-    drawText(ctx, "垂線 h = b sin C を下ろし、左の直角三角形に三平方を使う", 360, 32, P.green, 16, "center", 800);
+    const headTxt = stepIdx <= 0
+      ? "Step 1：A(0,0), B(c,0), C(b cos A, b sin A) と座標平面に置く"
+      : stepIdx === 1
+        ? "Step 2：2 点 B, C の距離の 2 乗 a² = BC² を座標で計算・整理する"
+        : "Step 3：cos A について解けば、3 辺の長さから角 A の鋭鈍・角度が求まる";
+    drawText(ctx, headTxt, 360, 28, P.green, 14.5, "center", 800);
 
-    // 左の直角三角形をハイライト
-    if (pythP > 0.05) {
+    drawAxes(ctx, ax, ay, -32, 280, -172, 34, "x", "y");
+
+    // Step 2 で右側の直角三角形を強調（a² = (c - b cos A)² + (b sin A)²）
+    if (distP > 0.05) {
       ctx.save();
-      ctx.globalAlpha = pythP;
+      ctx.globalAlpha = distP;
       ctx.fillStyle = P.blueFill;
       ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      ctx.lineTo(bx, by);
-      ctx.lineTo(hx, hy);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(cx, cy); ctx.lineTo(bx, by); ctx.lineTo(hx, hy);
+      ctx.closePath(); ctx.fill();
       ctx.restore();
     }
 
@@ -990,107 +1176,164 @@
     ctx.strokeStyle = P.text;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(ax, ay);
-    ctx.lineTo(bx, by);
-    ctx.lineTo(cx, cy);
-    ctx.closePath();
-    ctx.stroke();
+    ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cx, cy);
+    ctx.closePath(); ctx.stroke();
 
-    // 垂線 AH
+    // 辺 a (BC) を強調
+    ctx.strokeStyle = P.green;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(cx, cy); ctx.stroke();
+
+    // C の座標垂線
     ctx.save();
     ctx.strokeStyle = P.amber;
-    ctx.setLineDash([6, 4]);
-    ctx.lineWidth = 2.4;
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(ax, ay);
-    ctx.lineTo(hx, lerp(ay, hy, altP));
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(hx, lerp(cy, hy, coordP));
     ctx.stroke();
     ctx.restore();
-    if (altP > 0.8) drawRightAngle(ctx, hx, hy, -1, 0, 0, -1, 12, P.amber);
+    if (coordP > 0.7) drawRightAngle(ctx, hx, hy, 1, 0, 0, -1, 10, P.amber);
 
-    drawText(ctx, "A", ax, ay - 16, P.text, 15);
-    drawText(ctx, "B", bx - 16, by + 6, P.text, 15);
-    drawText(ctx, "C", cx + 16, cy + 6, P.text, 15);
-    drawText(ctx, "c", (ax + bx) / 2 - 14, (ay + by) / 2 - 10, P.green, 17);
-    drawText(ctx, "b", (ax + cx) / 2 + 16, (ay + cy) / 2 - 8, P.purple, 17);
-    drawText(ctx, "h = b sin C", hx + 46, (ay + hy) / 2, P.amber, 13, "center", 700, altP);
-    drawText(ctx, "a − b cos C", (bx + hx) / 2, by + 20, P.blue, 13, "center", 700, pythP);
-    drawText(ctx, "b cos C", (hx + cx) / 2, by + 20, P.purple, 13, "center", 700, altP);
+    drawGlowDot(ctx, ax, ay, 4.5, P.cyan);
+    drawGlowDot(ctx, bx, by, 4.5, P.blue);
+    drawGlowDot(ctx, cx, cy, 5, P.purple);
+    drawText(ctx, "A(0, 0)", ax - 8, ay + 24, P.cyan, 12.5);
+    drawText(ctx, "B(c, 0)", bx, by + 22, P.blue, 13);
+    drawText(ctx, "C(b cosA, b sinA)", cx + 10, cy - 16, P.purple, 12.5);
+    drawText(ctx, "b", (ax + cx) / 2 - 14, (ay + cy) / 2 - 8, P.purple, 16);
+    drawText(ctx, "a", (bx + cx) / 2 + 16, (by + cy) / 2 - 8, P.green, 17);
+    drawText(ctx, "b sinA", hx - 30, (cy + hy) / 2, P.amber, 12, "center", 700, coordP);
+    drawText(ctx, "b cosA", (ax + hx) / 2, ay + 16, P.amber, 11.5, "center", 700, coordP);
 
-    drawText(ctx, "c² = (a − b cos C)² + (b sin C)²", 548, 138, P.blue, 14, "center", 700, 0.3 + 0.7 * pythP);
-    drawText(ctx, "cos²C + sin²C = 1 で整理すると", 548, 174, P.muted, 13, "center", 600, pythP);
-    drawPill(ctx, "c² = a² + b² − 2ab cos C", 548, 220, P.green, P.greenFill, P.green, 0.3 + 0.7 * pythP, 15);
+    roundRect(ctx, 416, 74, 276, 206, 12);
+    ctx.fillStyle = P.panel;
+    ctx.fill();
+    ctx.strokeStyle = P.panelBorder;
+    ctx.stroke();
+    drawText(ctx, "a² = (b cosA − c)² + (b sinA)²", 554, 112, P.blue, 13.5, "center", 700, 0.3 + 0.7 * distP);
+    drawText(ctx, "cos²A + sin²A = 1 で整理", 554, 146, P.muted, 12.5, "center", 600, distP);
+    drawPill(ctx, "a² = b² + c² − 2bc cos A", 554, 188, P.green, P.greenFill, P.green, 0.35 + 0.65 * distP, 14.5);
+    if (angleP > 0.1) {
+      drawPill(ctx, "cos A = (b²+c²−a²) / 2bc", 554, 240, P.amber, P.amberFill, P.amber, angleP, 13.5);
+    }
   }
 
   // =========================================================================
-  // 12. 対数（log）の定義と逆関数（y = 2ˣ ↔ y = log₂ x の対称反射）
+  // 12. 対数（log）の定義・計算ルール（4ステップ完全連動）
   // =========================================================================
   function animLogarithm(ctx, W, H, st) {
     drawGrid(ctx, W, H);
     const { stepIdx, p } = st;
-    const ox = 225, oy = 225, sc = 28;
-    const refP = stepIdx <= 0 ? easeOut(sub(p, 0.25, 0.95)) : 1;
 
-    drawText(ctx, "対数 log₂ x は指数 2ˣ の逆操作（直線 y = x で対称）", 360, 28, P.green, 16, "center", 800);
+    // Step 2 (stepIdx === 1): a⁰=1, a⁻¹=1/a, a^(1/2)=√a の変換
+    if (stepIdx === 1) {
+      drawText(ctx, "Step 2：1・分数・ルートも「a の何乗か」に直せばすぐ読める！", 360, 32, P.green, 16, "center", 800);
+      const rows = [
+        ["2⁰ = 1", "log₂ 1 = 0", "真数が 1 なら常に 0", P.cyan, P.cyanFill],
+        ["2⁻² = 1/4", "log₂ (1/4) = −2", "分数はマイナス乗", P.purple, P.purpleFill],
+        ["5^(1/2) = √5", "log₅ √5 = 1/2", "ルートは 1/2 乗", P.amber, P.amberFill]
+      ];
+      rows.forEach((r, i) => {
+        const y = 96 + i * 74;
+        const a = easeOut(sub(p, i * 0.2, 0.45 + i * 0.2));
+        ctx.save();
+        ctx.globalAlpha = a;
+        roundRect(ctx, 74, y - 24, 174, 48, 10);
+        ctx.fillStyle = P.blueFill; ctx.fill(); ctx.strokeStyle = P.blue; ctx.lineWidth = 2; ctx.stroke();
+        drawText(ctx, r[0], 161, y, P.text, 16);
+        drawArrow(ctx, 256, y, 294, y, P.green, 2.5, 1);
+        roundRect(ctx, 304, y - 24, 186, 48, 10);
+        ctx.fillStyle = r[4]; ctx.fill(); ctx.strokeStyle = r[3]; ctx.stroke();
+        drawText(ctx, r[1], 397, y, r[3], 16);
+        drawText(ctx, r[2], 512, y, P.muted, 13.5, "left");
+        ctx.restore();
+      });
+      return;
+    }
+
+    // Step 3 (stepIdx === 2): 積→和、肩 k は前へ
+    if (stepIdx === 2) {
+      const a1 = easeOut(sub(p, 0, 0.48));
+      const a2 = easeOut(sub(p, 0.42, 0.92));
+      drawText(ctx, "Step 3：対数は「指数そのもの」→ 積は和、肩の k は前に出る！", 360, 32, P.green, 16, "center", 800);
+
+      ctx.save(); ctx.globalAlpha = a1;
+      roundRect(ctx, 78, 76, 564, 86, 12);
+      ctx.fillStyle = P.blueFill; ctx.fill(); ctx.strokeStyle = P.blue; ctx.lineWidth = 2; ctx.stroke();
+      drawText(ctx, "指数法則：aᵖ · aᵠ = aᵖ⁺ᵠ", 218, 104, P.cyan, 15);
+      drawText(ctx, "真数のかけ算 ＝ 対数の足し算", 502, 104, P.muted, 13);
+      drawText(ctx, "logₐ(MN)  =  logₐ M  +  logₐ N", 360, 140, P.text, 19);
+      ctx.restore();
+
+      ctx.save(); ctx.globalAlpha = a2;
+      roundRect(ctx, 78, 188, 564, 86, 12);
+      ctx.fillStyle = P.greenFill; ctx.fill(); ctx.strokeStyle = P.green; ctx.lineWidth = 2; ctx.stroke();
+      drawText(ctx, "指数法則：(aᵖ)ᵏ = aᵏᵖ", 218, 216, P.amber, 15);
+      drawText(ctx, "肩の指数 k はそのまま前へ出す", 502, 216, P.muted, 13);
+      drawText(ctx, "logₐ(Mᵏ)  =  k · logₐ M", 360, 252, P.green, 19);
+      ctx.restore();
+      return;
+    }
+
+    // Step 4 (stepIdx >= 3): 底の変換公式
+    if (stepIdx >= 3) {
+      const a = easeOut(p);
+      drawText(ctx, "Step 4：底が違うときは「底の変換公式」で新しい底 c に揃える", 360, 32, P.green, 16, "center", 800);
+      roundRect(ctx, 96, 84, 528, 118, 14);
+      ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.amber; ctx.lineWidth = 2; ctx.stroke();
+      drawText(ctx, "logₐ b", 196, 142, P.blue, 28);
+      drawArrow(ctx, 258, 142, 308, 142, P.green, 3, a);
+      drawText(ctx, "log_c b  （元の真数が分子）", 464, 118, P.green, 17, "center", 800, a);
+      ctx.strokeStyle = P.text; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(334, 142); ctx.lineTo(594, 142); ctx.stroke();
+      drawText(ctx, "log_c a  （元の底が分母）", 464, 168, P.amber, 17, "center", 800, a);
+      drawPill(ctx, "例：log₄ 8 = log₂ 8 / log₂ 4 = 3 / 2", 360, 256, P.cyan, P.cyanFill, P.cyan, a, 16);
+      return;
+    }
+
+    // 導入・Step 1 (stepIdx <= 0): 逆関数反射グラフ＋言い換え
+    const ox = 225, oy = 225, sc = 28;
+    const refP = easeOut(sub(p, 0.15, 0.92));
+
+    drawText(ctx, "Step 1：logₐ M ＝「a を何乗したら M になる？」（y = 2ˣ の逆操作）", 360, 28, P.green, 15, "center", 800);
     drawAxes(ctx, ox, oy, -120, 170, -165, 78, "x", "y");
 
-    // y = x の破線
     ctx.save();
-    ctx.strokeStyle = P.muted;
-    ctx.setLineDash([5, 5]);
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(ox - 70, oy + 70);
-    ctx.lineTo(ox + 150, oy - 150);
-    ctx.stroke();
+    ctx.strokeStyle = P.muted; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(ox - 70, oy + 70); ctx.lineTo(ox + 150, oy - 150); ctx.stroke();
     ctx.restore();
     drawText(ctx, "y = x", ox + 150, oy - 158, P.muted, 12);
 
-    // y = 2^x
-    ctx.strokeStyle = P.blue;
-    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = P.blue; ctx.lineWidth = 2.8;
     ctx.beginPath();
     for (let x = -3.5; x <= 2.5; x += 0.08) {
-      const sx = ox + x * sc;
-      const sy = oy - Math.pow(2, x) * sc;
-      if (x === -3.5) ctx.moveTo(sx, sy);
-      else ctx.lineTo(sx, sy);
+      const sx = ox + x * sc, sy = oy - Math.pow(2, x) * sc;
+      if (x === -3.5) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
     }
     ctx.stroke();
     drawText(ctx, "y = 2ˣ", ox + 2.2 * sc + 26, oy - 4.8 * sc, P.blue, 14);
 
-    // y = log2 x
     if (refP > 0.05) {
-      ctx.save();
-      ctx.globalAlpha = refP;
-      ctx.strokeStyle = P.green;
-      ctx.lineWidth = 2.8;
+      ctx.save(); ctx.globalAlpha = refP; ctx.strokeStyle = P.green; ctx.lineWidth = 2.8;
       ctx.beginPath();
       for (let x = 0.14; x <= 5.6; x += 0.08) {
-        const sx = ox + x * sc;
-        const sy = oy - Math.log2(x) * sc;
-        if (x === 0.14) ctx.moveTo(sx, sy);
-        else ctx.lineTo(sx, sy);
+        const sx = ox + x * sc, sy = oy - Math.log2(x) * sc;
+        if (x === 0.14) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
       }
       ctx.stroke();
       drawText(ctx, "y = log₂ x", ox + 4.9 * sc, oy - 2.7 * sc, P.green, 14);
       ctx.restore();
     }
 
-    // 点 (2, 4) ↔ (4, 2) の反射移動
     const px = ox + lerp(2, 4, refP) * sc;
     const py = oy - lerp(4, 2, refP) * sc;
     drawGlowDot(ctx, ox + 2 * sc, oy - 4 * sc, 5, P.blue);
     drawGlowDot(ctx, px, py, 5.5, P.green);
-    drawText(ctx, "(2, 4)", ox + 2 * sc - 26, oy - 4 * sc - 10, P.blue, 12);
-    if (refP > 0.7) drawText(ctx, "(4, 2)", ox + 4 * sc + 26, oy - 2 * sc + 12, P.green, 12);
 
-    // 右側変換カード
     roundRect(ctx, 438, 76, 250, 198, 12);
-    ctx.fillStyle = P.panel;
-    ctx.fill();
-    ctx.strokeStyle = P.panelBorder;
-    ctx.stroke();
+    ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.panelBorder; ctx.stroke();
     drawText(ctx, "2³ = 8", 563, 118, P.blue, 24);
     drawText(ctx, "⇅  言い換え", 563, 158, P.amber, 14);
     drawText(ctx, "log₂ 8 = 3", 563, 198, P.green, 24);
@@ -1098,59 +1341,101 @@
   }
 
   // =========================================================================
-  // 13. 微分（割線 → 接線へ h → 0 で極限収束）
+  // 13. 微分（全3ステップ完全連動：割線→接線 / べき関数公式 / 増減と極値）
   // =========================================================================
   function animDerivativeLimit(ctx, W, H, st) {
     drawGrid(ctx, W, H);
-    const { totalP } = st;
+    const { stepIdx, p } = st;
+
+    // Step 2 (stepIdx === 1): (xⁿ)' = n xⁿ⁻¹ べき関数の微分公式
+    if (stepIdx === 1) {
+      drawText(ctx, "Step 2：べき関数の公式 (xⁿ)' = n xⁿ⁻¹ — 肩の数を前に出し、次数を 1 下げる", 360, 30, P.green, 15, "center", 800);
+      const exs = [
+        ["(x³)'", "3x²", "3 を前へ、3−1=2 乗", P.blue, P.blueFill],
+        ["(5x²)'", "10x", "5×2=10、次数 2→1", P.purple, P.purpleFill],
+        ["(4x)'", "4", "一次の係数が残る", P.cyan, P.cyanFill],
+        ["(7)'", "0", "定数は傾き 0 で消える", P.amber, P.amberFill]
+      ];
+      exs.forEach((e, i) => {
+        const y = 84 + i * 58;
+        const a = easeOut(sub(p, i * 0.16, 0.36 + i * 0.16));
+        ctx.save(); ctx.globalAlpha = a;
+        roundRect(ctx, 84, y - 20, 124, 40, 8);
+        ctx.fillStyle = e[4]; ctx.fill(); ctx.strokeStyle = e[3]; ctx.lineWidth = 2; ctx.stroke();
+        drawText(ctx, e[0], 146, y, P.text, 17);
+        drawArrow(ctx, 218, y, 266, y, P.green, 2.5, 1);
+        roundRect(ctx, 276, y - 20, 118, 40, 8);
+        ctx.fillStyle = P.greenFill; ctx.fill(); ctx.strokeStyle = P.green; ctx.stroke();
+        drawText(ctx, e[1], 335, y, P.green, 18);
+        drawText(ctx, e[2], 418, y, P.muted, 14, "left");
+        ctx.restore();
+      });
+      return;
+    }
+
+    // Step 3+ (stepIdx >= 2): f'(x) の符号とグラフの増減・極値
+    if (stepIdx >= 2) {
+      const scan = easeInOut(stepIdx === 2 ? p : 1);
+      const ox = 110, oy = 186;
+      drawText(ctx, "Step 3：f'(x)＞0 で増加、f'(x)＜0 で減少、f'(x)＝0 が山・谷（極値）の候補", 360, 28, P.green, 14.5, "center", 800);
+      drawAxes(ctx, ox, oy, -30, 520, -120, 110, "x", "y");
+
+      const fn = (t) => 70 * Math.sin(t * Math.PI * 1.45 - 0.3);
+      const dfn = (t) => 70 * Math.PI * 1.45 * Math.cos(t * Math.PI * 1.45 - 0.3);
+      ctx.strokeStyle = P.blue; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const t = i / 100;
+        const px = ox + 30 + t * 440, py = oy - fn(t);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // 移動する接点と接線
+      const px = ox + 30 + scan * 440, py = oy - fn(scan);
+      const sl = dfn(scan) / 440;
+      const col = Math.abs(sl) < 0.08 ? P.amber : sl > 0 ? P.green : P.rose;
+      ctx.strokeStyle = col; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px - 52, py + sl * 52);
+      ctx.lineTo(px + 52, py - sl * 52);
+      ctx.stroke();
+      drawGlowDot(ctx, px, py, 6, col);
+
+      const label = Math.abs(sl) < 0.08 ? "f'(x) = 0（極値：水平）" : sl > 0 ? "f'(x) ＞ 0（右上がり・増加）" : "f'(x) ＜ 0（右下がり・減少）";
+      drawPill(ctx, label, 360, 304, col, sl > 0 ? P.greenFill : Math.abs(sl) < 0.08 ? P.amberFill : P.roseFill, col, 1, 15);
+      return;
+    }
+
+    // 導入・Step 1 (stepIdx <= 0): 割線から接線へ h → 0 で完全に収束させる
     const ox = 150, oy = 272, sx = 115, sy = 42;
     const f = (x) => 0.45 * x * x;
+    const h = stepIdx < 0 ? 1.4 : lerp(1.75, 0.03, easeInOut(p));
+    const a = 1.0, fa = f(a), fah = f(a + h), slope = (fah - fa) / h;
 
-    // h が 1.8 から 0.04 まで滑らかに縮む
-    const h = lerp(1.75, 0.03, easeInOut(clamp01((totalP - 0.1) / 0.75)));
-    const a = 1.0;
-    const fa = f(a);
-    const fah = f(a + h);
-    const slope = (fah - fa) / h;
-
-    drawText(ctx, "2 点を結ぶ割線で h → 0 とすると、傾きが接線 f'(a) へ収束する", 360, 28, P.green, 15, "center", 800);
+    drawText(ctx, "Step 1：2 点を結ぶ割線で h → 0 とすると、傾きが接線 f'(a) へ収束する", 360, 28, P.green, 15, "center", 800);
     drawAxes(ctx, ox, oy, -70, 330, -220, 32, "x", "y");
 
-    // 曲線 y = f(x)
-    ctx.strokeStyle = P.blue;
-    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = P.blue; ctx.lineWidth = 2.8;
     ctx.beginPath();
     for (let x = -0.5; x <= 3.1; x += 0.05) {
-      const px = ox + x * sx;
-      const py = oy - f(x) * sy;
-      if (x === -0.5) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+      const px = ox + x * sx, py = oy - f(x) * sy;
+      if (x === -0.5) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.stroke();
 
-    // 割線（h → 0 で接線）
     const lineColor = h < 0.25 ? P.green : P.amber;
-    ctx.strokeStyle = lineColor;
-    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = lineColor; ctx.lineWidth = 2.6;
     ctx.beginPath();
-    const xL = -0.3, xR = 3.0;
-    ctx.moveTo(ox + xL * sx, oy - (fa + slope * (xL - a)) * sy);
-    ctx.lineTo(ox + xR * sx, oy - (fa + slope * (xR - a)) * sy);
+    ctx.moveTo(ox - 0.3 * sx, oy - (fa + slope * (-0.3 - a)) * sy);
+    ctx.lineTo(ox + 3.0 * sx, oy - (fa + slope * (3.0 - a)) * sy);
     ctx.stroke();
 
-    // Δx と Δy の直角三角形
     const p1x = ox + a * sx, p1y = oy - fa * sy;
     const p2x = ox + (a + h) * sx, p2y = oy - fah * sy;
     if (h > 0.12) {
-      ctx.save();
-      ctx.strokeStyle = P.cyan;
-      ctx.setLineDash([4, 4]);
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(p1x, p1y);
-      ctx.lineTo(p2x, p1y);
-      ctx.lineTo(p2x, p2y);
-      ctx.stroke();
+      ctx.save(); ctx.strokeStyle = P.cyan; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(p1x, p1y); ctx.lineTo(p2x, p1y); ctx.lineTo(p2x, p2y); ctx.stroke();
       ctx.restore();
       drawText(ctx, `h = ${h.toFixed(2)}`, (p1x + p2x) / 2, p1y + 16, P.cyan, 13);
       drawText(ctx, "Δy", p2x + 18, (p1y + p2y) / 2, P.purple, 13);
@@ -1159,34 +1444,64 @@
     drawGlowDot(ctx, p1x, p1y, 5.5, P.green);
     drawGlowDot(ctx, p2x, p2y, 5.5, P.amber);
 
-    // 右パネル
     roundRect(ctx, 488, 72, 206, 178, 12);
-    ctx.fillStyle = P.panel;
-    ctx.fill();
-    ctx.strokeStyle = P.panelBorder;
-    ctx.stroke();
+    ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.panelBorder; ctx.stroke();
     drawText(ctx, `幅 h = ${h.toFixed(2)}`, 591, 108, P.cyan, 16);
     drawText(ctx, `傾き Δy/h = ${slope.toFixed(2)}`, 591, 148, lineColor, 16);
     drawPill(ctx, h < 0.25 ? "接線の傾き f'(a)！" : "割線の傾き", 591, 204, lineColor, h < 0.25 ? P.greenFill : P.amberFill, lineColor, 1, 14);
   }
 
   // =========================================================================
-  // 14. 定積分・区分求積法（長方形の分割 n = 4 → 8 → 16 → 48）
+  // 14. 定積分・区分求積法（全3ステップ完全連動：区分求積 → [F(x)]ₐᵇ → 上−下の面積）
   // =========================================================================
   function animIntegralRiemann(ctx, W, H, st) {
     drawGrid(ctx, W, H);
-    const { totalP } = st;
+    const { stepIdx, p } = st;
+
+    // Step 3+ (stepIdx >= 2): x軸より下の負の面積 → 「上 − 下」で積分
+    if (stepIdx >= 2) {
+      const reveal = easeOut(stepIdx === 2 ? p : 1);
+      const ox = 110, oy = 186;
+      drawText(ctx, "Step 3：x 軸より下は負になる → 面積は必ず「(上の式) − (下の式)」を積分", 360, 28, P.green, 14.5, "center", 800);
+      drawAxes(ctx, ox, oy, -30, 500, -120, 110, "x", "y");
+
+      const f1 = (x) => 78 * Math.sin((x / 380) * Math.PI * 2);
+      const endX = 380 * reveal;
+      // 正の領域（上）と負の領域（下）を色分け塗り
+      for (let x = 0; x < endX; x += 3) {
+        const y = f1(x);
+        ctx.fillStyle = y >= 0 ? P.greenFill : P.roseFill;
+        ctx.fillRect(ox + 20 + x, y >= 0 ? oy - y : oy, 3, Math.abs(y));
+      }
+      ctx.strokeStyle = P.blue; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let x = 0; x <= 380; x += 3) {
+        const px = ox + 20 + x, py = oy - f1(x);
+        if (x === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      drawText(ctx, "＋（x軸より上）", ox + 115, oy - 42, P.green, 14);
+      drawText(ctx, "−（x軸より下）", ox + 305, oy + 46, P.rose, 14);
+      drawPill(ctx, "面積 S = ∫ { (上のグラフ) − (下のグラフ) } dx", 360, 304, P.amber, P.amberFill, P.amber, 1, 14);
+      return;
+    }
+
+    // 導入 / Step 1 (<=0): n = 4→8→16→32→64 の区分求積 / Step 2 (===1): F(b) − F(a) の3手順
     const ox = 115, oy = 272, sx = 320, sy = 185;
     const f = (x) => 0.15 + 0.78 * x * x;
 
     const counts = [4, 8, 16, 32, 64];
-    const idx = Math.min(counts.length - 1, Math.floor(totalP * counts.length));
-    const n = counts[idx];
+    const n = stepIdx === 1
+      ? 64
+      : counts[Math.min(counts.length - 1, Math.floor(clamp01(p) * counts.length))];
 
-    drawText(ctx, "細い長方形を無限に増やして足し合わせた極限が定積分 ∫f(x)dx", 360, 28, P.green, 15, "center", 800);
+    const headTxt = stepIdx === 1
+      ? "Step 2：定積分 ∫ₐᵇ f(x)dx ＝ ①原始関数 F(x) → ②[F(x)]ₐᵇ → ③F(b) − F(a)"
+      : "Step 1：細い長方形を無限に増やして足した極限が定積分 ∫f(x)dx";
+    drawText(ctx, headTxt, 360, 28, P.green, 14.5, "center", 800);
     drawAxes(ctx, ox, oy, -30, sx + 55, -sy - 30, 26, "x", "y");
 
-    // 長方形描画
     let areaSum = 0;
     const dx = 1 / n;
     for (let k = 1; k <= n; k++) {
@@ -1205,32 +1520,31 @@
       }
     }
 
-    // 曲線
-    ctx.strokeStyle = P.blue;
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = P.blue; ctx.lineWidth = 3;
     ctx.beginPath();
     for (let i = 0; i <= 80; i++) {
       const x = i / 80;
-      const px = ox + x * sx;
-      const py = oy - f(x) * sy;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+      const px = ox + x * sx, py = oy - f(x) * sy;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.stroke();
 
-    drawText(ctx, "a = 0", ox, oy + 18, P.muted, 13);
-    drawText(ctx, "b = 1", ox + sx, oy + 18, P.muted, 13);
+    drawText(ctx, "a", ox, oy + 18, P.amber, 14);
+    drawText(ctx, "b", ox + sx, oy + 18, P.amber, 14);
 
-    // 情報カード
-    roundRect(ctx, 492, 74, 200, 178, 12);
-    ctx.fillStyle = P.panel;
-    ctx.fill();
-    ctx.strokeStyle = P.panelBorder;
-    ctx.stroke();
-    drawText(ctx, `分割数 n = ${n}`, 592, 110, P.cyan, 18);
-    drawText(ctx, `長方形の和 ≈ ${areaSum.toFixed(3)}`, 592, 150, P.green, 15);
-    drawText(ctx, `真の面積 = 0.410`, 592, 184, P.amber, 14);
-    drawPill(ctx, "n → ∞ で ∫f(x)dx", 592, 224, P.green, P.greenFill, P.green, 1, 13);
+    roundRect(ctx, 480, 74, 214, 184, 12);
+    ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.panelBorder; ctx.stroke();
+    if (stepIdx === 1) {
+      drawText(ctx, "① 原始関数 F(x)", 587, 108, P.cyan, 14);
+      drawText(ctx, "② [ F(x) ]ₐᵇ", 587, 146, P.amber, 16);
+      drawText(ctx, "③ F(b) − F(a)", 587, 184, P.green, 17);
+      drawPill(ctx, "上端 − 下端 で面積！", 587, 228, P.green, P.greenFill, P.green, 1, 13);
+    } else {
+      drawText(ctx, `分割数 n = ${n}`, 587, 110, P.cyan, 18);
+      drawText(ctx, `長方形の和 ≈ ${areaSum.toFixed(3)}`, 587, 150, P.green, 15);
+      drawText(ctx, `真の面積 = 0.410`, 587, 184, P.amber, 14);
+      drawPill(ctx, "n → ∞ で ∫f(x)dx", 587, 226, P.green, P.greenFill, P.green, 1, 13);
+    }
   }
 
   // =========================================================================
@@ -2330,12 +2644,58 @@
   }
 
   // =========================================================================
-  // 36. 自然数の累乗の和（Σk² を (k+1)³ − k³ の望遠鏡和で導出）
+  // 36. 自然数の累乗の和（Σk² の導出・全3ステップ完全連動）
   // =========================================================================
   function animSquareSumTelescoping(ctx, W, H, st) {
     drawGrid(ctx, W, H);
     const { stepIdx, p } = st;
 
+    // Step 2 (stepIdx === 1): Σk と Σ1 を代入し、3Σk² を因数分解する
+    if (stepIdx === 1) {
+      const s1 = easeOut(sub(p, 0, 0.45));
+      const s2 = easeOut(sub(p, 0.42, 0.92));
+      drawText(ctx, "Step 2：Σk = ½n(n+1) と Σ1 = n を代入し、3Σk² を因数分解する", 360, 32, P.green, 15.5, "center", 800);
+
+      roundRect(ctx, 74, 70, 572, 64, 12);
+      ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.amber; ctx.lineWidth = 2; ctx.stroke();
+      drawText(ctx, "(n+1)³ − 1³  =  3 Σk²  +  3·½n(n+1)  +  n", 360, 102, P.amber, 16.5, "center", 800, s1);
+
+      drawArrow(ctx, 360, 140, 360, 168, P.cyan, 2.5, s1);
+
+      ctx.save(); ctx.globalAlpha = s2;
+      roundRect(ctx, 74, 174, 572, 74, 12);
+      ctx.fillStyle = P.blueFill; ctx.fill(); ctx.strokeStyle = P.blue; ctx.lineWidth = 2; ctx.stroke();
+      drawText(ctx, "3 Σk²  =  n(n² + 3n + 3) − 3/2 n(n+1) − n", 360, 198, P.text, 15);
+      drawText(ctx, "=  ½ n (n + 1)(2n + 1)", 360, 228, P.green, 18);
+      ctx.restore();
+
+      drawPill(ctx, "共通因数 ½n(n+1) でくくるとスッキリ因数分解できる！", 360, 294, P.cyan, P.cyanFill, P.cyan, s2, 14);
+      return;
+    }
+
+    // Step 3+ (stepIdx >= 2): 両辺を 3 で割って Σk² 完成＆Σk³ も紹介
+    if (stepIdx >= 2) {
+      const a1 = easeOut(sub(p, 0, 0.55));
+      const a2 = easeOut(sub(p, 0.48, 0.95));
+      drawText(ctx, "Step 3：両辺を ÷3 して 2 乗和が完成！ 同様に 3 乗和も導ける", 360, 32, P.green, 16, "center", 800);
+
+      ctx.save(); ctx.globalAlpha = a1;
+      roundRect(ctx, 84, 76, 552, 92, 12);
+      ctx.fillStyle = P.greenFill; ctx.fill(); ctx.strokeStyle = P.green; ctx.lineWidth = 2.4; ctx.stroke();
+      drawText(ctx, "3 Σk² = ½ n(n+1)(2n+1)  を両辺 ÷ 3", 360, 104, P.amber, 14.5);
+      drawText(ctx, "Σ k²  =  ⅙ n (n + 1)(2n + 1)", 360, 142, P.green, 21);
+      ctx.restore();
+
+      ctx.save(); ctx.globalAlpha = a2;
+      roundRect(ctx, 84, 192, 552, 92, 12);
+      ctx.fillStyle = P.purpleFill; ctx.fill(); ctx.strokeStyle = P.purple; ctx.lineWidth = 2; ctx.stroke();
+      drawText(ctx, "同様に (k+1)⁴ − k⁴ の和から導ける 3 乗和：", 360, 220, P.cyan, 14.5);
+      drawText(ctx, "Σ k³  =  { ½ n (n + 1) }²", 360, 258, P.purple, 21);
+      ctx.restore();
+      return;
+    }
+
+    // 導入・Step 1 (stepIdx <= 0): 恒等式を縦に並べて斜め相殺！
     const rows = [
       ["k=1:", "2³", "− 1³", "= 3·1² + 3·1 + 1"],
       ["k=2:", "3³", "− 2³", "= 3·2² + 3·2 + 1"],
@@ -2343,10 +2703,9 @@
       ["k=n:", "(n+1)³", "− n³", "= 3·n² + 3·n + 1"]
     ];
 
-    const cancelP = stepIdx <= 0 ? easeOut(sub(p, 0.4, 0.95)) : 1;
-    const solveP = stepIdx >= 1 ? easeOut(stepIdx === 1 ? p : 1) : 0;
+    const cancelP = stepIdx < 0 ? 0 : easeOut(sub(p, 0.25, 0.92));
 
-    drawText(ctx, "恒等式 (k+1)³ − k³ = 3k² + 3k + 1 を k=1〜n で縦に足し合わせる", 360, 28, P.green, 15, "center", 800);
+    drawText(ctx, "Step 1：恒等式 (k+1)³ − k³ = 3k² + 3k + 1 を k=1〜n で縦に足し合わせる", 360, 28, P.green, 15, "center", 800);
 
     for (let i = 0; i < rows.length; i++) {
       const y = 78 + i * 44;
@@ -2388,18 +2747,14 @@
       }
     }
 
-    // 縦計の横線とまとめ
     ctx.strokeStyle = P.muted;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(76, 240);
-    ctx.lineTo(644, 240);
+    ctx.moveTo(76, 244);
+    ctx.lineTo(644, 244);
     ctx.stroke();
 
-    drawText(ctx, "(n+1)³ − 1³  =  3 Σk²  +  3 Σk  +  n", 360, 266, P.amber, 16, "center", 800, 0.35 + 0.65 * cancelP);
-    if (solveP > 0.1) {
-      drawPill(ctx, "整理して ÷ 3  ⇒  Σ k² = ⅙ n(n + 1)(2n + 1)", 360, 308, P.green, P.greenFill, P.green, solveP, 16);
-    }
+    drawPill(ctx, "左辺は (n+1)³ − 1³ だけ残る  ＝  3 Σk² + 3 Σk + n", 360, 286, P.amber, P.amberFill, P.amber, 0.35 + 0.65 * cancelP, 15);
   }
 
   // =========================================================================
@@ -2802,61 +3157,72 @@
   }
 
   // =========================================================================
-  // 43. 点と直線の距離（垂線の足 H が最短距離 d）
+  // 43. 点と直線の距離（全3ステップ完全連動：平行移動 → 垂線の足 H → 公式完成）
   // =========================================================================
   function animPointLineDistance(ctx, W, H, st) {
     drawGrid(ctx, W, H);
-    const { totalP } = st;
-    const ox = 150, oy = 250;
-    const dropP = easeOut(clamp01((totalP - 0.15) / 0.65));
+    const { stepIdx, p } = st;
+    const ox = 152, oy = 248;
 
-    drawText(ctx, "点 P(x₁, y₁) から直線 ax + by + c = 0 へ下ろした垂線の長さが距離 d", 360, 28, P.green, 15, "center", 800);
-    drawAxes(ctx, ox, oy, -70, 280, -180, 40, "x", "y");
+    const shiftP = stepIdx < 0 ? 0 : stepIdx === 0 ? easeInOut(p) : 1;
+    const dropP = stepIdx <= 0 ? 0 : stepIdx === 1 ? easeOut(p) : 1;
+    const finalP = stepIdx >= 2 ? easeOut(stepIdx === 2 ? p : 1) : 0;
 
-    // 直線
-    const lx1 = 80, ly1 = 232, lx2 = 415, ly2 = 104;
+    const headTxt = stepIdx <= 0
+      ? "Step 1：点 P(x₁, y₁) が原点 O に重なるよう全体を (−x₁, −y₁) 平行移動する"
+      : stepIdx === 1
+        ? "Step 2：原点 O から直線へ法線 (a, b) 方向に垂線を引き、足 H(ta, tb) を求める"
+        : "Step 3：距離 d = OH = |t|√(a²+b²) に t を代入して距離公式が完成！";
+    drawText(ctx, headTxt, 360, 28, P.green, 14.5, "center", 800);
+    drawAxes(ctx, ox, oy, -72, 278, -176, 40, "x", "y");
+
+    // 平行移動量（P(296, 232) → 原点 O(152, 248) へスライド）
+    const sx = lerp(0, ox - 274, shiftP);
+    const sy = lerp(0, oy - 220, shiftP);
+
+    const lx1 = 150 + sx, ly1 = 192 + sy;
+    const lx2 = 432 + sx, ly2 = 86 + sy;
     ctx.strokeStyle = P.blue;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(lx1, ly1);
     ctx.lineTo(lx2, ly2);
     ctx.stroke();
-    drawText(ctx, "ax + by + c = 0", 358, 92, P.blue, 14);
+    drawText(ctx, shiftP > 0.6 ? "aX + bY + C' = 0" : "ax + by + c = 0", lx2 - 44, ly2 - 14, P.blue, 13.5);
 
-    // 点 P と垂線の足 H
-    const px = 296, py = 232;
+    const px = 274 + sx, py = 220 + sy;
     const dx = lx2 - lx1, dy = ly2 - ly1;
     const tProj = ((px - lx1) * dx + (py - ly1) * dy) / (dx * dx + dy * dy);
     const hx = lx1 + tProj * dx, hy = ly1 + tProj * dy;
 
-    const ex = lerp(px, hx, dropP), ey = lerp(py, hy, dropP);
-    ctx.strokeStyle = P.green;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    ctx.lineTo(ex, ey);
-    ctx.stroke();
-
-    // 法線ベクトル n = (a, b) の方向
-    drawArrow(ctx, hx, hy, hx + (px - hx) * 0.45, hy + (py - hy) * 0.45, P.amber, 2.2, dropP);
-
-    drawGlowDot(ctx, px, py, 5.5, P.rose);
-    drawText(ctx, "P(x₁, y₁)", px + 44, py + 6, P.rose, 14);
-    if (dropP > 0.7) {
-      drawGlowDot(ctx, hx, hy, 4.5, P.green);
-      drawText(ctx, "H (90°)", hx - 22, hy - 14, P.green, 13);
-      drawText(ctx, "d", (px + hx) / 2 + 16, (py + hy) / 2, P.green, 17);
+    if (dropP > 0.02) {
+      const ex = lerp(px, hx, dropP), ey = lerp(py, hy, dropP);
+      ctx.strokeStyle = P.green;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      drawArrow(ctx, px, py, px + (hx - px) * 0.55, py + (hy - py) * 0.55, P.amber, 2.2, dropP);
+      if (dropP > 0.7) {
+        drawGlowDot(ctx, hx, hy, 4.5, P.green);
+        drawText(ctx, "H(ta, tb)", hx - 22, hy - 16, P.green, 13);
+        drawText(ctx, "d", (px + hx) / 2 + 16, (py + hy) / 2, P.green, 17);
+      }
     }
 
-    roundRect(ctx, 446, 86, 246, 178, 12);
+    drawGlowDot(ctx, px, py, 5.5, P.rose);
+    drawText(ctx, shiftP > 0.8 ? "O(0, 0)" : "P(x₁, y₁)", px + 38, py + 12, P.rose, 13.5);
+
+    roundRect(ctx, 444, 78, 248, 198, 12);
     ctx.fillStyle = P.panel;
     ctx.fill();
     ctx.strokeStyle = P.panelBorder;
     ctx.stroke();
-    drawText(ctx, "点と直線の距離公式", 569, 120, P.amber, 15);
-    drawPill(ctx, "d = |ax₁ + by₁ + c| / √(a²+b²)", 569, 170, P.green, P.greenFill, P.green, 1, 13.5);
-    drawText(ctx, "分子：直線の式に P を代入", 569, 214, P.muted, 12.5);
-    drawText(ctx, "分母：法線 (a,b) の長さ", 569, 238, P.muted, 12.5);
+    drawText(ctx, "C' = ax₁ + by₁ + c", 568, 112, P.cyan, 14, "center", 700, 0.35 + 0.65 * shiftP);
+    drawText(ctx, "t = −C' / (a² + b²)", 568, 148, P.amber, 14, "center", 700, 0.2 + 0.8 * dropP);
+    drawPill(ctx, "d = |ax₁ + by₁ + c| / √(a²+b²)", 568, 200, P.green, P.greenFill, P.green, 0.3 + 0.7 * finalP, 13);
+    drawText(ctx, "法線 (a, b) の長さで割る！", 568, 246, P.muted, 12.5, "center", 600, 0.3 + 0.7 * finalP);
   }
 
   // =========================================================================

@@ -5918,14 +5918,33 @@ body.is-dvp-fullscreen {
 }
 
 .dvp-subtitle {
-  padding: 10px 16px 12px;
-  background: rgba(2, 6, 23, 0.78);
+  position: relative;
+  padding: 11px 16px 12px;
+  background: rgba(2, 6, 23, 0.8);
   border-top: 1px solid rgba(148, 163, 184, 0.14);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.6;
   color: #f1f5f9;
   min-height: 54px;
+}
+.dvp-step-prog-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(148, 163, 184, 0.14);
+  overflow: hidden;
+  pointer-events: none;
+}
+.dvp-step-prog-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #60a5fa 0%, #bef264 100%);
+}
+.dvp-subtitle-text {
+  position: relative;
 }
 
 .dvp-poster-overlay {
@@ -5987,7 +6006,7 @@ body.is-dvp-fullscreen {
   background: rgba(15, 23, 42, 0.72);
 }
 
-/* シークバー＆操作バー＆チャプター早送り */
+/* シークバー＆折りたたみ可能な操作バー＆チャプター早送り */
 .dvp-controls {
   display: flex;
   flex-direction: column;
@@ -5995,9 +6014,87 @@ body.is-dvp-fullscreen {
   padding: 8px 12px 10px;
   background: #0b1120;
   border-top: 1px solid rgba(148, 163, 184, 0.16);
+  transition: padding 0.2s ease, gap 0.2s ease;
 }
+.dvp-controls-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 22px;
+}
+.dvp-controls-mini[hidden] {
+  display: none;
+}
+.dvp-mini-status {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dvp-controls-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.65);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+.dvp-controls-toggle-btn:hover {
+  background: rgba(51, 65, 85, 0.9);
+  border-color: rgba(190, 242, 100, 0.55);
+  color: #f8fafc;
+}
+.dvp-controls-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 0.24s ease, opacity 0.2s ease;
+}
+.dvp-controls-body-inner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+.dvp-player.is-controls-collapsed .dvp-controls {
+  gap: 3px;
+  padding: 5px 12px 6px;
+}
+.dvp-player.is-expanded.is-controls-collapsed .dvp-controls {
+  padding: 5px 18px 8px;
+}
+.dvp-player.is-controls-collapsed .dvp-scrub-wrap {
+  padding: 3px 0;
+}
+.dvp-player.is-controls-collapsed .dvp-scrub-track {
+  height: 4px;
+}
+.dvp-player.is-controls-collapsed .dvp-scrub-thumb {
+  width: 10px;
+  height: 10px;
+}
+.dvp-player.is-controls-collapsed .dvp-controls-body {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .dvp-scrub-wrap {
   padding: 6px 0;
+  transition: padding 0.2s ease;
 }
 .dvp-scrub-track {
   position: relative;
@@ -6006,6 +6103,7 @@ body.is-dvp-fullscreen {
   background: rgba(148, 163, 184, 0.25);
   cursor: pointer;
   touch-action: none;
+  transition: height 0.16s ease;
 }
 .dvp-scrub-track:hover {
   height: 8px;
@@ -6042,6 +6140,7 @@ body.is-dvp-fullscreen {
   transform: translate(-50%, -50%);
   box-shadow: 0 0 8px rgba(190, 242, 100, 0.55);
   pointer-events: none;
+  transition: width 0.16s ease, height 0.16s ease;
 }
 .dvp-scrub-tip {
   position: absolute;
