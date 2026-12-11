@@ -114,8 +114,40 @@
   }
 
   let fitFormulaRaf = 0;
-  // 横並びの列ごとのスクロール位置（☆保存や詳細を閉じたあとの再描画でも、見ていた位置のままにする）
+  // 横並びの列ごとのスクロール位置（非表示・☆保存・詳細を閉じたあとの再描画でも、見ていた位置のままにする）
   const rowScrollMemory = new Map();
+
+  function captureRowScrollPositions(root) {
+    const scope = root || document.getElementById("main-content") || document;
+    scope.querySelectorAll(".cards-grid.is-row[data-row-key]").forEach((grid) => {
+      if (grid.dataset.rowKey) {
+        rowScrollMemory.set(grid.dataset.rowKey, grid.scrollLeft);
+      }
+    });
+  }
+
+  function restoreRowScrollPositions(root) {
+    const scope = root || document.getElementById("main-content") || document;
+    scope.querySelectorAll(".cards-row").forEach((row) => {
+      if (typeof row._syncRow === "function") {
+        row._syncRow();
+      }
+    });
+  }
+
+  // 横スクロールバー内だけで要素を見える位置へ寄せる（scrollIntoView のようにページ縦スクロールを動かさない）
+  function scrollChildIntoHorizontalView(container, child) {
+    if (!container || !child) return;
+    const cRect = container.getBoundingClientRect();
+    const bRect = child.getBoundingClientRect();
+    if (cRect.width <= 0 || bRect.width <= 0) return;
+    if (bRect.left < cRect.left) {
+      container.scrollLeft += bRect.left - cRect.left - 8;
+    } else if (bRect.right > cRect.right) {
+      container.scrollLeft += bRect.right - cRect.right + 8;
+    }
+  }
+
   function fitFormulaBoxes(root) {
     const scope = root || document;
     const boxes = scope.querySelectorAll(
@@ -515,24 +547,26 @@
 
     if (!fromPopState && closedId) {
       state.detailId = null;
+      if (wasOpen && typeof restoreY === "number") {
+        state.pendingRestoreScrollY = restoreY;
+      }
       if (state.pushedDetailDepth > 0) {
         state.pushedDetailDepth--;
-        if (wasOpen && typeof restoreY === "number") {
-          state.pendingRestoreScrollY = restoreY;
-        }
         try {
           window.history.back();
-          return;
+          return true;
         } catch {
           // fallback
         }
       }
       syncUrlToView(true);
+      return false;
     } else {
       if (wasOpen && fromPopState && typeof restoreY === "number") {
         state.pendingRestoreScrollY = restoreY;
       }
       state.detailId = null;
+      return false;
     }
   }
 
@@ -806,6 +840,7 @@
 
     // 科目ボタン
     const courseBar = document.getElementById("course-bar");
+    const prevCourseScrollLeft = courseBar.scrollLeft;
     courseBar.innerHTML = "";
     const hideCourseBar = isVocab || isTimeline || isOtherApps || state.view === "colors" || state.view === "half-reactions" || state.subject === "all";
     courseBar.hidden = hideCourseBar;
@@ -813,6 +848,7 @@
       // 学習する教科・科目で内容が残る科目だけを並べる（ペアは片方でも残れば表示）
       const buttons = (C.subjectCourseButtons[state.subject] || []).filter((b) => !counts || isCourseAvailable(state.subject, b.id, counts));
       let prevLevel = null;
+      let activeCourseBtn = null;
       for (const b of buttons) {
         const level = b.id === "all" ? null : (b.isPair ? "high" : (C.courses[b.id] ? C.courses[b.id].level : null));
         if (level && prevLevel && level !== prevLevel) {
@@ -838,9 +874,11 @@
           renderAll();
         });
         courseBar.appendChild(btn);
-        if (isActive && window.innerWidth <= 720) {
-          btn.scrollIntoView({ inline: "nearest", block: "nearest" });
-        }
+        if (isActive) activeCourseBtn = btn;
+      }
+      courseBar.scrollLeft = prevCourseScrollLeft;
+      if (activeCourseBtn && window.innerWidth <= 720) {
+        scrollChildIntoHorizontalView(courseBar, activeCourseBtn);
       }
     }
 
@@ -857,6 +895,7 @@
       else formulasTab.textContent = "公式集";
     }
 
+    const viewTabsEl = document.getElementById("view-tabs");
     document.querySelectorAll(".view-tab[data-view]").forEach((btn) => {
       const v = btn.dataset.view;
       // 教科専用タブは該当教科のときだけ上部バーへ表示し、タブバーをすっきり保つ（左サイドバーからはいつでも直接アクセス可）
@@ -870,7 +909,7 @@
       btn.setAttribute("aria-selected", String(isActive));
       btn.setAttribute("aria-pressed", String(isActive));
       if (isActive && showTab && window.innerWidth <= 720) {
-        btn.scrollIntoView({ inline: "nearest", block: "nearest" });
+        scrollChildIntoHorizontalView(viewTabsEl, btn);
       }
     });
 
@@ -1049,7 +1088,7 @@
       masterBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         VS.toggleMasteredId(item.id);
-        renderAll();
+        renderAll({ preserveScroll: true });
       });
       actions.appendChild(masterBtn);
 
@@ -1064,7 +1103,7 @@
       saveBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         VS.toggleSavedId(item.id);
-        renderAll();
+        renderAll({ preserveScroll: true });
       });
       actions.appendChild(saveBtn);
     }
@@ -1080,9 +1119,9 @@
       VS.updateHidden((h) => h.items.add(item.id));
       showUndoToast(`「${item.title}」を非表示にしました。`, () => {
         VS.updateHidden((h) => h.items.delete(item.id));
-        renderAll();
+        renderAll({ preserveScroll: true });
       });
-      renderAll();
+      renderAll({ preserveScroll: true });
     });
     actions.appendChild(hideBtn);
 
@@ -1273,7 +1312,7 @@
       statusRight.appendChild(backBtn);
     }
 
-    main.innerHTML = "";
+    const nextNodes = [];
 
     // 検索語があるとき、一致する「最初の概念・記号ガイド」（Σの計算の仕方など）を上部に案内
     const matchedConcepts = [];
@@ -1293,13 +1332,14 @@
         heading.textContent = `一致する概念・記号ガイド（${matchedConcepts.length}件）`;
         searchConceptBox.appendChild(heading);
         searchConceptBox.appendChild(createUnitConceptBanner(matchedConcepts));
-        main.appendChild(searchConceptBox);
+        nextNodes.push(searchConceptBox);
       }
     }
 
     if (items.length === 0) {
       if (matchedConcepts.length > 0) {
         state.lastRenderedIds = [];
+        main.replaceChildren(...nextNodes);
         return;
       }
       const empty = document.createElement("div");
@@ -1391,7 +1431,8 @@
         empty.appendChild(clearBtn);
       }
       state.lastRenderedIds = [];
-      main.appendChild(empty);
+      nextNodes.push(empty);
+      main.replaceChildren(...nextNodes);
       return;
     }
 
@@ -1457,7 +1498,7 @@
         } else {
           for (const k of expandableKeys) state.openGroups.add(k);
         }
-        renderAll();
+        renderAll({ preserveScroll: true });
       });
       statusRight.appendChild(expBtn);
     }
@@ -1478,7 +1519,8 @@
       }
     }
 
-    main.appendChild(listEl);
+    nextNodes.push(listEl);
+    main.replaceChildren(...nextNodes);
   }
 
   // ==================== 一覧の階層：学校段階（中学／高校）→ 学年・科目 or 大分野 → 単元 → 公式カード ====================
@@ -1780,6 +1822,7 @@
     }
 
     row.append(viewport, status);
+    row._syncRow = update;
     return row;
   }
 
@@ -1904,9 +1947,9 @@
         VS.updateHidden((h) => h.units.add(uKey));
         showUndoToast(`単元「${sub.label}」を非表示にしました。`, () => {
           VS.updateHidden((h) => h.units.delete(uKey));
-          renderAll();
+          renderAll({ preserveScroll: true });
         });
-        renderAll();
+        renderAll({ preserveScroll: true });
       });
       headRow.appendChild(hideUnitBtn);
     }
@@ -1986,9 +2029,9 @@
         VS.updateHidden((h) => h.fields.add(grp.fieldId));
         showUndoToast(`分野「${grp.label}」を非表示にしました。`, () => {
           VS.updateHidden((h) => h.fields.delete(grp.fieldId));
-          renderAll();
+          renderAll({ preserveScroll: true });
         });
-        renderAll();
+        renderAll({ preserveScroll: true });
       });
       headRow.appendChild(hideFieldBtn);
     } else if (grp.course && C.subjects[grp.subject] && !state.savedOnly) {
@@ -2004,10 +2047,9 @@
         VS.updateHiddenCourses((set) => set.add(cKey));
         showUndoToast(`「${courseName}」を非表示にした（「学習する教科・科目」で戻せる）`, () => {
           VS.updateHiddenCourses((set) => set.delete(cKey));
-          resetOpenGroups();
-          renderAll();
+          renderAll({ preserveScroll: true });
         });
-        renderAll();
+        renderAll({ preserveScroll: true });
       });
       headRow.appendChild(hideCourseBtn);
     }
@@ -2127,7 +2169,7 @@
 
     statusRight.innerHTML = "";
 
-    main.innerHTML = "";
+    const nextNodes = [];
 
     if (totalSubunits === 0) {
       const srcBtn = document.createElement("button");
@@ -2140,7 +2182,7 @@
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = `${scopeText}に該当する小単元は 0 件。「学習する教科・科目」や検索語を確認`;
-      main.appendChild(empty);
+      main.replaceChildren(empty);
       return;
     }
 
@@ -2159,7 +2201,7 @@
         stageHead.innerHTML = level === "middle"
           ? `<span class="stage-heading-label">中学</span><span class="stage-heading-sub">中1〜中3</span>`
           : `<span class="stage-heading-label">高校</span><span class="stage-heading-sub">高1〜高3・大学入試</span>`;
-        main.appendChild(stageHead);
+        nextNodes.push(stageHead);
       }
       lastLevel = level;
       const sec = document.createElement("section");
@@ -2217,8 +2259,10 @@
         sec.appendChild(det);
       }
 
-      main.appendChild(sec);
+      nextNodes.push(sec);
     }
+
+    main.replaceChildren(...nextNodes);
 
     if (chapterDetailsEls.length >= 2) {
       const expBtn = document.createElement("button");
@@ -3205,12 +3249,14 @@
     hideBtn.textContent = "この項目を非表示";
     hideBtn.addEventListener("click", () => {
       VS.updateHidden((h) => h.items.add(item.id));
-      closeDetail(false);
+      const usedHistoryBack = closeDetail(false);
       showUndoToast(`「${item.title}」を非表示にしました。`, () => {
         VS.updateHidden((h) => h.items.delete(item.id));
-        renderAll();
+        renderAll({ preserveScroll: true });
       });
-      renderAll();
+      if (!usedHistoryBack) {
+        renderAll({ preserveScroll: true });
+      }
     });
     actionBar.appendChild(hideBtn);
     body.appendChild(actionBar);
@@ -3466,7 +3512,15 @@
   }
 
   // ==================== 全体再描画 ====================
-  function renderAll() {
+  function renderAll(options) {
+    const preserveScroll = Boolean(options && options.preserveScroll);
+    const main = document.getElementById("main-content");
+    const prevScrollY = preserveScroll && !state.detailId ? window.scrollY : null;
+    const mainTopBefore = prevScrollY !== null && main ? main.getBoundingClientRect().top + prevScrollY : null;
+    if (main && (preserveScroll || typeof state.pendingRestoreScrollY === "number")) {
+      captureRowScrollPositions(main);
+    }
+
     const snapshot = VS.getSnapshot();
     const banner = document.getElementById("storage-banner");
     if (banner) {
@@ -3485,7 +3539,6 @@
     renderFilterBar(snapshot, allowedCounts);
     syncFocusMode();
 
-    const main = document.getElementById("main-content");
     const statusEl = document.getElementById("result-status");
     const statusProgress = document.getElementById("status-progress");
     const statusRight = document.getElementById("status-right");
@@ -3596,12 +3649,26 @@
     syncMaskRevealButton();
     if (state.detailId) {
       renderDetailPage();
+      scheduleFitFormulas(main);
     } else if (typeof state.pendingRestoreScrollY === "number") {
       const restoreY = state.pendingRestoreScrollY;
       state.pendingRestoreScrollY = null;
+      restoreRowScrollPositions(main);
+      fitFormulaBoxes(main);
       window.scrollTo(0, restoreY);
+      requestAnimationFrame(() => {
+        if (!state.detailId) window.scrollTo(0, restoreY);
+      });
+    } else if (prevScrollY !== null) {
+      restoreRowScrollPositions(main);
+      fitFormulaBoxes(main);
+      const mainTopAfter = main ? main.getBoundingClientRect().top + window.scrollY : mainTopBefore;
+      const delta = mainTopBefore !== null && mainTopAfter !== null ? mainTopAfter - mainTopBefore : 0;
+      const targetY = Math.max(0, Math.round(prevScrollY + delta));
+      window.scrollTo(0, targetY);
+    } else {
+      scheduleFitFormulas(main);
     }
-    scheduleFitFormulas(main);
   }
 
   function openOtherAppsView() {
@@ -3645,7 +3712,7 @@
         }
         if (nav === "hidden") {
           const dlg = document.getElementById("hidden-dialog");
-          VS.renderHiddenDialog(document.getElementById("hidden-dialog-body"), catalog.byId, () => renderAll());
+          VS.renderHiddenDialog(document.getElementById("hidden-dialog-body"), catalog.byId, () => renderAll({ preserveScroll: true }));
           if (!dlg.open) dlg.showModal();
           return;
         }
@@ -3827,22 +3894,21 @@
       b.addEventListener("click", () => {
         if (VS.readCardLayout() === b.dataset.cardLayout) return;
         VS.writeCardLayout(b.dataset.cardLayout);
-        renderAll();
+        renderAll({ preserveScroll: true });
       });
     });
 
     // やさしい表記切替
     document.getElementById("plain-math-toggle").addEventListener("click", () => {
       VS.writePlainMath(!VS.readPlainMath());
-      renderAll();
+      renderAll({ preserveScroll: true });
     });
 
     // 学習する教科・科目ダイアログ（スマホは教科ボタンの「教科を編集」からも開く）
     function openVisibilityDialog() {
       const dlg = document.getElementById("visibility-dialog");
       VS.renderVisibilityDialog(document.getElementById("visibility-dialog-body"), () => {
-        resetOpenGroups();
-        renderAll();
+        renderAll({ preserveScroll: true });
       }, { entries: allEntries });
       if (!dlg.open) dlg.showModal();
     }
@@ -3865,7 +3931,7 @@
     // 非表示管理ダイアログ
     document.getElementById("filter-hidden-btn").addEventListener("click", () => {
       const dlg = document.getElementById("hidden-dialog");
-      VS.renderHiddenDialog(document.getElementById("hidden-dialog-body"), catalog.byId, () => renderAll());
+      VS.renderHiddenDialog(document.getElementById("hidden-dialog-body"), catalog.byId, () => renderAll({ preserveScroll: true }));
       if (!dlg.open) dlg.showModal();
     });
 
@@ -4102,8 +4168,11 @@
     bindEvents();
     applyHashRoute(window.location.hash, true);
 
-    // 初期履歴スナップショットを設定
+    // 初期履歴スナップショットを設定（戻る時のブラウザ自動スクロール復元が一覧位置を上書きしないよう手動管理にする）
     try {
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "manual";
+      }
       window.history.replaceState(
         {
           view: state.view,

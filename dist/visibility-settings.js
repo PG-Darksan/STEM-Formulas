@@ -918,7 +918,7 @@
         btn.textContent = "復元";
         btn.addEventListener("click", () => {
           updateHidden((h) => h.fields.delete(fid));
-          renderHiddenDialog(container, catalogById, onChange);
+          rerenderKeepingPlace(container, null, () => renderHiddenDialog(container, catalogById, onChange));
           onChange();
         });
         row.append(label, btn);
@@ -955,7 +955,7 @@
         btn.textContent = "復元";
         btn.addEventListener("click", () => {
           updateHidden((h) => h.units.delete(key));
-          renderHiddenDialog(container, catalogById, onChange);
+          rerenderKeepingPlace(container, null, () => renderHiddenDialog(container, catalogById, onChange));
           onChange();
         });
         row.append(label, btn);
@@ -995,7 +995,7 @@
         btn.textContent = "復元";
         btn.addEventListener("click", () => {
           updateHidden((h) => h.items.delete(iid));
-          renderHiddenDialog(container, catalogById, onChange);
+          rerenderKeepingPlace(container, null, () => renderHiddenDialog(container, catalogById, onChange));
           onChange();
         });
         row.append(label, btn);
